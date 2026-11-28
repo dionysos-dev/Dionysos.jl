@@ -1,0 +1,60 @@
+\section{Problem Formulation} \label{sec:problem_formulation}
+
+Consider a \jnew{constrained} switched linear system \jnew{$(\mathcal A,\mathcal L_c)$ (\cref{def:constrained-system}), with no stability assumption}, a compact \jnew{set~$\mathcal X\subseteq\mathbb R^n$, not necessarily forward invariant,} containing the origin in its interior, and a finite collection of pairwise disjoint semilinear regions of interest $\{R_i\subseteq\mathcal X\}_{i\in I}$. We further assume a \emph{terminal pair} \jnew{of compact sets} $\mathcal D_1\subseteq\mathcal D_2$ with~$0\in\mathrm{int}(\mathcal D_1)$ such that
+    \begin{equation} \label{Eq:Assumptions_D1_and_D2}
+    \forall i\in I: ~ \mathcal D_2 \cap R_i = \emptyset. \tag{T1}
+    \end{equation}
+\jnew{Verification also assumes that, for every switching signal~$\sigma$ admissible for~$\mathcal L_c$, every~$x_0\in\mathbb R^n$ and all~$k_0\le k$ in~$\mathbb N$,}
+    \begin{equation} \label{Eq:Asumpt2_D1_and_D2}
+    \jnew{x(k_0;x_0,\sigma)\in\mathcal D_1 ~\implies~ x(k;x_0,\sigma)\in\mathcal D_2}, \tag{T2}
+    \end{equation}
+\textit{i.e.}, every trajectory entering~$\mathcal D_1$ remains in~$\mathcal D_2$ and never visits a region of interest again.
+
+\begin{definition}[Embedding transition system, adapted from {\cite[Definition~3.1]{gol2014finite}}]
+\label{def:embedding-ts}
+    \jnew{Let~$\mathcal L$ be a language.} The \emph{embedding transition system} of \jnew{$(\mathcal A,\mathcal L)$}, with regions~$\{R_i\}_{i\in I}$ and terminal pair~$(\mathcal D_1,\mathcal D_2)$, is
+    \[
+        \jnew{\mathcal T(\mathcal L) ~=~ (\mathbb R^n\times\mathcal L,\langle M\rangle,\to_{\mathcal L},\mathbb R^n\times\{\epsilon\},\Pi,h_{\mathcal L}),}
+    \]
+    where~$\Pi = \{\pi_i\}_{i\in I} \cup \{\pi_D,\pi_\emptyset\}$, \jnew{$h_{\mathcal L}(x,w)=h(x)$,}
+    \[
+        \jnew{(x,w)\xrightarrow{m}_{\mathcal L}(x',w') ~\iff~ \left[x'=A_mx ~\wedge~ w'=wm\in\mathcal L\right],}
+    \]
+    and
+    \[
+        h(x) ~=~ \begin{cases}
+        ~\pi_i, & x\in R_i, \\
+        ~\pi_D, & x\in\mathcal D_1, \\
+        ~\pi_\emptyset, & \text{otherwise}.
+        \end{cases}
+    \]
+    \jnew{We write $\mathcal T^c:=\mathcal T(\mathcal L_c)$.}
+\end{definition}
+
+\noindent\jnew{The second component records the switching history, so that the behaviours of~$\mathcal T(\mathcal L)$ from~$(x,\epsilon)$ are generated exactly by the switching signals admissible for~$\mathcal L$. We write $B(\mathcal T(\mathcal L),x)$ for $B(\mathcal T(\mathcal L),(x,\epsilon))$. The map~$h$ is well defined, since the regions are pairwise disjoint and~$\mathcal D_1\cap R_i=\emptyset$ by~\eqref{Eq:Assumptions_D1_and_D2}.} Definition~\ref{def:embedding-ts} generalises~\cite{gol2014finite}, where~$\mathcal D_1=\mathcal D_2$ is a single forward invariant set \jnew{and switching is arbitrary. The history then carries no information, since $\{((x,w),x)\mid x\in\mathbb R^n,\ w\in\langle M\rangle^*\}$ is a bisimulation relation between~$\mathcal T(\langle M\rangle^*)$ and the embedding transition system of~\cite{gol2014finite} taken on~$\mathbb R^n$, whose state is~$x$ alone.}
+
+\noindent The observation~$\pi_D$ marks trajectories that have entered~$\mathcal D_1$ and\jnew{, under~\eqref{Eq:Asumpt2_D1_and_D2},} cannot subsequently visit any region of interest, which is why co-safe LTL~\cite{kupferman2001model}, decided on finite prefixes, is the natural \jnew{choice} here. Its syntax and semantics are beyond the scope of this paper. \jnew{We write~$\mathsf U$,~$\mathsf F$ and~$\mathsf X$ for the operators until, eventually and next. A sequence~$y\in\Pi^\omega$ satisfies a proposition~$\pi\in\{\pi_i\}_{i\in I}\cup\{\pi_D\}$ at position~$k$ if~$y_k=\pi$, and a \emph{good prefix} of a formula is a finite sequence over~$\Pi$ whose infinite extensions all satisfy it~\cite{kupferman2001model}.}
+
+\begin{definition}[\jnew{Specification class}]\label{def:formula-class}
+\jnew{The \emph{specification class} consists of the} co-safe LTL formulas over~$\{\pi_i\}_{i\in I}\cup\{\pi_D\}$ in which~$\pi_D$ appears only in subformulas~$\psi\,\mathsf U\,\pi_D$, with~$\psi$ a formula over the regions satisfied by~$\pi_\emptyset^\omega$.
+\end{definition}
+
+\noindent This \jnew{class} is mild: it contains every co-safe formula over the regions, and \jnew{for a trajectory that reaches~$\mathcal D_1$ and visits no region afterwards,}~$\psi\,\mathsf U\,\pi_D$ means that~$\psi$ holds forever. Only formulas sensitive to the step at which~$\pi_D$ first holds are excluded\jnew{, since} they describe the chosen terminal set, not the system.
+
+\jnew{For a formula~$\varphi$ in the class of \cref{def:formula-class},} identified with the set~$\varphi\subseteq\Pi^\omega$ of \jnew{sequences} satisfying it, \jnew{and a language~$\mathcal L$, let}
+\begin{jnewblock}
+\begin{align*}
+    \mathcal X^{\exists}(\mathcal L)&~:=~\{x\in\mathcal X \mid B(\mathcal T(\mathcal L),x)\cap\varphi\neq\emptyset\},\\
+    \mathcal X^{\forall}(\mathcal L)&~:=~\{x\in\mathcal X \mid B(\mathcal T(\mathcal L),x)\subseteq\varphi\}.
+\end{align*}
+\end{jnewblock}
+
+\begin{problem}[\jnew{Synthesis}]\label{prob:synthesis}
+    Given \jnew{$\mathcal T^c$} and a co-safe LTL formula~$\varphi$ \jnew{in the class of \cref{def:formula-class}}, compute \jnew{$\mathcal X^{\exists}(\mathcal L_c)$}, together with a map $\Omega:\mathcal X^{\exists}\jnew{(\mathcal L_c)}\to\langle M\rangle^{\omega}$ such that \jnew{$\Omega(x)$ is admissible for~$\mathcal L_c$ and} the trajectory of~\eqref{eq:switched-system} from~$x$ under~$\sigma=\Omega(x)$ \jnew{has its observation sequence $h(x(0;x,\sigma))h(x(1;x,\sigma))\cdots$ in}~$\varphi$.
+\end{problem}
+
+\begin{problem}[\jnew{Verification}]\label{prob:verification}
+    \jnew{Given~$\mathcal T^c$ and~$\varphi$ as in \cref{prob:synthesis}, and under~\eqref{Eq:Asumpt2_D1_and_D2}, compute $\mathcal X^{\forall}(\mathcal L_c)$.}
+\end{problem}
+
+\noindent In this work, \jnew{we} solve \jnew{\cref{prob:synthesis,prob:verification}} by constructing a finite transition system~$\mathcal Q$ bisimilar to \jnew{the augmented system of \cref{def:lifted-embedding-ts}} (\cref{sec:graph_augmented_TS,sec:bisimulation_construction}). Both questions then reduce to exact fixed-point computations on~$\mathcal Q$, with the controller of \jnew{\cref{prob:synthesis}} using the graph node as memory (\cref{sec:control_verif}). \jnew{The graph need not generate~$\mathcal L_c$, and \cref{cor:approximations} states when the computed sets are exact and when they are inner or outer approximations of the solutions.}

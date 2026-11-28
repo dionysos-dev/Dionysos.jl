@@ -1,0 +1,235 @@
+\section{\jnew{Applications}}
+\label{sec:applications}
+
+\jnew{The applications are organised by stability. \Cref{sec:apps-stable} treats stable switched systems, for which both problems are solved, and \cref{sec:apps-unstable} treats switched systems that are not stable, for which only synthesis is possible (\cref{rem:unstable}).}
+
+All experiments are run in Julia~1.12 on a laptop with an Intel Core Ultra~5~235U processor and 16\,GB of RAM, the \jnew{certificates} being computed by the LP of \cref{cor:generalized-pclf}.\footnote{\jnew{The code will be released on acceptance}, with a repeatability package that regenerates every number and figure of this section.}
+
+\subsection{\jnew{Stable switched systems}}\label{sec:apps-stable}
+
+\jnew{For a graph~$\mathcal G$ with $\mathcal L(\mathcal G,S_0)=\mathcal L_c$ that carries a polyhedral GLF, \cref{thm:main}(c) solves both problems exactly. By \cref{cor:glf-constrained}, this requires~$\mathcal A$ to be asymptotically stable over~$\mathcal L_c$, and by \cref{rem:glf-converse} a polyhedral GLF on~$\mathcal G$ exists whenever $\rho(\mathcal A,\mathcal L(\mathcal G))<1$. We compare the construction with the one of~\cite{gol2014finite} under arbitrary switching (\cref{sec:apps-arbitrary}), study the trade-off between memory and geometry on a family of systems (\cref{sec:apps-rotation}), and treat a dwell-time constraint (\cref{sec:apps-dwell}).}
+
+\subsubsection{\jnew{Comparison with a common Lyapunov function}}\label{sec:apps-arbitrary}
+
+\jnew{Under arbitrary switching,~$\mathcal L_c=\langle M\rangle^*$, and every path-complete graph with~$S_0=S$ has the language~$\mathcal L_c$. We take~$S_0=S$, and write~$\mathcal X^\exists$ and~$\mathcal X^\forall$ for $\mathcal X^\exists(\langle M\rangle^*)$ and $\mathcal X^\forall(\langle M\rangle^*)$. The construction of~\cite{gol2014finite} applies only in this setting, since it needs a common Lyapunov function. We compare with it through the iCLF of \cref{th:induced_common}, as illustrated in \cref{fig:construction-overview}.}
+
+\input{Tikz/general_architecture}
+
+\noindent\jnew{The terminal sets~\eqref{Eq:Defn_D1_and_D2} compare as follows with the one of~\cite{gol2014finite}.}
+
+\begin{remark}\label{rem:iclf-terminal}
+    By Theorem~\ref{th:induced_common}, the~$\Gamma$-sublevel set~$\mathcal D^\star$ of the iCLF is a union of intersections of the~$\mathcal P_\Gamma^{(s)}$, so $\mathcal D_1\subseteq\mathcal D^\star\subseteq\mathcal D_2$: the pair brackets the forward invariant terminal set that the construction of~\cite{gol2014finite} would use on the iCLF \jnew{at the level~$\Gamma$}, without computing it.
+\end{remark}
+
+\paragraph{\jnew{The example of Gol et al.}}
+\jnew{We} use the switched linear system of~\cite[Example~3.1]{gol2014finite},
+\begin{equation} \label{Eq:RunningExample}
+A_1 = \begin{bmatrix}
+-0.65 & 0.32 \\ -0.42 & -0.92
+\end{bmatrix} ~ \text{ and } A_2 = \begin{bmatrix}
+0.65 & 0.32 \\ -0.42 & -0.92
+\end{bmatrix},
+\end{equation}
+with its three regions of interest, shown in~\cref{Fig:RunningExample_problem}.
+
+Using the graph of~\cref{Fig:CompleteGraph}, a template of seven cones per node, and~\cref{cor:generalized-pclf}, we obtain the polyhedral PCLF
+\begin{equation} \label{Eq:PCLFRunningExample}
+    \setlength{\arraycolsep}{3pt}
+    L_a = \begin{bmatrix}
+    0.6116 &  0.3108 \\
+    0.5114 &  0.4674 \\
+    0.3236 &  0.5518 \\
+    0.0866 &  0.5456 \\
+    -0.2170 & 0.4192 \\
+    -0.4706 & 0.1956 \\
+    -0.6116 & -0.0695
+    \end{bmatrix} \text{ and }
+    L_b = \begin{bmatrix}
+    0.6116 &  0.4224 \\
+    0.6116 &  0.4224 \\
+    0.3236 & 0.5518 \\
+    0.0865 &  0.5456 \\
+    -0.2169 & 0.4193 \\
+    -0.5402 &  0.1343 \\
+    -0.6116 & 0.0000
+    \end{bmatrix},
+\end{equation}
+with contraction rate~$\gamma=0.865$, against~$0.94$ for the common polyhedral Lyapunov function used in~\cite{gol2014finite}. Each sublevel set is a symmetric polygon with seven facet pairs (six for~$L_b$, whose first two rows coincide). The sets~$\mathcal D_1$ and~$\mathcal D_2$ of~\eqref{Eq:Defn_D1_and_D2}, the intersection and union of the innermost sublevel sets, are shown in~\cref{Fig:RunningExample_problem}.
+
+\begin{figure*}[t!]
+    \centering
+    \begin{subfigure}{0.28\textwidth}
+    \centering
+     \includegraphics[width=0.99\linewidth]{Figures/exp1_problem.png}
+     \caption{}
+    \label{Fig:RunningExample_problem}
+    \end{subfigure} \hfill
+    \begin{subfigure}{0.4\textwidth}
+    \centering
+     \includegraphics[width=0.99\linewidth]{Figures/exp1_approach2_3d_quotient.png}
+       \caption{}
+     \label{Fig:RunningExamplePCLFQuotient}
+     \end{subfigure} \hfill
+     \begin{subfigure}{0.28\textwidth}
+     \centering
+     \includegraphics[width=0.99\linewidth]{Figures/exp1_approach1_quotient.png}
+     \caption{}
+     \label{Fig:RunningExampleiCLFQuotient}
+
+    \vspace{-0.2cm}
+
+     \end{subfigure}
+          \caption{\jnew{The example of~\cite{gol2014finite}, system~\eqref{Eq:RunningExample}}. (a) Regions, terminal sets $\mathcal D_1\subseteq\mathcal D_2$ \jnew{of~\eqref{Eq:Defn_D1_and_D2}} and working sets $\mathcal X_1\subseteq\mathcal X_2$ \jnew{of~\eqref{eq:working-sets}}. (b) Quotient returned by~\cref{alg:pclf-bisimulation} directly on the PCLF, one layer per node. (c) Quotient obtained with~\cite{gol2014finite} on the common Lyapunov function induced by the same PCLF. Each colour is one cell.}
+     \label{Fig:RunningExample}
+
+    \vspace{-0.1cm}
+
+ \end{figure*}
+
+The output of~\cref{alg:pclf-bisimulation} for the PCLF in~\eqref{Eq:PCLFRunningExample} is shown in~\cref{Fig:RunningExamplePCLFQuotient}: two layers, one per graph node, each partitioning the state space. It contains~$4625$ cells, with~$14.5$ facets per cell on average and~$205$ at most, and is built in~$131$\,s.
+
+We compare it with the quotient obtained by first deriving the iCLF from the same PCLF and applying the algorithm of~\cite{gol2014finite} \jnew{on the same levels~$\tau_{\mathcal X}$ and~$\Gamma$} (\cref{Fig:RunningExampleiCLFQuotient})\jnew{, whose terminal set then lies between~$\mathcal D_1$ and~$\mathcal D_2$ (\cref{rem:iclf-terminal})}. Both encode the same stability information, so this isolates the effect of exploiting the PCLF structure directly. The iCLF quotient has fewer cells ($2434$) but more complex ones,~$36.7$ facets per cell on average and~$622$ at most, and is built in~$256$\,s. \Cref{Fig:RunningExampleHistogram} shows the two distributions: the PCLF produces more but simpler cells, and every set operation of the construction is charged per facet.
+
+ \begin{figure}[b!]
+     \centering
+     \includegraphics[width=0.99\linewidth]{Figures/exp1_facets_histogram.png}
+
+    \vspace{-0.1cm}
+
+    \caption{Number of facets per cell (log scale) for the PCLF-based (blue) and iCLF-based (red) quotients of the \jnew{example of~\cite{gol2014finite}}. Dashed lines mark the maxima.}
+     \label{Fig:RunningExampleHistogram}
+ \end{figure}
+
+We consider the same co-safe LTL specification as in~\cite[eq.~(17)]{gol2014finite},
+    \begin{equation} \label{Eq:SpecRunningExample}
+    \varphi ~:=~ (\neg \pi_2 \,\mathsf U\, \pi_D) \wedge \mathsf F \pi_1 \wedge \bigl((\pi_3 \rightarrow \mathsf X\neg \pi_1)\,\mathsf U\,\pi_D\bigr),
+    \end{equation}
+    requiring trajectories to eventually reach~$R_1$ and, until the terminal set is reached, to avoid~$R_2$ and never visit~$R_1$ right after~$R_3$. Using the quotient obtained from~\cref{alg:pclf-bisimulation} with the PCLF~\eqref{Eq:PCLFRunningExample}, we compute~$\mathcal X^{\exists}$ and~$\mathcal X^{\forall}$, shown in~\cref{Fig:RunningExampleSynthesis,Fig:RunningExampleVerification} respectively, together with the closed-loop trajectory of the synthesised controller from~$x_0=(-3.8,-7.25)$ and, under arbitrary switching, the shortest and the longest of the~$14$ switching sequences along which the trajectory from~$x_0$ completes a good prefix of~$\varphi$. The \jnew{computed sets} differ from those of~\cite{gol2014finite} only through the terminal and working sets, which are induced here by the PCLF rather than by their CLF.
+
+\begin{figure}[b!]
+    \centering
+    \begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/exp1_approach2_synthesis.png}
+    \caption{$\mathcal X^{\exists}$ (synthesis).}
+    \label{Fig:RunningExampleSynthesis}
+    \end{subfigure} \hfill
+    \begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{Figures/exp1_approach2_verification.png}
+    \caption{$\mathcal X^{\forall}$ (verification).}
+    \label{Fig:RunningExampleVerification}
+    \end{subfigure}
+
+    \vspace{-0.1cm}
+
+    \caption{\jnew{The example of~\cite{gol2014finite}} under~$\varphi$ in~\eqref{Eq:SpecRunningExample}: computed sets (green), complements (red), regions~$R_i$ (outlined), terminal sublevel sets (dashed), and~$x_0=(-3.8,-7.25)$ (white dot). (a) Synthesised trajectory ($\sigma=221$). (b) \jnew{Shortest} ($\sigma_1=212$) and longest ($\sigma_2=12112$) of the~$14$ satisfying switching sequences from~$x_0$.}
+\label{Fig:RunningExampleSynthesisandVerification}
+\end{figure}
+
+\paragraph{\jnew{Complete versus co-complete graphs.}}
+We consider the switched linear system
+    \begin{equation} \label{Eq:AdditionalNumericalExp}
+    \setlength{\arraycolsep}{3pt}
+    A_1 = \frac{1}{10} \begin{bmatrix}
+    1.5519 & 0.4474\\
+    7.6412 & 7.4716
+    \end{bmatrix} \text{ and } A_2 = \frac{1}{10} \begin{bmatrix}
+    0.4750 & 9.1755\\
+    1.8955 & 0.1850
+    \end{bmatrix},
+    \end{equation}
+without regions of interest, so that the geometry of the certificate alone drives the partition. Using a template of complexity~$\ell_s=8$ for every node, we synthesise two PCLFs on the complete graph of~\cref{Fig:CompleteGraph} and on its co-complete dual, obtained by reversing the edges, referred to as the \emph{primal} and \emph{dual} certificates, \jnew{with} contraction rates~$0.903$ and~$0.870$. \jnew{Without regions,~\eqref{eq:N} gives~$N=1$, so we fix~$N=8$, and both constructions use the same levels.}
+
+For each certificate, we compare the PCLF-based construction with the iCLF approach. The quotients are shown in~\cref{fig:AdditionNumericalExperiments}, the facet distributions in~\cref{fig:facets-per-cell-hist-stacked}, and the numbers in~\cref{Tab:exp3_results}. In both cases the PCLF-based construction is two to three times faster, for different reasons: for the primal certificate it produces more cells but considerably simpler ones, as in the \jnew{example of~\cite{gol2014finite}}, whereas for the dual certificate it produces fewer cells of comparable complexity. Which of the two effects prevails is thus decided by the graph.
+
+\jnew{The node of the primal graph, a De Bruijn graph, records the last mode, and the node of its dual records the next mode~\cite{DRJ_2024}. Every node of the dual graph enables a single mode.} Although~$\mathcal D_1$ and~$\mathcal D_2$ need not be forward invariant, stronger graph structures give stronger invariance.
+
+\begin{proposition}[\jnew{Arbitrary switching}] \label{prop:D1D2-invariance}
+    Let~$\mathcal D_1$ and~$\mathcal D_2$ be the terminal sets induced by a PCLF $(\mathcal{G}=(S,E), \{V_s\}_{s \in S})$ as defined in~\eqref{Eq:Defn_D1_and_D2}\jnew{, and consider arbitrary switching}.
+
+    \begin{enumerate}[label=(\alph*)]
+        \item If~$\mathcal G$ is complete,
+    then~$\mathcal D_2$ is forward invariant.
+
+        \item If~$\mathcal G$ is
+    co-complete, then~$\mathcal D_1$ is forward invariant.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    By Theorem~\ref{th:induced_common}, complete graphs induce the CLF~$\min_{s\in S} V_s$, whose sublevel sets coincide with~$\mathcal D_2$ and are forward invariant. Likewise, co-complete graphs induce the CLF~$\max_{s\in S}V_s$, whose sublevel sets coincide with~$\mathcal D_1$.
+\end{proof}
+\noindent\jnew{For the primal certificate,~$\mathcal D_2$ is therefore forward invariant, and for the dual one,~$\mathcal D_1$.} \towrite{the reading of this comparison in terms of memory and prediction.}
+
+\begin{figure*}[t!]
+    \centering
+    \begin{subfigure}[t]{0.26\textwidth}
+    \centering
+    \includegraphics[width=0.97\textwidth]{Figures/exp3_primal_approach2_3d.png}
+    \caption{Primal, PCLF.}
+    \end{subfigure} \hfill
+    \begin{subfigure}[t]{0.22\textwidth}
+    \centering
+    \includegraphics[width=0.97\textwidth]{Figures/exp3_primal_approach1_quotient.png}
+    \caption{Primal, iCLF.}
+    \end{subfigure} \hfill
+    \begin{subfigure}[t]{0.26\textwidth}
+    \centering
+    \includegraphics[width=0.97\textwidth]{Figures/exp3_dual_approach2_3d.png}
+    \caption{Dual, PCLF.}
+    \end{subfigure} \hfill
+    \begin{subfigure}[t]{0.22\textwidth}
+    \centering
+    \includegraphics[width=0.97\textwidth]{Figures/exp3_dual_approach1_quotient.png}
+    \caption{Dual, iCLF.}
+    \end{subfigure}
+    \caption{Quotients of system~\eqref{Eq:AdditionalNumericalExp} for the primal (a, b) and dual (c, d) certificates: built directly on the PCLF, one layer per graph node (a, c), and built with~\cite{gol2014finite} on the common Lyapunov function induced by the same PCLF (b, d). Each colour is one cell. The domain of (b) is the union of the two pieces, non-convex, whereas that of (d) is their intersection. \jnew{The numbers are given} in \cref{Tab:exp3_results}.}
+    \label{fig:AdditionNumericalExperiments}
+\end{figure*}
+
+\begin{figure}[b!]
+    \centering
+    \includegraphics[width=\columnwidth]{Figures/exp3_facets_histogram_stacked.png}
+        \caption{Number of facets per cell (log scale) for the PCLF-based (blue) and iCLF-based (red) quotients of system~\eqref{Eq:AdditionalNumericalExp}, primal certificate above, dual below.}
+    \label{fig:facets-per-cell-hist-stacked}
+\end{figure}
+
+\renewcommand{\arraystretch}{1.15}
+\begin{table}[h!]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        & \multicolumn{2}{c|}{\bf Primal} &  \multicolumn{2}{c|}{\bf Dual}  \\
+        \cline{2-5}
+        & PCLF & iCLF & PCLF & iCLF \\
+        \hline
+        \textbf{Number of cells} & $1706$ & $\underline{\bm{1429}}$ & $\bm{2463}$ & $3815$ \\
+        \textbf{Mean facets per cell} & $\underline{\bm{10.3}}$ & $18.1$ & $18.2$ & $\bm{14.5}$ \\
+        \textbf{Max facets per cell} & $\underline{\bm{64}}$ & $510$ & $\bm{170}$ & $244$ \\
+        \textbf{Computation time (s)} & $\underline{\bm{4.6}}$ & $13.9$ & $\bm{14.1}$ & $31.8$ \\
+        \hline
+    \end{tabular}
+    \vspace{0.2cm}
+    \caption{PCLF-based and iCLF-based quotients for the primal and dual certificates of system~\eqref{Eq:AdditionalNumericalExp}. Bold marks the better of each pair, \jnew{and} underline the best of the four.}
+    \label{Tab:exp3_results}
+\end{table}
+\renewcommand{\arraystretch}{1}
+
+\subsubsection{\jnew{Memory versus geometry: the rotation family}}\label{sec:apps-rotation}
+
+\towrite{a family of systems on which the trade-off between memory and geometry is exact.}
+
+\subsubsection{\jnew{Constrained switching: dwell time}}\label{sec:apps-dwell}
+
+\towrite{a switched system under a dwell-time constraint, in which every mode is stable and alternation is not, solved exactly with~$\mathcal G=\mathcal G_c$ or a graph with the same language and more memory.}
+
+\subsection{\jnew{Unstable switched systems}}\label{sec:apps-unstable}
+
+\begin{jnewblock}
+Suppose that~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$, for instance under arbitrary switching with~$\rho(\mathcal A)\ge1$. By \cref{rem:unstable}, no graph with $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$ carries a GLF, so that neither our construction for \cref{prob:verification} nor that of~\cite{gol2014finite}, which needs a common Lyapunov function, applies. \Cref{prob:synthesis} remains within reach. A graph~$\mathcal G$ with initial nodes~$S_0$ such that $\mathcal L(\mathcal G,S_0)\subsetneq\mathcal L_c$ and $\rho(\mathcal A,\mathcal L(\mathcal G))<1$ carries a polyhedral GLF (\cref{rem:glf-converse}), and \cref{thm:main}(a) then yields $\mathcal X^\exists_{\mathcal G}\subseteq\mathcal X^\exists(\mathcal L_c)$, with a controller whose switching signals are admissible for~$\mathcal L_c$. The controller thus restricts the switching to a sublanguage of~$\mathcal L_c$ over which~$\mathcal A$ is stable. The choice of~$\mathcal G$ decides how much of~$\mathcal X^\exists(\mathcal L_c)$ is recovered, and we leave it to future work (\cref{sec:conclusion}).
+\end{jnewblock}
+
+\towrite{an example.}

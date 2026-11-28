@@ -1,0 +1,124 @@
+\begin{figure}[b!]
+\centering
+%------------------------------------------------------
+% Common Lyapunov graph
+%------------------------------------------------------
+ \begin{subfigure}[t]{0.21\linewidth}
+        \centering
+        \begin{tikzpicture}[
+            scale=0.8,
+            every node/.style={font=\small},
+            node/.style={
+                circle,
+                draw,
+                thick,
+                minimum size=0.8cm,
+                inner sep=0pt
+            },
+            edge/.style={
+                -{Latex[length=2mm]},
+                thick
+            }
+        ]
+        \node[node] (c) at (0,0) {$a$};
+
+        \draw[edge]
+            (c) to[out=140,in=100,looseness=7]
+            node[above] {$1$} (c);
+
+        \draw[edge]
+            (c) to[out=80,in=40,looseness=7]
+            node[above] {$2$} (c);
+        \end{tikzpicture}
+        \caption{}
+        \label{Fig:CLFgraph}
+    \end{subfigure}%
+    \hfill%
+    %------------------------------------------------------
+    \begin{subfigure}[t]{0.38\linewidth}
+        \centering
+        \begin{tikzpicture}[
+            scale=0.8,
+            every node/.style={font=\small},
+            node/.style={
+                circle,
+                draw,
+                thick,
+                minimum size=0.8cm,
+                inner sep=0pt
+            },
+            edge/.style={
+                -{Latex[length=2mm]},
+                thick
+            }
+        ]
+        \node[node] (s1) at (0,0) {$a$};
+        \node[node] (s2) at (2.0,0) {$b$};
+
+        \draw[edge]
+            (s1) to[out=110,in=70,looseness=7]
+            node[above] {$1$} (s1);
+
+        \draw[edge]
+            (s2) to[out=110,in=70,looseness=7]
+            node[above] {$2$} (s2);
+
+        \draw[edge,bend left=18]
+            (s1) to node[above] {$2$} (s2);
+
+        \draw[edge,bend left=18]
+            (s2) to node[below] {$1$} (s1);
+        \end{tikzpicture}
+        \caption{}
+        \label{Fig:CompleteGraph}
+    \end{subfigure}%
+    \hfill%
+    %------------------------------------------------------
+    \begin{subfigure}[t]{0.38\linewidth}
+        \centering
+        % v2: the dual of (b), obtained by reversing its edges, which is the co-complete
+        % certificate graph of the experiment; the conference figure showed another graph. The
+        % colour is switched on inside the picture, so that the subfigure keeps its top alignment.
+        \begin{tikzpicture}[
+            scale=0.8,
+            every node/.style={font=\small},
+            node/.style={
+                circle,
+                draw,
+                thick,
+                minimum size=0.8cm,
+                inner sep=0pt
+            },
+            edge/.style={
+                -{Latex[length=2mm]},
+                thick
+            }
+        ]
+        \jnewfloat
+        \node[node] (p1) at (0,0) {$a$};
+        \node[node] (p2) at (2.0,0) {$b$};
+
+        \draw[edge]
+            (p1) to[out=110,in=70,looseness=7]
+            node[above] {$1$} (p1);
+
+        \draw[edge]
+            (p2) to[out=110,in=70,looseness=7]
+            node[above] {$2$} (p2);
+
+        \draw[edge,bend left=18]
+            (p1) to node[above] {$1$} (p2);
+
+        \draw[edge,bend left=18]
+            (p2) to node[below] {$2$} (p1);
+        \end{tikzpicture}
+        \caption{}
+        \label{Fig:CoCompleteGraph}
+    \end{subfigure}
+
+%\vspace{-0.2cm}
+
+\caption{Path-complete graphs \jnew{over $\langle 2\rangle$}: (a) \jnew{$\mathcal G_0$}, (b) \jnew{the De Bruijn graph of order~1, which is} complete\jnew{,} and (c) \jnew{its dual, which is} co-complete. \jnew{In~(b) and~(c), the nodes~$a$ and~$b$ are the words~$1$ and~$2$.}}
+\label{fig:common-vs-pclf-graph}
+\Description{}
+\end{figure}

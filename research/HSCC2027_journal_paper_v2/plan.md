@@ -1,0 +1,565 @@
+# Journal version, v2: plan
+
+State on 2026-11-27. This folder starts from a copy of [`../HSCC2027_paper/`](../HSCC2027_paper/), the
+HSCC 2027 submission, which stays frozen as the baseline of the blue marks. The first journal draft,
+[`../HSCC2027_journal_paper/`](../HSCC2027_journal_paper/) (v1), is archived and not reused. The
+architecture below is the one discussed with Virginie, cleaned, with the points I challenge in
+Section 3 of this plan and the decisions left to you in its Section 5. Elsewhere, "Section $k$"
+means a section of the v2 paper, and "HSCC Section $k$" a section of the conference paper.
+
+## 1. Principle
+
+The construction takes a set of matrices $\mathcal A$ and a labelled graph $\mathcal G$ that carries
+a graph-based Lyapunov function (GLF). It never sees the language $\mathcal L_c$ of the plant. The plant
+enters only through two inclusions between $\mathcal L_c$ and the language of $\mathcal G$, which
+decide whether the computed sets answer synthesis, verification or both.
+
+Ground rules for this pass:
+
+- Black text is verbatim HSCC, blue (`\jnew`) is new or changed, moved text stays black and is
+  listed on the changes page.
+- The specification layer is the HSCC one: co-safe formulas in which $\pi_D$ appears only in
+  $\psi'\,\mathcal U\,\pi_D$, with the terminal pair $(\mathcal D_1,\mathcal D_2)$.
+- Complexity and the rotation family are empty sections. No new experiments: the HSCC ones are moved.
+- Every term comes from the literature (table in Section 4 of this plan). New text avoids "lift".
+
+## 2. Target structure
+
+**1. Introduction.** HSCC Section 1. Blue only where the extension makes the text false: the problem
+box, the contributions paragraph, one paragraph on constrained switching. No experiments.
+
+**2. Preliminaries.**
+
+- **2.1 Transition systems and system relations.** HSCC 2.1, unchanged.
+- **2.2 Languages and graphs.** New, except the path-complete, complete and co-complete definitions
+  and $\mathcal G_0$, moved from HSCC 2.2.1.
+  - Alphabet $\langle M\rangle$, words, length $|w|$, empty word $\epsilon$, Kleene closure
+    $\langle M\rangle^*$, languages $\mathcal L\subseteq\langle M\rangle^*$, prefix-closed and extendable
+    languages, $A_w:=A_{w_k}\cdots A_{w_1}$.
+  - Labelled graph $\mathcal G=(S,E)$ with $E\subseteq S\times\langle M\rangle\times S$ (HSCC
+    convention $(s,m,d)$), paths, the language $\mathcal L(\mathcal G,I)$ of the paths that start in
+    $I\subseteq S$, and $\mathcal L(\mathcal G):=\mathcal L(\mathcal G,S)$.
+  - Path-complete, i.e. $\mathcal L(\mathcal G)=\langle M\rangle^*$. Complete, co-complete,
+    $\mathcal G_0$ with Figure 1. The De Bruijn graph of order $k$ (nodes: the last $k$ modes;
+    complete) and its dual (nodes: the next $k$ modes; co-complete). Figure 2(b), the graph of the
+    running example, is the De Bruijn graph of order 1 on $\langle 2\rangle$, and the co-complete
+    certificate of HSCC Section 8 is its dual. Figure 2(c) is redrawn as this dual, with edges
+    $(a,1,a)$, $(a,1,b)$, $(b,2,b)$, $(b,2,a)$: the HSCC figure shows another co-complete graph, with
+    edges $(a,1,a)$, $(a,1,b)$, $(a,2,b)$, $(b,2,a)$, which no experiment uses. The generalised De Bruijn graphs of [VD_2024]
+    Definition 6.11, which mix past and future modes, come back only if the complete versus co-complete part of 8.1.1 or the rotation family
+    uses them. Restricting a De Bruijn graph to the words of $\mathcal L_c$ is a different object (a
+    higher block presentation in symbolic dynamics); check the name used in [DRJ_2024] before using it.
+- **2.3 Switched systems and stability.** The opening of HSCC 2.2, generalised.
+  - Definition of a constrained switched linear system $(\mathcal A,\mathcal L_c)$: equation (1)
+    driven by switching signals admissible for $\mathcal L_c$, i.e. whose finite prefixes all lie in
+    $\mathcal L_c$. Arbitrary switching is the case $\mathcal L_c=\langle M\rangle^*$, and "switched
+    system" covers both.
+  - Stability and asymptotic stability over a language: the HSCC definitions with "every admissible
+    $\sigma$".
+  - The constrained joint spectral radius
+    $\rho(\mathcal A,\mathcal L):=\limsup_{k}\max\{\|A_w\|^{1/k}\mid w\in\mathcal L,\ |w|=k\}$, the JSR
+    for $\mathcal L=\langle M\rangle^*$, and the stability characterisation.
+  - **2.3.1 Graph-based Lyapunov functions.** HSCC Definition 2.3 on any graph.
+    - Definition: a family $\{V_s\}_{s\in S}$ satisfying the Lyapunov inequalities on every edge of
+      $\mathcal G$; their set is $\mathrm{GLF}(\mathcal G,\mathcal A)$. The sublevel sets and their
+      geometric reading stay black.
+    - Theorem: if $\mathrm{GLF}(\mathcal G,\mathcal A)\neq\emptyset$, then $(\mathcal A,\mathcal L(\mathcal G))$
+      is stable.
+    - Corollary: if moreover $\mathcal L_c\subseteq\mathcal L(\mathcal G)$, then
+      $(\mathcal A,\mathcal L_c)$ is stable.
+    - Remark: the converse, which shows that the oracle of 2.4 has an input whenever one can exist
+      (challenge C15).
+  - **2.3.2 Path-complete Lyapunov functions.** Arbitrary switching, from HSCC 2.2.1 and 2.2.2.
+    - A CLF is a GLF on $\mathcal G_0$. A PCLF is a GLF on a path-complete graph, so HSCC Definition 2.3
+      becomes this special case. The corollary with $\mathcal L_c=\langle M\rangle^*$ is the theorem of
+      [AJPR:14].
+    - The induced CLF, HSCC Theorem `th:induced_common`, unchanged.
+- **2.4 Polyhedral graph-based Lyapunov functions.** HSCC 2.2.3 and HSCC Section 3, merged (decided
+  2026-11-27). The LP is a tool that supplies the certificate, and the problem should follow the
+  preliminaries directly; a section between them would break the line of the paper.
+  - The pieces $V_s(x)=\|L_sx\|_\infty$ and semilinear sets (HSCC 2.2.3, GLF in place of PCLF), and
+    the HSCC paragraph on why the induced CLF is not built in the polyhedral setting.
+  - The opening of HSCC Section 3 shrinks to one sentence on why the number of facets matters,
+    without its reference to the later construction.
+  - The conic partitions and Corollary `cor:generalized-pclf`, on any graph, since its proof uses
+    only the edges. Title "Extension of [lazar2010infinity, Theorem IV.1] to GLFs", with the
+    conference paper cited if HSCC accepts it. Proof: the HSCC sketch, in black; a full proof, if
+    wanted, goes to an appendix.
+  - Correction, in blue: the converse (i)$\Rightarrow$(ii) fails without the hypothesis that every row
+    of $L_s$ is active on an open cone, i.e. defines a facet of the unit ball. Condition (b) makes row
+    $i$ maximal on $\mathcal C_i^{(s)}$, whose interior is nonempty, so a row that is never active on
+    an open set admits no cone, although (i) may hold. The HSCC statement omits this hypothesis.
+  - The LP with bisection on $\gamma$ is the oracle $O(\mathcal G,\mathcal A)$: it returns a polyhedral
+    $V\in\mathrm{GLF}(\mathcal G,\mathcal A)$ or fails for the chosen template. Then the existence
+    remark of C15.
+
+**3. Problem formulation.** HSCC Section 4, generalised.
+
+In the HSCC order, which is also the order of your sketch once the data that $\mathcal T^c$ needs are
+stated:
+
+- Regions $R_i$, pairwise disjoint, and the terminal pair $(\mathcal D_1,\mathcal D_2)$ with (T1).
+  HSCC text, with the changes of C9.
+- The embedding transition system $\mathcal T^c$ of $(\mathcal A,\mathcal L_c)$ (D3). Its observation
+  map reads the regions and $\mathcal D_1$ only, and is a function because
+  $\mathcal D_1\cap R_i=\emptyset$, which follows from (T1). $\mathcal D_2$ does not enter it.
+- The formula class, HSCC text. It belongs to the problems, not to $\mathcal T^c$. Its HSCC
+  justification, "since every trajectory ends in $\mathcal D_1$ and visits no region afterwards", is
+  false for Problem 1 on an unstable plant; it is reworded in blue for a trajectory that reaches
+  $\mathcal D_1$ and visits no region afterwards.
+- Problem 1 (synthesis): compute $\mathcal X^\exists(\mathcal L_c)$ on a given compact $\mathcal X$,
+  together with a map $\Omega$ that assigns to each of its points a switching signal admissible for
+  $\mathcal L_c$ whose trajectory satisfies $\varphi$.
+- Problem 2 (verification): compute $\mathcal X^\forall(\mathcal L_c)$ on $\mathcal X$, under (T2) for
+  $\mathcal L_c$.
+- Two problems instead of the HSCC Problem 1 (a) and (b), as in your sketch, decided 2026-11-27: their hypotheses, their
+  outputs and their applications differ, (T2) enters Problem 2 only, so that the unstable case of 8.2
+  satisfies the assumptions of the problem it answers. Both ask for the exact set. When $\mathcal G$
+  does not match $\mathcal L_c$, the corollaries of Section 4 say that the method returns a subset,
+  as a property of the method, not of the problem.
+
+**4. Graph-augmented transition systems.** HSCC Section 5, generalised (D1).
+
+- Definition of $\mathcal T^a(\mathcal G,I)$ on the working set $\mathcal X^a$, for any graph.
+- Lemma `lem:words`: the stability hypothesis is dropped. The proof needs that a trajectory which has
+  entered $\mathcal D^a$ eventually enters $\mathcal D_1$; otherwise $\psi'\,\mathcal U\,\pi_D$ could
+  hold in $\mathcal T^a$, which reads $\pi_D$ on $\mathcal D^a$, and fail in $\mathcal T^c$, which
+  reads it on $\mathcal D_1$ only. HSCC took this from the asymptotic stability of the plant. Here it
+  comes from the GLF along the given path, $V_{s_k}(x_k)\le\gamma^kV_{s_0}(x_0)\to0$, with
+  $0\in\mathrm{int}(\mathcal D_1)$: a property of the certificate, not of the plant, which may be
+  unstable (8.2).
+- Theorem `thm:lifted-embedding-relations`, the two HSCC parts generalised (decided 2026-11-27).
+  Fix $V\in\mathrm{GLF}(\mathcal G,\mathcal A)$ and initial points $x$ in the working set
+  $\mathcal X_1$; hats denote the systems observed through the regions only.
+  - (i) Relations between $\mathcal T^c$ and $\mathcal T^a(\mathcal G,I)$:
+
+    | hypothesis | relation | HSCC case |
+    | :--- | :--- | :--- |
+    | $\mathcal L(\mathcal G,I)\subseteq\mathcal L_c$ | $\widehat{\mathcal T}^a\preceq_S^{\mathcal R}\widehat{\mathcal T}^c$ with $\mathcal R=\{((x,s),(x,w))\mid w$ labels a path of $\mathcal G$ from $I$ to $s\}$, hence $\preceq_B$ | the projection $((x,s),x)$ |
+    | $\mathcal L_c\subseteq\mathcal L(\mathcal G,I)$ | $\widehat{\mathcal T}^c\preceq_B\widehat{\mathcal T}^a$, by König's lemma | the reverse inclusion by path-completeness |
+    | $\mathcal L(\mathcal G,I)=\mathcal L_c$ | $\widehat{\mathcal T}^c\cong_B\widehat{\mathcal T}^a$ | $\widehat{\mathcal T}\cong_B\widehat{\mathcal T}^a$ for $\mathcal G$ path-complete |
+    | $\mathcal L(\mathcal G,I)\subseteq\mathcal L_c$, and every node reached from $I$ by a word $w$ enables every mode $m$ with $wm\in\mathcal L_c$ | $\mathcal R$ is a bisimulation, $\widehat{\mathcal T}^a\cong_S\widehat{\mathcal T}^c$ | $\mathcal G$ complete |
+
+    Under arbitrary switching the enabling condition is completeness. The co-complete case gives
+    behavioural equivalence only, as in HSCC. Every state related by $\mathcal R$ lies in
+    $\mathcal X^a$, since $V_s(x)\le\tau_{\mathcal X}$ at every $s\in I$ and the GLF keeps the bound
+    along every path. The simulation into $\mathcal T^c$ needs $\mathcal L(\mathcal G,I)\subseteq\mathcal L_c$
+    only, because the history system accepts every admissible continuation; the reverse simulation
+    needs the enabling condition, which the counterexample of C6 violates.
+  - (ii) With $\pi_D$ observed: the $\exists$ and $\forall$ equivalences of HSCC, so that
+    $\mathcal T^a(\mathcal G,I)$ answers Problems 1 and 2 exactly for the language
+    $\mathcal L(\mathcal G,I)$. The HSCC remark that $\cong_B$ fails once $\pi_D$ is observed stays.
+  - Remark, the constraint-state view of D3: if $\mathcal G_c$ is deterministic and
+    $\mathcal L_c=\mathcal L(\mathcal G_c,\{c_0\})$, the enabling condition holds for
+    $\mathcal G=\mathcal G_c$, so $\mathcal T^c\cong_S\mathcal T^a(\mathcal G_c,\{c_0\})$: the history and
+    the constraint state are bisimilar.
+- Lemma: monotonicity of $\mathcal X^\exists$ and $\mathcal X^\forall$ in the language.
+- Corollary (synthesis), which answers Problem 1 when $\mathcal L(\mathcal G,I)\subseteq\mathcal L_c$,
+  and corollary (verification), which answers Problem 2 when
+  $\mathcal L_c\subseteq\mathcal L(\mathcal G,I)$, both exactly under equality. Summarised by the table
+  of C7.
+
+**5. Finite bisimulation construction.** HSCC Section 6 with GLF in place of PCLF, the working set of
+Remark `rem:working-set` as the main formulation, and the examples moved to Section 8. Theorem
+`thm:bisimulation-construction` unchanged. The propositions of HSCC 6.1 generalise differently:
+
+| HSCC result | v2 |
+| :--- | :--- |
+| `prop:lifted-terminal-invariance` | any graph, on $\mathcal X^a$ |
+| `prop:terminal-pair` | (T1) always; (T2) under $\mathcal L_c\subseteq\mathcal L(\mathcal G)$ |
+| `prop:D1D2-invariance`, `rem:general-terminal-structure` | through the iCLF, so under arbitrary switching only, said in blue |
+| Algorithm `alg:pclf-bisimulation`, "Path-complete finite bisimulation construction" | retitled |
+
+**6. Synthesis and verification.** HSCC Section 7. It closes the chain from the quotient to the
+problems (decided 2026-11-27):
+
+| link | provided by |
+| :--- | :--- |
+| $\mathcal Q\leftrightarrow\mathcal T^a(\mathcal G,I)$ | Theorem `thm:bisimulation-construction` (Section 5), bisimulation, so the behaviours from $(x,s)$ and from its cell coincide |
+| $\mathcal T^a(\mathcal G,I)\leftrightarrow$ the problems for $\mathcal L(\mathcal G,I)$ | Theorem `thm:lifted-embedding-relations`(ii) (Section 4) |
+| $\mathcal L(\mathcal G,I)\leftrightarrow\mathcal L_c$, Problems 1 and 2 | the monotonicity lemma and the two corollaries (Section 4) |
+
+- The fixed point on the product of $\mathcal Q$ with a deterministic automaton for $\varphi$, giving
+  $W^\exists$ and $W^\forall$: HSCC text, unchanged.
+- Proposition `prop:exact`, the first two links: $\mathrm{conc}(W^\exists)$ and $\mathrm{conc}(W^\forall)$
+  give $\mathcal X^\exists(\mathcal L(\mathcal G,I))$ and $\mathcal X^\forall(\mathcal L(\mathcal G,I))$ on
+  $\mathcal X$, by a union and an intersection over $s\in I$.
+- The finite-memory controller, whose memory is the automaton state and the graph node. It is
+  admissible on the plant through the simulation $\mathcal R$ of row 1 of Theorem
+  `thm:lifted-embedding-relations`(i) when $\mathcal L(\mathcal G,I)\subseteq\mathcal L_c$, which is
+  where HSCC used its projection.
+- Main theorem, closing the section: given $(\mathcal A,\mathcal L_c)$, $\varphi$ and $\mathcal G$ with
+  a polyhedral GLF, Algorithm `alg:pclf-bisimulation` terminates, the computed sets are exact for
+  $\mathcal L(\mathcal G,I)$, they answer Problem 1 when $\mathcal L(\mathcal G,I)\subseteq\mathcal L_c$
+  and Problem 2 when $\mathcal L_c\subseteq\mathcal L(\mathcal G,I)$, both exactly under equality, and
+  the controller is admissible for Problem 1. It cites the corollaries of Section 4 rather than
+  repeating them, so that the result of the paper is one statement.
+- Examples moved to Section 8.
+
+**7. Size of the quotient** (titled "Complexity" until 2026-11-28). Empty.
+
+**8. Applications.** Opens with the setup sentence of HSCC Section 8.
+
+The main axis is the one of your sketch, stable against unstable, which matches the problems (both,
+or synthesis only); arbitrary against constrained is the second axis (decided 2026-11-27).
+
+- **8.1 Stable switched systems.** Problems 1 and 2.
+  - 8.1.1 Arbitrary switching, comparison with [gol2014finite]. The comparison exists only here: GLB
+    needs a common Lyapunov function, reached through the iCLF of a path-complete graph. Figure 3
+    (both routes), then three parts under paragraph headings:
+    1. The running example: HSCC Examples 1 to 3, Figures 4 to 6.
+    2. Complete versus co-complete graphs: HSCC Section 8 (Table 1, Figures 7 and 8), the primal
+       against dual comparison, with its reading in terms of memory and prediction [DRJ_2024].
+    3. Memory versus geometry, the rotation family: empty. If it grows into propositions (the lower
+       bound on every CLF), it becomes its own 8.1.2.
+  - 8.1.2 Constrained switching, dwell time: empty (D5).
+- **8.2 Unstable switched systems.** Problem 1 only. The argument of C8 as text, the example empty;
+  the plant may be under arbitrary switching with a JSR of at least 1, or constrained. The choice of
+  $\mathcal G_2$ is stated as a design choice, left to future work.
+
+**9. Conclusion.** HSCC Section 9, with its future-work item on constrained switching replaced by the
+choice of the stable sublanguage for synthesis on an unstable plant: how to pick $\mathcal G_2$, which
+decides how much of $\mathcal X^\exists(\mathcal L_c)$ is recovered. Not the subject of this paper;
+8.2 says it is a design choice and points to the conclusion (decided 2026-11-27).
+
+## 3. Challenges to the sketch
+
+**C1. Transition systems.** The sketch starts the preliminaries with languages. HSCC 2.1 must stay
+first and unchanged: $\mathcal T^c$, $\mathcal T^a$, $\preceq_B$ and the quotients are built on it.
+
+**C2. Notation $\mathcal A$, not $\Sigma$.** $\Sigma$ is the input set of a transition system in HSCC
+Definition 2.1. $\mathcal A$ is the HSCC notation, and the thesis uses it as well ($\rho(\mathcal A)$,
+[VD_2024] Chapter 2). Write $(\mathcal A,\mathcal L_c)$.
+
+**C3. Finite words and infinite signals.** Languages are sets of finite words (the thesis uses
+$\langle M\rangle^+$, which changes nothing here), while trajectories are driven by infinite signals.
+A signal is admissible for $\mathcal L$ if all its finite prefixes lie in $\mathcal L$. Assume
+$\mathcal L_c$ nonempty, prefix-closed and extendable. $\mathcal L(\mathcal G,I)$ has these properties
+when $\mathcal G$ has no dead end. For a finite graph, König's lemma makes an inclusion of finite-word
+languages equivalent to the inclusion of the admissible signals, which is the step HSCC already uses
+in the proof of Theorem `thm:lifted-embedding-relations`.
+
+**C4. Problem and method.** The sketch places $\mathcal T^a$, the relation theorem and the
+corollaries in "Problem formulation". $\mathcal T^a$ belongs to the method, so I propose to keep the
+HSCC boundary: Section 3 states the problem on $\mathcal T^c$ alone, and Section 4 introduces
+$\mathcal T^a$ with the theorem and the corollaries. The content and its order are those of the
+sketch (D1).
+
+**C5. Direction of the relation theorem.** The sketch writes
+$\mathcal T^a(\Sigma,\mathcal G)\le\mathcal T^c$ when $\mathcal L_c\subseteq\mathcal L(\mathcal G)$.
+Under that inclusion, every admissible signal labels a path of $\mathcal G$, so $\mathcal T^a$
+reproduces every behaviour of $\mathcal T^c$: $\widehat{\mathcal T}^c\preceq_B\widehat{\mathcal T}^a$,
+the reverse direction. The inclusion $\mathcal L(\mathcal G,I)\subseteq\mathcal L_c$ gives
+$\widehat{\mathcal T}^a\preceq_B\widehat{\mathcal T}^c$.
+
+**C6. No simulation between graphs.** The behaviours from $x$ are the images of the admissible
+signals, so a language inclusion gives a behavioural inclusion in one line. Simulation is stronger
+than needed, and $\mathcal L_c\subseteq\mathcal L(\mathcal G)$ does not imply it when $\mathcal G$ is
+nondeterministic. Take the edges $(s_0,1,s_1)$, $(s_1,1,s_1)$, $(s_0,1,s_2)$, $(s_2,2,s_2)$, with
+$I=\{s_0\}$ and $\mathcal L_c=\mathcal L(\mathcal G,I)$. After the word $1$, the plant accepts both
+$1$ and $2$, while each node reached by $1$ accepts only one of them. HSCC Theorem
+`thm:lifted-embedding-relations` is already stated with $\preceq_B$, so the generalisation needs no
+graph simulation, and the (C1)/(C2) machinery of v1 disappears.
+
+**C7. Two steps instead of "approx".** The quotient answers $\mathcal T^a(\mathcal G,I)$ exactly, and
+$\mathcal T^a(\mathcal G,I)$ has the behaviours of $(\mathcal A,\mathcal L(\mathcal G,I))$. The computed
+sets are therefore $\mathcal X^\exists(\mathcal L(\mathcal G,I))$ and
+$\mathcal X^\forall(\mathcal L(\mathcal G,I))$: the exact answers for the language of the graph, and
+not approximations of anything. The plant enters through a monotonicity lemma: if
+$\mathcal L\subseteq\mathcal L'$, then $\mathcal X^\exists(\mathcal L)\subseteq\mathcal X^\exists(\mathcal L')$
+and $\mathcal X^\forall(\mathcal L')\subseteq\mathcal X^\forall(\mathcal L)$. The corollaries of the
+sketch follow, together with the two inclusions it omits.
+
+| relation | synthesis, $\exists$ | verification, $\forall$ |
+| :--- | :--- | :--- |
+| $\mathcal L(\mathcal G,I)=\mathcal L_c$ | exact | exact |
+| $\mathcal L(\mathcal G,I)\subsetneq\mathcal L_c$ | sound, $\mathcal X^\exists(\mathcal L(\mathcal G,I))\subseteq\mathcal X^\exists(\mathcal L_c)$ | unsound, the computed set contains $\mathcal X^\forall(\mathcal L_c)$ |
+| $\mathcal L(\mathcal G,I)\supsetneq\mathcal L_c$ | unsound, the computed set contains $\mathcal X^\exists(\mathcal L_c)$ | sound, $\mathcal X^\forall(\mathcal L(\mathcal G,I))\subseteq\mathcal X^\forall(\mathcal L_c)$ |
+
+**C8. Application 2 is a statement about $\exists$.** The last line of the sketch writes
+$\mathrm{approx}_\forall(\mathcal T^a(\mathcal G_2))=\mathcal X_\forall(\mathcal L(\mathcal G_2))\subseteq\mathcal X_\forall(\mathcal L_c)$.
+The inclusion is reversed: a smaller language has fewer signals to check, so
+$\mathcal X^\forall(\mathcal L(\mathcal G_2))\supseteq\mathcal X^\forall(\mathcal L_c)$. The inclusion that
+holds is $\mathcal X^\exists(\mathcal L(\mathcal G_2))\subseteq\mathcal X^\exists(\mathcal L_c)$. The
+claim "no GLF on any $\mathcal G_1$ with $\mathcal L(\mathcal G_1)=\mathcal L_c$" extends, by the
+contrapositive of the corollary of 2.3.1, to every $\mathcal G_1$ with
+$\mathcal L_c\subseteq\mathcal L(\mathcal G_1)$. For an unstable plant, no graph licenses
+verification, and synthesis remains possible through a stable sublanguage. With
+$\mathcal L_c=\langle M\rangle^*$ this is the case that neither HSCC nor [gol2014finite] can start.
+
+**C9. The stability assumptions of HSCC Section 4 must go.** HSCC assumes asymptotic stability under
+arbitrary switching, a compact forward invariant $\mathcal X$, and a terminal pair with (T1)
+$\mathcal D_2\cap R_i=\emptyset$ and (T2) every trajectory from $\mathcal D_1$ stays in $\mathcal D_2$.
+An unstable $(\mathcal A,\mathcal L_c)$ has no compact forward invariant neighbourhood of the origin,
+and no $\mathcal D_2$ satisfies (T2), so Application 2 lies outside the HSCC problem. Proposed changes:
+
+- $\mathcal T^c$ lives on $\mathbb R^n$, and Problems 1 and 2 ask for the sets on a given compact
+  $\mathcal X$ that contains the regions, with no invariance.
+- The working set of HSCC Remark `rem:working-set` becomes the main formulation. $\mathcal T^a$ lives
+  on $\mathcal X^a$, which the GLF makes forward invariant, with $\tau_{\mathcal X}$ chosen so that
+  $\mathcal X\subseteq\bigcap_s\mathcal P^{(s)}_{\tau_{\mathcal X}}$.
+- Lemma `lem:words` uses the GLF along the path instead of the stability of the plant, and then
+  holds on every path of $\mathcal G$.
+- (T2) holds for $\mathcal L_c$ whenever $\mathcal L_c\subseteq\mathcal L(\mathcal G)$, by Proposition
+  `prop:terminal-pair` with $\mathcal L_c$ in place of arbitrary switching. That is the only case in
+  which verification is claimed, so (T2) is an assumption of Problem 2 only. Problem 1 does not need
+  it, since $\mathcal D^a$ is forward invariant along the paths of $\mathcal G$.
+
+Each "since $\mathcal X$ is forward invariant" of HSCC Section 6 becomes a statement on $\mathcal X^a$, in
+about six places, in blue.
+
+**C10. Initial constraint state (D2).** With $\mathcal L(\mathcal G)$ taken from every node, the
+synthesis corollary lets the controller choose the initial node. When the constraint state of the
+plant is fixed at time 0, as for a dwell time, $\mathcal L_c$ is the language from that state, and
+$\mathcal L(\mathcal G)\subseteq\mathcal L_c$ fails even for $\mathcal G=\mathcal G_c$. Hence the
+initial nodes $I\subseteq S$: $\mathcal L(\mathcal G,I)$, initial states
+$\mathcal X^a\cap(\mathbb R^n\times I)$ in $\mathcal T^a$, and unions and intersections over $s\in I$ in
+Proposition `prop:exact`. With $I=S$ this is HSCC.
+
+**C11. HSCC Section 7 has no place in the sketch.** $W^\exists$, $W^\forall$, Proposition `prop:exact`
+and the controller are needed. They stay as Section 6, after the construction.
+
+**C12. Examples (D4).** The sketch moves every HSCC example to Section 8. Sections 5 and 6 then lose
+their illustration. I follow the sketch unless you choose otherwise.
+
+**C13. Application 1 shows arbitrary switching only.** Nothing would illustrate
+$\mathcal L(\mathcal G,I)=\mathcal L_c\neq\langle M\rangle^*$, which is the case where both corollaries
+are exact. I propose a placeholder 8.1.2 for a stable constrained plant, such as a dwell time where
+every mode is stable and alternation is not (capsule E5) (D5).
+
+**C14. The CJSR is a quantity.** The sketch defines it as a stability notion. Define
+$\rho(\mathcal A,\mathcal L)$ and state the characterisation. Exponential stability over
+$\mathcal L$ is equivalent to $\rho<1$ by an elementary argument. Equivalence with asymptotic stability for the
+languages of finite graphs is to be checked in [PEDJ:16] and in Dai (2012), which is not yet in the
+bib.
+
+**C15. The oracle.** The LP is sound but not complete for a fixed template. If
+$\rho(\mathcal A,\mathcal L(\mathcal G))<\gamma$, then
+$V_s(x):=\sup_{w\in\mathcal L(\mathcal G,\{s\})}\gamma^{-|w|}\|A_wx\|$ is a GLF of rate $\gamma$ on
+$\mathcal G$. The proof takes two lines. The statement is to be checked against [PEDJ:16] for
+$\mathcal G=\mathcal G_c$ and against [Pepe19]. A polyhedral one exists for every rate above $\rho$
+(to cite or prove). Algorithm
+`alg:pclf-bisimulation` takes $V$ as input and never sees $\mathcal L_c$.
+
+**C16. Title (D8).** "Path-Complete Abstractions of Switched Systems" no longer describes the method,
+since $\mathcal G$ need not be path-complete.
+
+## 4. Terminology and sources
+
+| term | source |
+| :--- | :--- |
+| language, Kleene closure, admissible switching sequence, stability over a language | [VD_2024] Section 1.1, Definitions 1.5 and 1.8 |
+| constrained switched (linear) system | [PEDJ:16], [VD_2024] Section 1.1 |
+| constrained joint spectral radius | [PEDJ:16], Dai (2012) |
+| labelled graph, path-complete graph | [AJPR:14] Definition 2.2, [VD_2024] Definitions 6.2 and 6.4 |
+| complete, co-complete | [philippe2018path] Definition III.2 |
+| $\mathcal G_0$, the CLF graph | [VD_2024] Section 6.2.1 |
+| De Bruijn graph, dual De Bruijn graph | [deBruijn_1946], [VD_2024] Definition 6.10 |
+| graph-based Lyapunov function | [DRJ_2024] Definition 13, [VD_2024] Section 6.2, HSCC 2.2.1 |
+| PCLF, notation $\mathrm{PCLF}(\mathcal G,F)$ | [AJPR:14] Definition 2.3, [VD_2024] Definition 6.12 |
+| stability over $\mathcal L(\mathcal G)$ from a GLF | [Thesis:MPhilippe], [VD_2024] Remark 6.16 |
+| stability of a constrained system from $\mathcal L_c\subseteq\mathcal L(\mathcal G)$ | [athanasopoulos2019polyhedral], [PEDJ:16] |
+| embedding transition system, augmented | [gol2014finite] Definition 3.1, HSCC Definition 5.1 |
+
+$\mathrm{GLF}(\mathcal G,\mathcal A)$ follows the order of the thesis notation $\mathrm{PCLF}(\mathcal G,F)$.
+
+## 5. Decisions for you
+
+1. **D1.** Keep the problem on $\mathcal T^c$ alone in Section 3, and $\mathcal T^a$ in Section 4 (C4).
+   Taken.
+2. **D2.** Initial nodes $I\subseteq S$, with $I=S$ by default (C10). Taken. Without them, the
+   synthesis claims assume that the controller chooses the initial constraint state. In the paper
+   they are written $S_0$, as $Q_0$ for initial states, since HSCC indexes the regions by $I$.
+3. **D3.** State of $\mathcal T^c$: the history, $(x,w)$ with $w\in\mathcal L_c$, initial states
+   $\mathbb R^n\times\{\epsilon\}$, and $(x,w)\xrightarrow{m}(A_mx,wm)$ if $wm\in\mathcal L_c$. Taken.
+   It works for every prefix-closed, extendable language, its behaviours from $x$ are the admissible
+   signals by construction, and it is bisimilar to the HSCC $\mathcal T$ under arbitrary switching,
+   through $(x,w)\mapsto x$. The constraint-state view $(x,c)$ becomes a remark in Section 4: if
+   $\mathcal L_c=\mathcal L(\mathcal G_c,I_c)$, Theorem `thm:lifted-embedding-relations` with
+   $\mathcal G=\mathcal G_c$ gives $\mathcal T^c\cong_B\mathcal T^a(\mathcal G_c,I_c)$, and
+   $\cong_S$ when $\mathcal G_c$ is deterministic and $I_c=\{c_0\}$. The controller is admissible on
+   the plant by the language argument alone (the dynamics are deterministic in $x$, and the closed
+   loop produces the label of a path of $\mathcal G$ from $I$, which lies in
+   $\mathcal L(\mathcal G,I)\subseteq\mathcal L_c$); Section 6 writes it with the simulation
+   $\mathcal R$, which keeps the HSCC projection argument.
+4. **D4.** Examples: all in Section 8, as in your sketch, or a running example kept in Sections 5
+   and 6 for illustration, with the numbers in Section 8.
+5. **D5.** The placeholder 8.1.2 for a stable constrained plant (C13). Taken.
+6. **D6.** $\mathcal A$ rather than $\Sigma$ (C2). Taken.
+7. **D7.** Two-column `article` at 10pt, and the authors Abate, Calbert, Debauche and Jungers. Taken.
+8. **D8.** The title: kept for now, to be decided once the paper is drafted. Taken.
+
+Taken on 2026-11-27: D1, D2, D3, D5, D6, D7 and D8. Open: D4 (default: your sketch, all examples
+in Section 8). Products of graphs are not needed: no result uses them,
+$\mathcal G=\mathcal G_c$ gives the exact case, and a graph with more memory can be given explicitly
+where an application uses it.
+
+## 6. The restructuring pass
+
+Done on 2026-11-27: `main.tex` and `sections/00_changes.tex` to `09_conclusion.tex`, 18 pages with
+the changes page, no error, no overfull box, no undefined reference. Choices made while writing, to
+check: the pieces of a GLF are radially unbounded (needed by the stability proof and by
+`lem:words`); `lem:konig` in 2.2; the facet hypothesis is stated in (i) of
+`cor:generalized-pclf`, and whether [lazar2010infinity, Theorem III.6] covers duplicated rows (resolved 2026-11-28: rows equal up to sign share their active set, which the proof now splits; $L_b$
+of the running example has two) is to be checked; the terminal pair and $\mathcal D^a$ are no
+longer intersected with $\mathcal X$; the conference examples are paragraphs of 8.1.1, no longer
+example environments; the author block is the one of v1.
+
+Second pass on 2026-11-27 (define before use, one rule for definitions: a notion that appears in a
+statement gets a definition environment). Section 2 has two levels: 2.1 transition systems (pre-image,
+internal behaviours and deterministic systems removed, unused), 2.2 languages and graphs, purely
+formal (`def:language`, `def:graph`, `ass:dead-end`, `lem:konig` on infinite words), 2.3 switched
+systems (admissibility inside `def:constrained-system`, `def:stability`), 2.4 graph-based Lyapunov
+functions (PCLF and iCLF as paragraphs), 2.5 polyhedral GLFs (`def:polyhedral`,
+`def:conic-partition`). Section 3 defines $\mathcal T(\mathcal L)$ and the two sets for any language;
+the problems are the instances $\mathcal L_c$. Section 4 opens with the working set and the terminal
+structure (moved from HSCC 6.1), with one invariance proposition for every level, so that no
+statement assumes that $\mathcal D^a$ is forward invariant; 4.3 defines the answered sets once
+(`eq:answered-sets`), and the corollaries are the inclusions. Section 6 has no chain table and one
+name per set. Then Section 4 was reordered: 4.1 gives the definitions ($\mathcal P^a_\Gamma$,
+$\mathcal X^a$, $\mathcal D_1$, $\mathcal D_2$, $\mathcal D^a$), the two facts (invariance, terminal
+pair) and $\mathcal T^a$; 4.2 relates $\mathcal T^c$ and $\mathcal T^a$; 4.3 is unchanged. The
+arbitrary-switching statements `prop:D1D2-invariance` and the iCLF bracket (`rem:iclf-terminal`),
+used by no proof, moved to 8.1.1. Statements hold only the formal content; readings follow them.
+Last structural pass: Section 4 has no heading before its first subsection (4.1 relations, 4.2
+soundness and exactness); Section 8 is three levels deep (8.1.1 comparison with a common Lyapunov
+function, 8.1.2 rotation family, 8.1.3 dwell time, 8.2 unstable), with no citation or raw math in a
+heading; Figure 1 follows the De Bruijn paragraph; Section 5 takes the level $\Gamma=\gamma^N\tau_{\mathcal X}$.
+Formulation pass on 2026-11-28: every statement fixes its data (the graph and $\mathcal A$ in
+`thm:glf-stability`, `cor:glf-constrained`, `rem:glf-converse`; $\gamma$ and the $L_s$ in the
+opening of `cor:generalized-pclf`; the graph in `def:graph`); `lem:words` defines $k_a$ as a minimum
+and states that it is finite; `def:stability` has no $\forall$ in prose; Problem 1 says that the
+observation sequence lies in $\varphi$. Same day: `cor:approximations` is a three-row display
+(computed set on the left, $\subseteq$ inner, $\supseteq$ outer); item (d) of
+`thm:lifted-embedding-relations` (HSCC Theorem 5.3(ii)) is now `prop:graph-language` in 4.2, in set
+form, which replaces the equation `eq:answered-sets`; `lem:words`, used only by its proof, moved with
+it. 4.1 holds the relations with $\pi_D$ hidden, 4.2 the sets with $\pi_D$ observed.
+Redundancy pass, same day (17 pages): admissibility is defined with languages (`def:language`), so
+`lem:konig` is stated for admissible words and its restatements are gone; observation sequences are
+no longer called words; the claim that the construction never uses $\mathcal L_c$ opens Section 4;
+the lead of Section 2 lists its content; Section 3 relates `def:embedding-ts` to [gol2014finite] in
+one place; Section 5 drops three repeated sentences and the second display of $\mathrm{Pre}^a$,
+writes $\mathcal P^{(s)}_{\tau_i}$ (no more $\mathcal P_i^{(s)}$), and cites
+`prop:lifted-terminal-invariance` in two proofs; $\mathcal G_0$ is named where meant. Kept by
+decision: the iCLF material and the semilinear paragraph stay in Section 2.
+Then 4.2, retitled "Exactness and approximations", opens with why 4.1 is not enough ($\cong_B$ fails
+with $\pi_D$ observed), defines $\mathcal X^\exists_{\mathcal G}$ and $\mathcal X^\forall_{\mathcal G}$
+as the counterparts of the sets of Section 3 (both with $B^{\mathrm{ext}}_\omega$), then Lemma
+`lem:words`, `prop:graph-language`, a transition, `cor:approximations`; the monotonicity lemma is
+folded into the proof of the corollary, its only use.
+Order pass, same day: Section 2 is 2.1 languages and graphs, 2.2 switched systems and stability, 2.3
+GLFs, 2.4 polyhedral GLFs, 2.5 transition systems (moved last, next to its first use in Section 3,
+label `sec:transition-systems`); the contributions of the introduction follow the order of the paper;
+5.3 is "Correctness and termination"; Section 6 cites the definitions of 4.2; Section 8 states its
+organisation before the experimental setup. Considered and rejected: moving 4.1 and 4.2 into Section 6.
+Reference pass, same day: references point to the precise target (equation, statement), sections only
+in roadmaps; the formula class is `def:formula-class`; the sets of 4.2 and the terminal equivalences
+have equation numbers; "the Lyapunov inequalities" cite `eq:pclf-decrease`. Two `\jnew{ ...}`
+arguments that dropped their leading space ("setand") are fixed.
+Cleaning pass, same day. Corrections: $\mathcal X_1$ is not a projection of $\mathcal X^a$; the enabling
+condition of `thm:lifted-embedding-relations`(c) holds for a complete graph (not "is" completeness);
+`def:lifted-embedding-ts` no longer cites $\mathcal T^c$; abstract and conclusion say "exact or inner
+and outer approximations", not "synthesis, verification or both exact"; the double-blind footnote
+is gone; co-safe LTL is no longer called "the specification class" next to `def:formula-class`.
+Style: no clause-joining semicolon left (list separators kept), colon elaborations and
+"the first ..., the second ..." parallels rewritten in the blue text.
+Correctness pass, same day (18 pages, the bibliography spills). Gap closed: `lem:words` now states
+that $y$ and $y^a$ satisfy the same formulas, so `prop:exact` no longer cites `prop:graph-language`
+for the controller. `rem:glf-converse` with the infinity norm gives a polyhedral GLF, so the
+existence claims of Section 8 hold for the construction, which needs one. The terminal proposition
+may be read on any forward invariant set between $\mathcal D_1\times S$ and $\mathcal D_2\times S$, not on
+any set. `rem:general-terminal-structure` needs $0\in\mathrm{int}(\mathcal D_1)$. Existence of $\Gamma$
+justified by (T1); $k\ge1$ in Section 5.1. The comparison with [gol2014finite] uses the same levels
+(checked in research/HSCC2027/experiment1_gol_lazar_belta.jl), and experiment 3 fixes $N=8$
+(LEVELS=9 in experiment3_diverse_pieces.jl), now stated. Experimental claims of abstract,
+introduction and conclusion aligned with Section 8 (the dual quotient has fewer, not simpler, cells).
+Notation pass, same day (18 pages). Defined: norms, $I_n$ and $\mathcal K_\infty$ in the notation;
+forward invariance of a set of states of $(\mathcal A,\mathcal L)$ (Section 2.2) and of a transition
+system (Section 2.5); "forward invariant along the edges" after `prop:lifted-terminal-invariance`;
+$\mathcal U$, $\mathsf F$, $\mathsf X$, the reading of a proposition on $y\in\Pi^\omega$ and good
+prefixes (Section 3); the template (Section 2.4); the working sets $\mathcal X_1,\mathcal X_2$, now
+`eq:working-sets`, cited by the Fig. 3 caption. Fixed: the undefined $\mathcal D$ of [gol]; the
+remark after `prop:graph-language` said "any other forward invariant set", wrongly implying that
+$\mathcal D_1$ is forward invariant (now $\mathcal D_1\times S$ and sets between $\mathcal D_1\times S$
+and $\mathcal D_2\times S$ forward invariant for $\mathcal T^a$); generic level $\tau$ in
+$\mathcal P^a_\tau$ and `prop:lifted-terminal-invariance`, since $\Gamma$ is the terminal level;
+$\to_a$ in Def 4.4; "stable sublanguage of the admissible switching signals" (abstract, intro,
+Section 8.2, conclusion) is now a sublanguage of the constraint over which the system is stable;
+path through nodes in the proof of `thm:glf-stability`; $\psi'\to\psi$; $S_0=S$ stated in the
+comparison with [gol]; Algorithm 2 takes $\mathcal A$.
+OPEN: Fig. 4 uses $\sigma=221$, $\sigma_1=212$, $\sigma_2=12112$ for finite words, while $\sigma$ is an
+infinite switching signal and $\sigma_k$ a letter. The legends are baked into the PNGs by
+research/HSCC2027/paper_figures/paper_figures_exp1.jl (lines 157 and 167); fixing needs that script
+changed and rerun (about 4 min, rewrites seven capsule figures), then the caption aligned.
+Left as is: $\mathcal Q_0$ (first iterate of Algorithm 2) next to $Q_0$ (initial states of $\mathcal Q$).
+Notation pass 2, same day (18 pages, clean). Generic level $\tau$ also in (3) and Section 2.3, so
+$\Gamma$ is only the terminal level. Infinite words are $\sigma$ (was $u$, which also named finite
+words); a single TS input is $m$ (was $\sigma$). State set of $\mathcal T^a$ is $\mathcal X^a$ (alias
+$Q^a$ dropped), initial states $\mathcal X^a_0$. $\mathrm{Pre}^a$ and $\widetilde P$ replaced by
+$\mathrm{Pre}_m(\mathrm{cont}(q))$; $\mathrm{Pre}_m$ defined for any set; $-\mathcal S$ and $A\mathcal S$ in the
+notation. $\widehat{\mathcal T}^c$ first in every equivalence. Prop 6.1 proof uses $\subseteq\varphi$, not
+$\models$. Lemma 5.2 items on $\mathrm{conc}(q')$. Transition relation of $\mathcal T(\mathcal L)$ displayed
+like that of $\mathcal T^a$; long arrows in displays. Typographical: $B(\mathcal T)$ for
+$B^{\mathrm{ext}}_\omega(\mathcal T)$ ("external" dropped), $\mathsf U$, $:=$ in Section 5 and the quotient,
+$P_R$ as a family union, quantifiers in words, items (a)/(b), "iff" spelled out, spaced $:=$ in the
+blue displays. Restriction to a level written $\mathcal T^a|_{\mathcal P^a_{\tau_i}}$. Fig. 1 caption maps
+the nodes $a,b$ to the words $1,2$. Still OPEN: the $\sigma$ legends of Fig. 4.
+Notation pass 3, same day. A CLF is now a function (the single piece of a PCLF on $\mathcal G_0$).
+(T2) corrected: it constrains every entry into $\mathcal D_1$ ($x(k_0)\in\mathcal D_1\Rightarrow x(k)\in\mathcal D_2$,
+$k_0\le k$), as its gloss and the role of $\pi_D$ need; under constrained switching a suffix of an
+admissible signal need not be admissible, so the start-only form was weaker. `prop:terminal-pair`
+now proves this form (path argument from time $k_0$). `eq:conc` moved to the display defining
+conc/cont/node/slice. Typographical: inline relations without wide spacing, $\subseteq$ for
+$\subset$, $=$ in the numerical displays of Section 8, position ranges by inequalities, De Bruijn
+nodes as words $w_1\cdots w_k$, $z^\omega$ defined, "regions of interest" throughout (the term of
+[gol2014finite]; "observation region" does not occur there).
+Notation pass 4, same day (leanness). Removed as unused: Def "specification satisfaction" and
+$\models$ (the remark after the behavioural relations now writes $B(\mathcal T_1)\subseteq\varphi$), the
+names acceptance/safety set, the number of the TS tuple, $\mathcal D_1,\mathcal D_2$ in line 1 of
+Algorithm 2. The Gol system (15) is now cited by the Fig. 3 caption. One phrasing for path nodes
+("an infinite path of $\mathcal G$ whose node at time $k$ is $s_k$"), "terminal observation" for
+$\pi_D$, and "augmented system" as the short name of $\mathcal T^a$ (introduced in Def 4.4).
+
+1. Class and macros: the format of D7, `\jnew`, `jnewblock` and `\ifshowdiff`, a changes page for the
+   authors, and `main.tex` split into `sections/`.
+2. Sections 2 to 6 in order, as in Section 2 of this plan.
+3. Sections 7 and 8: headings, the moved HSCC material, empty placeholders.
+4. Introduction, abstract and conclusion: only the sentences that the extension makes false.
+5. Build with pdflatex and bibtex, with no error and no undefined reference.
+
+Not in this pass: complexity, the rotation family, new experiments, proofs beyond the generalised
+HSCC proofs, the title.
+
+## 7. After the restructuring pass
+
+Points to improve once the restructured paper exists, noted on 2026-11-27.
+
+1. **The specification layer.** It is the least clean part of v2. $\mathcal D_1$ is built from the
+   certificate (HSCC Section 6.1), so the data of Problems 1 and 2 depend on the graph chosen by the
+   method. HSCC Remark `rem:general-terminal-structure` (any pair satisfying (T1) and (T2) could
+   serve) covers it formally, but it is the one place where "the plant is a language, the graph is a
+   choice" does not hold exactly. Kept as decided; expect a referee comment, and revisit.
+2. **The added value of the journal.** With the core theory reduced to exactness for
+   $\mathcal L(\mathcal G,I)$ and monotonicity, the contribution beyond HSCC rests on the complexity
+   section, the rotation family and the applications, the unstable case first. They are to be
+   written, not optional.
+3. **The choice of the stable sublanguage** in 8.2 stays future work (Conclusion).
+4. **The introduction and the abstract.** Introduction rewritten on 2026-11-27 around the new story:
+   constrained switching in the motivation, the second limitation of [gol2014finite] (stability under
+   arbitrary switching), graph-based certificates beyond path-completeness, the two inclusions, and
+   the contributions in the order of the paper. The abstract still has the conference text plus one
+   blue sentence; revisit it with the final results (complexity, applications).
+5. **This plan.** Section 3 (challenges) is history now; compress it into a short list of decisions
+   and reasons, so that the plan stays readable for the co-authors.
+6. **Fig. 4 legends (future work, noted 2026-11-28).** The panels of Fig. 4 label finite switching
+   sequences $\sigma=221$, $\sigma_1=212$, $\sigma_2=12112$, while $\sigma$ is an infinite switching signal
+   and $\sigma_k$ a letter. Regenerate `exp1_approach2_{synthesis,verification}.png` with legends
+   showing the sequences alone, from a copy of lines 78-172 of
+   research/HSCC2027/paper_figures/paper_figures_exp1.jl writing outside the capsule (the
+   conference capsule must keep its figures), then align the caption: "(a) Synthesised trajectory,
+   with switching sequence 221. (b) Shortest (212) and longest (12112) ...". A first attempt on
+   2026-11-28 ran out of memory while loading experiment 1 (LLVM OOM); retry with more free memory.
+7. **Two senses of "complexity" (resolved 2026-11-28).** Section 2.4 defines the complexity of a
+   semilinear set as its number of facets, so Section 7, about the size of the quotient, is now
+   titled "Size of the Quotient", and the introduction announces it in those words. Keep
+   "complexity" for facet counts when writing it.

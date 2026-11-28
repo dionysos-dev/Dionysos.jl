@@ -1,0 +1,119 @@
+%% Journal version of "Path-Complete Abstractions of Switched Systems" (HSCC 2027), v2.
+%% Blue text (\jnew, jnewblock, \jnewfloat) is new or changed with respect to the submitted
+%% conference version ../HSCC2027_paper/main.tex, which is the frozen baseline. Black text is taken
+%% from it verbatim, typographical corrections aside; moved text stays black. Set \showdifffalse to
+%% print everything in black and drop the changes page. The plan is plan.md in this folder.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[margin=0.6in,columnsep=0.2in]{geometry}
+\usepackage[raggedright]{titlesec}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{subcaption}
+\usetikzlibrary{automata,positioning,arrows,fit,calc,shapes,arrows.meta,patterns,3d}
+\usepackage{dblfloatfix}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{soul}
+\usepackage{bm}
+\usepackage{xcolor}
+% Links take the colour of the surrounding text, so that blue only ever means "changed with respect
+% to the conference version".
+\usepackage[hidelinks]{hyperref}
+\usepackage[noabbrev,capitalise,nameinlink]{cleveref}
+
+% Theorem-like environments, defined after cleveref so that \cref names each one correctly.
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{assumption}{Assumption}
+\newtheorem{problem}{Problem}
+\newtheorem*{problem*}{Problem}
+\crefname{problem}{Problem}{Problems}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\crefname{remark}{Remark}{Remarks}
+\crefname{assumption}{Assumption}{Assumptions}
+
+% Changes with respect to the conference version.
+\newif\ifshowdiff
+\showdifftrue
+\definecolor{jnewcolor}{RGB}{0,60,200}
+\DeclareRobustCommand{\jnew}[1]{\ifshowdiff{\color{jnewcolor}#1}\else#1\fi}
+\pdfstringdefDisableCommands{\def\jnew#1{#1}}
+\newenvironment{jnewblock}{\ifshowdiff\color{jnewcolor}\fi}{}
+% A float does not inherit the colour of the text around it: new or changed floats switch it on.
+\newcommand{\jnewfloat}{\ifshowdiff\color{jnewcolor}\fi}
+% Placeholder for material that this pass leaves to be written.
+\newcommand{\towrite}[1]{\jnew{\textit{[To be written: #1]}}}
+
+\setlength{\emergencystretch}{2em}
+% acmart accessibility command used by the TikZ figures of the conference version
+\providecommand{\Description}[1]{}
+
+\title{Path-Complete Abstractions of Switched Systems}
+
+\author{%
+Alessandro Abate\thanks{University of Oxford, Oxford, UK. Emails:
+\texttt{alessandro.abate@cs.ox.ac.uk}, \texttt{virginie.debauche@cs.ox.ac.uk}.}
+\and
+\jnew{Julien Calbert}\thanks{\jnew{ICTEAM Institute, UCLouvain, Louvain-la-Neuve, Belgium. Emails:
+\texttt{julien.calbert@uclouvain.be}, \texttt{raphael.jungers@uclouvain.be}.}}
+\and
+Virginie Debauche\footnotemark[1]
+\and
+\jnew{Rapha\"el M. Jungers}\footnotemark[2]}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Finite bisimulations enable exact verification and controller synthesis for temporal-logic specifications, but are computable only for restricted system classes. For switched linear systems asymptotically stable under arbitrary switching, existing methods construct finite bisimulations using common polyhedral Lyapunov functions. Their computational cost depends on the certificate geometry, while common Lyapunov functions admit no uniform complexity bound.
+
+We extend this approach to path-complete Lyapunov functions, which provide more flexible stability certificates through a collection of simpler functions interconnected by a labelled graph. Rather than constructing an induced common Lyapunov function, we exploit this structure by augmenting the system state with the graph node, which acts as finite memory. We adapt the partition-refinement algorithm and prove its finite termination and correctness, enabling exact verification and finite-memory controller synthesis for co-safe LTL specifications. \jnew{The construction runs on any graph that carries a graph-based Lyapunov function, which need not be path-complete, and therefore applies to switching constrained by a language. The language of the switched system enters only through two inclusions with the language of the graph, which decide whether the computed sets are exact or give inner or outer approximations of the solutions. This also enables synthesis for a switched system that is not stable, through a sublanguage of its constraint over which it is stable.} \jnew{Augmenting the state with the graph node} introduces a trade-off between geometry and memory: part of the complexity of the stability certificate is encoded by the graph rather than the continuous-state partition. Numerical experiments show that, depending on the graph, this can reduce the number of abstraction cells \jnew{or} their geometric complexity, while improving computation time.
+
+\medskip
+\noindent\textbf{Keywords:} Switched Linear Systems, Finite Bisimulation, Symbolic Control, Path-Complete Lyapunov Functions, Co-Safe LTL\jnew{, Constrained Switching}
+\end{abstract}
+
+\input{sections/00_changes}
+\input{sections/01_introduction}
+\input{sections/02_preliminaries}
+\input{sections/03_problem}
+\input{sections/04_augmented}
+\input{sections/05_construction}
+\input{sections/06_synthesis}
+\input{sections/07_complexity}
+\input{sections/08_applications}
+\input{sections/09_conclusion}
+
+\section*{Acknowledgments}
+RJ is a FNRS honorary Research Associate. This project has received funding from the Horizon Europe programme under grant agreement No101177842 - Unimaas, from the Walloon region (FLEXtest project), and from the ARC (French Community of Belgium)- project name: SIDDARTA.
+%
+This work has received funding from the Advanced Research + Invention Agency (ARIA).
+
+\bibliographystyle{abbrv}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,60 @@
+\begin{figure}[b!]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    >=Latex,
+    box/.style={
+        draw=black,
+        rounded corners=2pt,
+        text width=1.4cm,
+        minimum height=0.9cm,
+        align=center,
+        inner sep=2pt,
+        fill=white
+    },
+    ours/.style={box, fill=blue!9},
+    quot/.style={box, fill=green!10},
+    comp/.style={box, draw=gray, dashed, text=gray},
+    arr/.style={-{Latex[length=1.6mm]}},
+    carr/.style={-{Latex[length=1.6mm]}, dashed, gray},
+    lab/.style={font=\tiny, inner xsep=1pt, inner ysep=2.5pt, align=center}
+]
+
+% Common input: the system, its regions and the PCLF
+\node[box, text width=1.45cm, minimum height=2.3cm] (in) at (-0.15,0)
+    {System~\eqref{eq:switched-system},\\ regions $R_i$,\\[3pt] PCLF\\ $(\mathcal G,\{V_s\})$\\ (Cor.~\ref{cor:generalized-pclf})};
+
+% Our construction (top row)
+\node[ours] (Ta) at (2.25,0.7)
+    {augmented\\ system $\mathcal T^a$\\ (Def.~\ref{def:lifted-embedding-ts})};
+\node[quot] (Q) at (4.7,0.7)
+    {quotient $\mathcal Q$,\\ one partition\\ per node};
+
+% Comparison (bottom row): the iCLF is a PCLF on the one-node graph, on which Algorithm 2 is the
+% construction of Gol et al.
+\node[comp] (V) at (2.25,-0.7)
+    {iCLF $V^\star$};
+\node[comp] (Qi) at (4.7,-0.7)
+    {quotient $\mathcal Q_{\mathrm{iCLF}}$,\\ single\\ partition};
+
+% Common output: synthesis and verification on a quotient
+\node[box, text width=1.3cm, minimum height=2.3cm] (out) at (6.95,0)
+    {co-safe LTL\\ on the quotient:\\[3pt] $\mathcal X^\exists$, $\mathcal X^\forall$,\\ controller};
+
+\draw[arr] (in.east |- Ta) -- node[above, lab] {Thm.~\ref{thm:lifted-embedding-relations}} (Ta);
+\draw[arr] (Ta) -- node[above, lab] {Alg.~\ref{alg:pclf-bisimulation}}
+                   node[below, lab] {Thm.~\ref{thm:bisimulation-construction}} (Q);
+\draw[arr] (Q) -- node[above, lab] {Prop.~\ref{prop:exact}} (out.west |- Q);
+
+\draw[carr] (in.east |- V) -- node[above, lab] {Thm.~\ref{th:induced_common}} (V);
+\draw[carr] (V) -- node[above, lab] {Alg.~\ref{alg:pclf-bisimulation}}
+                   node[below, lab] {$|S|=1$,\\ i.e.~\cite{gol2014finite}} (Qi);
+\draw[carr] (Qi) -- node[above, lab] {Prop.~\ref{prop:exact}}
+                    node[below, lab] {$|S|=1$} (out.west |- Qi);
+
+\end{tikzpicture}
+
+\caption{The two constructions compared in this paper. Starting from the same PCLF, the proposed approach (top) uses one slice decomposition per graph node, while the comparison (bottom, dashed) applies~\cite{gol2014finite} to the induced CLF.}
+
+\label{fig:construction-overview}
+\end{figure}

@@ -1,0 +1,6 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We extended the finite bisimulation construction of~\cite{gol2014finite} to path-complete Lyapunov functions by exploiting their graph structure directly rather than flattening it into an induced common Lyapunov function. Against that induced function, the direct construction builds the quotient faster \jnew{in our experiments, with simpler cells or fewer cells depending on the graph}. \jnew{The construction runs on any graph that carries a graph-based Lyapunov function, and the language of the switched system enters only through two inclusions with the language of the graph, which decide whether the computed sets are exact or give inner or outer approximations of the solutions. This covers constrained switching, and synthesis for switched systems that are not stable.}
+
+Future work will investigate how the graph governs the complexity of the quotient, possibly using the memory interpretation of PCLFs~\cite{DRJ_2024} to guide its choice. \jnew{A second direction is the choice of the sublanguage used for synthesis on a switched system that is not stable, since it decides how much of the set of states from which the specification can be enforced is recovered.}
