@@ -7,11 +7,11 @@ All experiments are run in Julia~1.12 on a laptop with an Intel Core Ultra~5~235
 
 \subsection{\jnew{Stable switched systems}}\label{sec:apps-stable}
 
-\jnew{For a graph~$\mathcal G$ with $\mathcal L(\mathcal G,S_0)=\mathcal L_c$ that carries a polyhedral GLF, \cref{thm:main}(c) solves both problems exactly. By \cref{cor:glf-constrained}, this requires~$\mathcal A$ to be asymptotically stable over~$\mathcal L_c$, and by \cref{rem:glf-converse} a polyhedral GLF on~$\mathcal G$ exists whenever $\rho(\mathcal A,\mathcal L(\mathcal G))<1$. We compare the construction with the one of~\cite{gol2014finite} under arbitrary switching (\cref{sec:apps-arbitrary}), study the trade-off between memory and geometry on a family of systems (\cref{sec:apps-rotation}), and treat a dwell-time constraint (\cref{sec:apps-dwell}).}
+\jnew{For a graph~$\mathcal G$ with $\mathcal L(\mathcal G,S_0)=\mathcal L_c$ that carries a polyhedral GLF, such as the constraint graph or one of its lifts (\cref{sec:graph-constraint}), \cref{thm:main}(c) solves both problems exactly, which requires~$\mathcal A$ to be asymptotically stable over~$\mathcal L_c$ (\cref{cor:glf-constrained}). We compare the construction with the one of~\cite{gol2014finite} under arbitrary switching (\cref{sec:apps-arbitrary}) and treat a dwell-time constraint (\cref{sec:apps-dwell}).}
 
 \subsubsection{\jnew{Comparison with a common Lyapunov function}}\label{sec:apps-arbitrary}
 
-\jnew{Under arbitrary switching,~$\mathcal L_c=\langle M\rangle^*$, and every path-complete graph with~$S_0=S$ has the language~$\mathcal L_c$. We take~$S_0=S$, and write~$\mathcal X^\exists$ and~$\mathcal X^\forall$ for $\mathcal X^\exists(\langle M\rangle^*)$ and $\mathcal X^\forall(\langle M\rangle^*)$. The construction of~\cite{gol2014finite} applies only in this setting, since it needs a common Lyapunov function. We compare with it through the iCLF of \cref{th:induced_common}, as illustrated in \cref{fig:construction-overview}.}
+\jnew{Under arbitrary switching, we take path-complete graphs with~$S_0=S$, which are lifts of~$\mathcal G_0$ (\cref{sec:graph-constraint}), and write~$\mathcal X^\exists$ and~$\mathcal X^\forall$ for $\mathcal X^\exists(\langle M\rangle^*)$ and $\mathcal X^\forall(\langle M\rangle^*)$. The construction of~\cite{gol2014finite} applies only in this setting, since it needs a common Lyapunov function. We compare with it through the iCLF of \cref{th:induced_common}, as illustrated in \cref{fig:construction-overview}.}
 
 \input{Tikz/general_architecture}
 
@@ -137,25 +137,7 @@ without regions of interest, so that the geometry of the certificate alone drive
 
 For each certificate, we compare the PCLF-based construction with the iCLF approach. The quotients are shown in~\cref{fig:AdditionNumericalExperiments}, the facet distributions in~\cref{fig:facets-per-cell-hist-stacked}, and the numbers in~\cref{Tab:exp3_results}. In both cases the PCLF-based construction is two to three times faster, for different reasons: for the primal certificate it produces more cells but considerably simpler ones, as in the \jnew{example of~\cite{gol2014finite}}, whereas for the dual certificate it produces fewer cells of comparable complexity. Which of the two effects prevails is thus decided by the graph.
 
-\jnew{The node of the primal graph, a De Bruijn graph, records the last mode, and the node of its dual records the next mode~\cite{DRJ_2024}. Every node of the dual graph enables a single mode.} Although~$\mathcal D_1$ and~$\mathcal D_2$ need not be forward invariant, stronger graph structures give stronger invariance.
-
-\begin{proposition}[\jnew{Arbitrary switching}] \label{prop:D1D2-invariance}
-    \jnew{Let~$\mathcal D_1$ and~$\mathcal D_2$ be as in~\eqref{Eq:Defn_D1_and_D2}.}
-
-    \begin{enumerate}[label=(\alph*)]
-        \item If~$\mathcal G$ is complete,
-    then~$\mathcal D_2$ is forward invariant \jnew{for~$(\mathcal A,\langle M\rangle^*)$}.
-
-        \item If~$\mathcal G$ is
-    co-complete, then~$\mathcal D_1$ is forward invariant \jnew{for~$(\mathcal A,\langle M\rangle^*)$}.
-    \end{enumerate}
-\end{proposition}
-
-\begin{proof}
-    \jnew{Complete and co-complete graphs are path-complete, so that~$(\mathcal G,\{V_s\}_{s\in S})$ is then a PCLF.} By Theorem~\ref{th:induced_common}, complete graphs induce the CLF~$\min_{s\in S} V_s$, whose sublevel sets coincide with~$\mathcal D_2$ and are forward invariant. Likewise, co-complete graphs induce the CLF~$\max_{s\in S}V_s$, whose sublevel sets coincide with~$\mathcal D_1$.
-\end{proof}
-
-\noindent\jnew{By \cref{prop:D1D2-invariance},~$\mathcal D_2$ is forward invariant for the primal certificate, and~$\mathcal D_1$ for the dual one.} \towrite{the reading of this comparison in terms of memory and prediction.}
+\jnew{Every node of the dual graph enables a single mode, and by \cref{prop:D1D2-invariance},~$\mathcal D_2$ is forward invariant for the primal certificate, and~$\mathcal D_1$ for the dual one.} \towrite{the reading of this comparison in terms of memory and prediction.}
 
 \begin{figure*}[t!]
     \centering
@@ -213,13 +195,9 @@ For each certificate, we compare the PCLF-based construction with the iCLF appro
 \end{table}
 \renewcommand{\arraystretch}{1}
 
-\subsubsection{\jnew{Memory versus geometry: the rotation family}}\label{sec:apps-rotation}
-
-\towrite{a family of systems on which the trade-off between memory and geometry is exact.}
-
 \subsubsection{\jnew{Constrained switching: dwell time}}\label{sec:apps-dwell}
 
-\towrite{a switched system under a dwell-time constraint, in which every mode is stable and alternation is not, solved exactly with~$\mathcal G=\mathcal G_c$ or a graph with the same language and more memory.}
+\towrite{a switched system under a dwell-time constraint, in which every mode is stable and alternation is not, solved exactly with~$\mathcal G=\mathcal G_c$ or one of its lifts (\cref{def:graph-simulation}).}
 
 \subsection{\jnew{Unstable switched systems}}\label{sec:apps-unstable}
 

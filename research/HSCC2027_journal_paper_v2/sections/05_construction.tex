@@ -145,7 +145,22 @@ We first establish the correctness of the refinement step before the termination
      \cref{lem:slice-wise-bisimulation} with~$i=N$ gives a bisimulation relation on~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_N}}$, which is~$\mathcal T^a$ since~$\tau_N=\tau_{\mathcal X}$, so that~$\mathcal P^a_{\tau_N}=\mathcal X^a$}. The final partition therefore induces a bisimulation relation~$\sim$ on~$\mathcal T^a$ with finitely many classes. The transitions of~$\mathcal Q_N$, added at line~4 of~\cref{alg:pclf-bisimulation} and line~6 of~\cref{alg:refine-edge}, are exactly those of~\cref{def:quotient}, so $\mathcal Q_N=\mathcal T^a/_{\sim}$ and~$\mathcal T^a\cong_S\mathcal Q_N$ by~\cref{prop:quotient-bisimulation}.
 \end{proof}
 
-\noindent For~\jnew{$\mathcal G=\mathcal G_0$}, \cref{alg:pclf-bisimulation} recovers~\cite[Algorithm~2]{gol2014finite}.
+\noindent For~\jnew{$\mathcal G=\mathcal G_0$}, \cref{alg:pclf-bisimulation} recovers~\cite[Algorithm~2]{gol2014finite}. \jnew{With \cref{prop:relations}, the quotient is related to the switched system itself.}
+
+\begin{corollary}[\jnew{Finite bisimulation of the switched system}]\label{cor:plant-bisimulation}
+\jnew{Let~$\widehat{\mathcal T}^c$ and~$\widehat{\mathcal T}^a$ be as in \cref{prop:relations}, and let~$\widehat{\mathcal Q}$ be the quotient of~$\widehat{\mathcal T}^a$ by the bisimulation relation of \cref{thm:bisimulation-construction}.}
+    \begin{enumerate}
+        \item[(a)] \jnew{If $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L_c$, then $\widehat{\mathcal Q}\preceq_S\widehat{\mathcal T}^c$.}
+        \item[(b)] \jnew{If $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$, then $\widehat{\mathcal T}^c\preceq_B\widehat{\mathcal Q}$.}
+        \item[(c)] \jnew{If $\mathcal L(\mathcal G,S_0)=\mathcal L_c$, then $\widehat{\mathcal T}^c\cong_B\widehat{\mathcal Q}$, and $\widehat{\mathcal T}^c\cong_S\widehat{\mathcal Q}$ under the additional condition of \cref{prop:relations}(c).}
+    \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\jnew{Since~$\widehat{\mathcal T}^a$ differs from~$\mathcal T^a$ only by fewer initial states, the bisimulation relation of \cref{thm:bisimulation-construction} is one on~$\widehat{\mathcal T}^a$ as well, and $\widehat{\mathcal T}^a\cong_S\widehat{\mathcal Q}$ by \cref{prop:quotient-bisimulation}. Simulation and bisimulation relations compose, and behavioural inclusion is transitive, so that (a) to (c) follow from \cref{prop:relations} and \cref{prop:simulation-behaviour}.}
+\end{proof}
+
+\noindent\jnew{Under arbitrary switching with~$\mathcal G=\mathcal G_0$, the additional condition of \cref{prop:relations}(c) holds, and \cref{cor:plant-bisimulation}(c) gives a finite transition system bisimilar to~$\widehat{\mathcal T}^c$, as in~\cite[Theorem~4.1]{gol2014finite}.}
 
 \subsection{Implementation}\label{sec:polyhedral}
 

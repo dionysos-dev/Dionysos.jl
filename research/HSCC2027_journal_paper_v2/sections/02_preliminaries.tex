@@ -241,7 +241,7 @@ They are \emph{behaviourally equivalent}, denoted~$\mathcal T_1\cong_B\mathcal T
 
 Behavioural relations are generally difficult to establish directly. Instead, one typically relies on \emph{simulation} and \emph{bisimulation}. We adopt the definitions below, which, following~\cite[Definition~2.5]{gol2014finite}, require matching input labels in contrast to~\cite{tabuada2009verification}.
 
-\begin{definition}[Simulation and bisimulation relations, adapted from {\cite[Definitions~4.7 and~4.12]{tabuada2009verification}}]
+\begin{definition}[Simulation and bisimulation relations, adapted from {\cite[Definitions~4.7 and~4.12]{tabuada2009verification}}]\label{def:simulation}
     Let~$\mathcal T_1$ and~$\mathcal T_2$ be transition systems over the same observation alphabet~$\Pi$. A relation $\mathcal R\subseteq Q_1\times Q_2$ is a \emph{simulation relation} from~$\mathcal T_1$ to~$\mathcal T_2$, denoted $\mathcal T_1\preceq_S^{\mathcal R}\mathcal T_2$, if
     \begin{enumerate}[label=(\alph*)]
         \item every initial state of~$\mathcal T_1$ is related to an initial state of~$\mathcal T_2$, \textit{i.e.}, $\forall q_{1,0}\in Q_{1,0}, \exists q_{2,0}\in Q_{2,0}:~ (q_{1,0},q_{2,0})\in\mathcal R$;

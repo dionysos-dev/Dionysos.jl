@@ -224,7 +224,10 @@ output of Algorithm 2 and uses the complexity of 5.4, and Theorem `thm:main` now
 into the applications. Applications and Conclusion are Sections 7 and 8 since then; below they keep
 their former numbers 8 and 9. Promote it back to a section after Section 6, titled "Memory versus
 Geometry" and absorbing the rotation family of 8.1.2, if it grows into theory beyond Algorithm 2
-(for instance a lower bound on every CLF against the nodes of a graph).
+(for instance a lower bound on every CLF against the nodes of a graph). **2026-11-29:** a section
+after Section 6 now exists, as Section 7 "Choice of the Graph", while 5.5 stays in Section 5: 7.1 chooses
+the graph by simulation (the constraint graph and its lifts), 7.2 "Memory versus geometry" holds
+`prop:D1D2-invariance` and the rotation family. Applications and Conclusion are Sections 8 and 9.
 
 **8. Applications.** Opens with the setup sentence of HSCC Section 8.
 
@@ -638,6 +641,26 @@ working sets". Kept apart from the proposal: the iCLF paragraph of 2.4 moved to 
 semilinear sets instead of being merged into 2.3 (it is the polyhedral instance, about the sets the
 algorithm handles); `cor:generalized-pclf` stays a Corollary (it is one of
 [lazar2010infinity, Theorem IV.1]).
+Choice of the graph (2026-11-29, after commit d116fadac): new Section 7, `sec:graph-choice`. In 7.1
+(`sec:graph-constraint`), `def:graph-simulation` is the simulation of [PJ:19, Definition 3.1] through a
+map $\mu$, with initial nodes, and a lift is a simulated graph with the same language;
+`lem:graph-simulation` gives the language inclusion and the transfer $V'_{\mu(s)}$ of a GLF
+([PJ:19, Theorem 3.5]). For $\mathcal L_c=\mathcal L(\mathcal G_c,S_{c,0})$, a graph that simulates
+$\mathcal G_c$ gives `thm:main`(b) and one that $\mathcal G_c$ simulates gives (a); $\mathcal G_c$ is
+exact and carries a polyhedral GLF when $\rho(\mathcal A,\mathcal L(\mathcal G_c))<1$; a graph that
+simulates $\mathcal G_c$ is never needed, since its GLF transfers to $\mathcal G_c$; the paths of at most
+$k$ edges form a lift; under arbitrary switching the lifts of $\mathcal G_0$ are the graphs of language
+$\langle M\rangle^*$, and the path lift contains the De Bruijn graph. Products of graphs were considered
+and not used: the simulation covers constraints given by a graph. 7.2 (`sec:graph-tradeoff`) states
+the trade-off and holds `prop:D1D2-invariance`, moved from 8.1.1, and the rotation family (empty),
+moved from 8.1.2. The files of Applications and Conclusion are renamed 08 and 09. Removing Section 4.3 was
+proposed and withdrawn: the paper is about symbolic control, so the chain from $\mathcal T^c$ to
+$\mathcal Q$ must be explicit. Instead, `cor:plant-bisimulation`, after `thm:bisimulation-construction`,
+composes it with `prop:relations` (the quotient is a finite bisimulation of $\widehat{\mathcal T}^c$
+under equality and the enabling condition, as in [gol2014finite, Theorem 4.1]); `rem:constraint-state`
+became prose in 7.1, where it is used; the graph simulation is identified with `def:simulation` (new
+label); 7.2 says that the enabling condition holds for complete graphs and fails for the dual De Bruijn
+graph; the introduction says when the quotient is bisimilar to the switched system.
 
 1. Class and macros: the format of D7, `\jnew`, `jnewblock` and `\ifshowdiff`, a changes page for the
    authors, and `main.tex` split into `sections/`.

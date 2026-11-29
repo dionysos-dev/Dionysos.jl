@@ -1,0 +1,50 @@
+\section{\jnew{Choice of the Graph}}\label{sec:graph-choice}
+
+\jnew{\Cref{thm:main} holds for every graph that carries a GLF, and the inclusions between its language and~$\mathcal L_c$ decide which problems it solves. This section shows how to choose the graph when the constraint is itself given by a graph (\cref{sec:graph-constraint}), and how this choice trades memory for geometry (\cref{sec:graph-tradeoff}).}
+
+\subsection{\jnew{Graphs for a constraint graph}}\label{sec:graph-constraint}
+
+\jnew{Let the constraint be given by a graph~$\mathcal G_c=(S_c,E_c)$ with initial nodes~$S_{c,0}$, so that $\mathcal L_c=\mathcal L(\mathcal G_c,S_{c,0})$, as for a dwell time (\cref{sec:apps-dwell}), and the current node of~$\mathcal G_c$ is called the \emph{constraint state}. Graphs are compared through the following relation.}
+
+\begin{definition}[\jnew{Simulation and lift, adapted from~\cite[Definition~3.1]{PJ:19}}]\label{def:graph-simulation}
+\jnew{Let~$\mathcal G=(S,E)$ and~$\mathcal G'=(S',E')$ be labelled graphs with initial nodes~$S_0$ and~$S_0'$. The graph~$\mathcal G'$ \emph{simulates}~$\mathcal G$ through a map~$\mu:S\to S'$ if~$\mu(S_0)\subseteq S_0'$ and~$(\mu(s),m,\mu(d))\in E'$ for every edge~$(s,m,d)\in E$. If moreover $\mathcal L(\mathcal G,S_0)=\mathcal L(\mathcal G',S_0')$, then~$\mathcal G$ is a \emph{lift} of~$\mathcal G'$.}
+\end{definition}
+
+\noindent\jnew{Equivalently, the graph of~$\mu$ is a simulation relation from~$\mathcal G$ to~$\mathcal G'$ (\cref{def:simulation}), for graphs seen as transition systems with inputs~$\langle M\rangle$ and a single observation.}
+
+\begin{lemma}[\jnew{Simulation of graphs~\cite[Theorem~3.5]{PJ:19}}]\label{lem:graph-simulation}
+\jnew{Let~$\mathcal G'$ simulate~$\mathcal G$ through~$\mu$, as in \cref{def:graph-simulation}. Then $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L(\mathcal G',S_0')$, and for every $\{V'_{s'}\}_{s'\in S'}\in\mathrm{GLF}(\mathcal G',\mathcal A)$, the family~$\{V'_{\mu(s)}\}_{s\in S}$ is a GLF on~$\mathcal G$ for~$\mathcal A$ with the same contraction rate.}
+\end{lemma}
+
+\begin{proof}
+\jnew{The map~$\mu$ sends every path of~$\mathcal G$ from~$S_0$ to a path of~$\mathcal G'$ from~$S_0'$ with the same label, which gives the inclusion. Let~$\gamma$ be the contraction rate of~$\{V'_{s'}\}_{s'\in S'}$. For an edge~$(s,m,d)\in E$, the inequality~\eqref{eq:pclf-decrease} of the edge~$(\mu(s),m,\mu(d))\in E'$ reads $V'_{\mu(d)}(A_mx)\le\gamma V'_{\mu(s)}(x)$ for every~$x\in\mathbb R^n$, which is the inequality of~$(s,m,d)$ for~$\{V'_{\mu(s)}\}_{s\in S}$.}
+\end{proof}
+
+\noindent\jnew{By \cref{lem:graph-simulation}, a graph that simulates~$\mathcal G_c$ has a language that contains~$\mathcal L_c$, as \cref{thm:main}(b) requires, and a graph that~$\mathcal G_c$ simulates has a language contained in~$\mathcal L_c$, as \cref{thm:main}(a) requires, which is the only case left when~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$ (\cref{rem:unstable}). The graph~$\mathcal G_c$ satisfies both inclusions, so that \cref{thm:main}(c) solves both problems exactly on it, and it carries a polyhedral GLF whenever $\rho(\mathcal A,\mathcal L(\mathcal G_c))<1$ (\cref{rem:glf-converse}). With~$\mathcal G=\mathcal G_c$, the graph node is the constraint state, which the controller of \cref{prop:exact} keeps as memory. If moreover~$\mathcal G_c$ is deterministic and~$S_{c,0}$ is a singleton, the node reached by a word~$w$ from~$S_{c,0}$ is unique and enables exactly the modes~$m$ with~$wm\in\mathcal L_c$, so that the quotient is bisimilar to~$\widehat{\mathcal T}^c$ (\cref{cor:plant-bisimulation}(c)) and the constraint state replaces the switching history of~$\mathcal T^c$. A graph that simulates~$\mathcal G_c$ is never needed in its place, since by \cref{lem:graph-simulation} every GLF on it gives a GLF on~$\mathcal G_c$ with the same pieces, and~$\mathcal G_c$ solves both problems exactly.}
+
+\jnew{Conversely, \cref{thm:main}(c) applies as well to each lift of~$\mathcal G_c$, whose language is~$\mathcal L_c$. For~$k\in\mathbb N_{>0}$, consider the graph whose nodes are the paths of~$\mathcal G_c$ with at most~$k$ edges, a path without edges being a node of~$\mathcal G_c$, whose initial nodes are those of~$S_{c,0}$, and whose edges labelled~$m$ go from each path ending at a node~$s$ to its extension by an edge~$(s,m,d)\in E_c$, truncated to its last~$k$ edges. Its node records the last~$k$ edges, and it is a lift of~$\mathcal G_c$, since~$\mathcal G_c$ simulates it through the map that sends a path to its last node, and every path of~$\mathcal G_c$ from~$S_{c,0}$ is the image of a path of this graph from the same initial node and with the same label. Lifts of this kind are used in~\cite{PEDJ:16} to sharpen stability certificates.}
+
+\jnew{Under arbitrary switching, $\mathcal L_c=\langle M\rangle^*=\mathcal L(\mathcal G_0)$. The GLFs on~$\mathcal G_0$ are the CLFs, and~$\mathcal G_0$ simulates every graph through the map onto its node, so that its lifts are the graphs~$\mathcal G$ with $\mathcal L(\mathcal G,S_0)=\langle M\rangle^*$, among them the path-complete graphs with~$S_0=S$. With~$\mathcal G_c=\mathcal G_0$, the paths with~$k$ edges in the lift above are the words of length~$k$, and they form the De Bruijn graph of order~$k$. The graph~$\mathcal G_0$ gives the construction of~\cite{gol2014finite}, and \cref{sec:apps-arbitrary} compares it with path-complete graphs.}
+
+\subsection{\jnew{Memory versus geometry}}\label{sec:graph-tradeoff}
+
+\jnew{By \cref{lem:graph-simulation}, a lift carries every GLF of the graph it lifts, with the same pieces, and it may carry GLFs with simpler pieces or a smaller contraction rate. More memory can thus buy simpler geometry, at the price of more nodes, and the size of the quotient depends on both (\cref{sec:complexity}). The memory may also record past modes, as in the De Bruijn graph, or predict future ones, as in its dual~\cite{DRJ_2024}. Under arbitrary switching, the additional condition of \cref{prop:relations}(c) holds for complete graphs with~$S_0=S$, such as the De Bruijn graph, which give a quotient bisimilar to~$\widehat{\mathcal T}^c$ (\cref{cor:plant-bisimulation}(c)), and it fails when a node enables a single mode, as in the dual of the De Bruijn graph, for which that corollary gives behavioural equivalence.} Although~$\mathcal D_1$ and~$\mathcal D_2$ need not be forward invariant, stronger graph structures give stronger invariance.
+
+\begin{proposition}[\jnew{Arbitrary switching}] \label{prop:D1D2-invariance}
+    \jnew{Let~$\mathcal D_1$ and~$\mathcal D_2$ be as in~\eqref{Eq:Defn_D1_and_D2}.}
+
+    \begin{enumerate}[label=(\alph*)]
+        \item If~$\mathcal G$ is complete,
+    then~$\mathcal D_2$ is forward invariant \jnew{for~$(\mathcal A,\langle M\rangle^*)$}.
+
+        \item If~$\mathcal G$ is
+    co-complete, then~$\mathcal D_1$ is forward invariant \jnew{for~$(\mathcal A,\langle M\rangle^*)$}.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    \jnew{Complete and co-complete graphs are path-complete, so that~$(\mathcal G,\{V_s\}_{s\in S})$ is then a PCLF.} By Theorem~\ref{th:induced_common}, complete graphs induce the CLF~$\min_{s\in S} V_s$, whose sublevel sets coincide with~$\mathcal D_2$ and are forward invariant. Likewise, co-complete graphs induce the CLF~$\max_{s\in S}V_s$, whose sublevel sets coincide with~$\mathcal D_1$.
+\end{proof}
+
+\paragraph{\jnew{The rotation family.}}
+\towrite{a family of systems on which the trade-off between memory and geometry is exact.}
