@@ -91,10 +91,10 @@ Virginie Debauche\footnotemark[1]
 \begin{abstract}
 Finite bisimulations enable exact verification and controller synthesis for temporal-logic specifications, but are computable only for restricted system classes. For switched linear systems asymptotically stable under arbitrary switching, existing methods construct finite bisimulations using common polyhedral Lyapunov functions. Their computational cost depends on the certificate geometry, while common Lyapunov functions admit no uniform complexity bound.
 
-We extend this approach to path-complete Lyapunov functions, which provide more flexible stability certificates through a collection of simpler functions interconnected by a labelled graph. Rather than constructing an induced common Lyapunov function, we exploit this structure by augmenting the system state with the graph node, which acts as finite memory. We adapt the partition-refinement algorithm and prove its finite termination and correctness, enabling exact verification and finite-memory controller synthesis for co-safe LTL specifications. \jnew{The construction runs on any graph that carries a graph-based Lyapunov function, which need not be path-complete, and therefore applies to switching constrained by a language. The language of the switched system enters only through two inclusions with the language of the graph, which decide whether the computed sets are exact or give inner or outer approximations of the solutions. This also enables synthesis for a switched system that is not stable, through a sublanguage of its constraint over which it is stable.} \jnew{Augmenting the state with the graph node} introduces a trade-off between geometry and memory: part of the complexity of the stability certificate is encoded by the graph rather than the continuous-state partition. Numerical experiments show that, depending on the graph, this can reduce the number of abstraction cells \jnew{or} their geometric complexity, while improving computation time.
+We extend this approach to path-complete Lyapunov functions, which provide more flexible stability certificates through a collection of simpler functions interconnected by a labelled graph. Rather than constructing an induced common Lyapunov function, we exploit this structure by augmenting the system state with the graph node, which acts as finite memory. We adapt the partition-refinement algorithm and prove its finite termination and correctness, enabling exact verification and finite-memory controller synthesis for \jnew{LTL} specifications. \jnew{The construction runs on any graph that carries a graph-based Lyapunov function, which need not be path-complete, and therefore applies to switching constrained by a language. The language of the switched system enters only through two inclusions with the language of the graph, which decide whether the computed sets are exact or give inner or outer approximations of the solutions. This also enables synthesis for a switched system that is not stable, through a sublanguage of its constraint over which it is stable.} \jnew{Augmenting the state with the graph node} introduces a trade-off between geometry and memory: part of the complexity of the stability certificate is encoded by the graph rather than the continuous-state partition. Numerical experiments show that, depending on the graph, this can reduce the number of abstraction cells \jnew{or} their geometric complexity, while improving computation time.
 
 \medskip
-\noindent\textbf{Keywords:} Switched Linear Systems, Finite Bisimulation, Symbolic Control, Path-Complete Lyapunov Functions, Co-Safe LTL\jnew{, Constrained Switching}
+\noindent\textbf{Keywords:} Switched Linear Systems, Finite Bisimulation, Symbolic Control, Path-Complete Lyapunov Functions, \jnew{Linear Temporal Logic}\jnew{, Constrained Switching}
 \end{abstract}
 
 \input{sections/00_changes}
@@ -104,9 +104,8 @@ We extend this approach to path-complete Lyapunov functions, which provide more 
 \input{sections/04_augmented}
 \input{sections/05_construction}
 \input{sections/06_synthesis}
-\input{sections/07_complexity}
-\input{sections/08_applications}
-\input{sections/09_conclusion}
+\input{sections/07_applications}
+\input{sections/08_conclusion}
 
 \section*{Acknowledgments}
 RJ is a FNRS honorary Research Associate. This project has received funding from the Horizon Europe programme under grant agreement No101177842 - Unimaas, from the Walloon region (FLEXtest project), and from the ARC (French Community of Belgium)- project name: SIDDARTA.

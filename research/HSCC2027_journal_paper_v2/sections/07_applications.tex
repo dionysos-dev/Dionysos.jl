@@ -1,7 +1,7 @@
 \section{\jnew{Applications}}
 \label{sec:applications}
 
-\jnew{The applications are organised by stability. \Cref{sec:apps-stable} treats stable switched systems, for which both problems are solved, and \cref{sec:apps-unstable} treats switched systems that are not stable, for which only synthesis is possible (\cref{rem:unstable}).}
+\jnew{The applications are organised by stability. \Cref{sec:apps-stable} treats stable switched systems, for which both problems are solved, and \cref{sec:apps-unstable} treats switched systems that are not asymptotically stable, for which only synthesis is possible (\cref{rem:unstable}).}
 
 All experiments are run in Julia~1.12 on a laptop with an Intel Core Ultra~5~235U processor and 16\,GB of RAM, the \jnew{certificates} being computed by the LP of \cref{cor:generalized-pclf}.\footnote{\jnew{The code will be released on acceptance}, with a repeatability package that regenerates every number and figure of this section.}
 
@@ -14,12 +14,6 @@ All experiments are run in Julia~1.12 on a laptop with an Intel Core Ultra~5~235
 \jnew{Under arbitrary switching,~$\mathcal L_c=\langle M\rangle^*$, and every path-complete graph with~$S_0=S$ has the language~$\mathcal L_c$. We take~$S_0=S$, and write~$\mathcal X^\exists$ and~$\mathcal X^\forall$ for $\mathcal X^\exists(\langle M\rangle^*)$ and $\mathcal X^\forall(\langle M\rangle^*)$. The construction of~\cite{gol2014finite} applies only in this setting, since it needs a common Lyapunov function. We compare with it through the iCLF of \cref{th:induced_common}, as illustrated in \cref{fig:construction-overview}.}
 
 \input{Tikz/general_architecture}
-
-\noindent\jnew{The terminal sets~\eqref{Eq:Defn_D1_and_D2} compare as follows with the one of~\cite{gol2014finite}.}
-
-\begin{remark}\label{rem:iclf-terminal}
-    By Theorem~\ref{th:induced_common}, the~$\Gamma$-sublevel set~$\mathcal D^\star$ of the iCLF is a union of intersections of the~$\mathcal P_\Gamma^{(s)}$, so $\mathcal D_1\subseteq\mathcal D^\star\subseteq\mathcal D_2$: the pair brackets the forward invariant terminal set that the construction of~\cite{gol2014finite} would use on the iCLF \jnew{at the level~$\Gamma$}, without computing it.
-\end{remark}
 
 \paragraph{\jnew{The example of Gol et al.}}
 \jnew{We} use the switched linear system of~\cite[Example~3.1]{gol2014finite},
@@ -88,7 +82,7 @@ with contraction rate~$\gamma=0.865$, against~$0.94$ for the common polyhedral L
 
 The output of~\cref{alg:pclf-bisimulation} for the PCLF in~\eqref{Eq:PCLFRunningExample} is shown in~\cref{Fig:RunningExamplePCLFQuotient}: two layers, one per graph node, each partitioning the state space. It contains~$4625$ cells, with~$14.5$ facets per cell on average and~$205$ at most, and is built in~$131$\,s.
 
-We compare it with the quotient obtained by first deriving the iCLF from the same PCLF and applying the algorithm of~\cite{gol2014finite} \jnew{on the same levels~$\tau_{\mathcal X}$ and~$\Gamma$} (\cref{Fig:RunningExampleiCLFQuotient})\jnew{, whose terminal set then lies between~$\mathcal D_1$ and~$\mathcal D_2$ (\cref{rem:iclf-terminal})}. Both encode the same stability information, so this isolates the effect of exploiting the PCLF structure directly. The iCLF quotient has fewer cells ($2434$) but more complex ones,~$36.7$ facets per cell on average and~$622$ at most, and is built in~$256$\,s. \Cref{Fig:RunningExampleHistogram} shows the two distributions: the PCLF produces more but simpler cells, and every set operation of the construction is charged per facet.
+We compare it with the quotient obtained by first deriving the iCLF from the same PCLF and applying the algorithm of~\cite{gol2014finite} \jnew{on the same levels~$\tau_{\mathcal X}$ and~$\Gamma$} (\cref{Fig:RunningExampleiCLFQuotient}). Both encode the same stability information, so this isolates the effect of exploiting the PCLF structure directly. The iCLF quotient has fewer cells ($2434$) but more complex ones,~$36.7$ facets per cell on average and~$622$ at most, and is built in~$256$\,s. \Cref{Fig:RunningExampleHistogram} shows the two distributions: the PCLF produces more but simpler cells, and every set operation of the construction is charged per facet.
 
  \begin{figure}[b!]
      \centering
@@ -100,11 +94,11 @@ We compare it with the quotient obtained by first deriving the iCLF from the sam
      \label{Fig:RunningExampleHistogram}
  \end{figure}
 
-We consider the same co-safe LTL specification as in~\cite[eq.~(17)]{gol2014finite},
+We consider the \jnew{specification} of~\cite[eq.~(17)]{gol2014finite}, \jnew{written without its terminal observation},
     \begin{equation} \label{Eq:SpecRunningExample}
-    \varphi ~:=~ (\neg \pi_2 \,\mathsf U\, \pi_D) \wedge \mathsf F \pi_1 \wedge \bigl((\pi_3 \rightarrow \mathsf X\neg \pi_1)\,\mathsf U\,\pi_D\bigr),
+    \jnew{\varphi ~:=~ \mathsf G\neg\pi_2 \wedge \mathsf F \pi_1 \wedge \mathsf G(\pi_3 \rightarrow \mathsf X\neg \pi_1),}
     \end{equation}
-    requiring trajectories to eventually reach~$R_1$ and, until the terminal set is reached, to avoid~$R_2$ and never visit~$R_1$ right after~$R_3$. Using the quotient obtained from~\cref{alg:pclf-bisimulation} with the PCLF~\eqref{Eq:PCLFRunningExample}, we compute~$\mathcal X^{\exists}$ and~$\mathcal X^{\forall}$, shown in~\cref{Fig:RunningExampleSynthesis,Fig:RunningExampleVerification} respectively, together with the closed-loop trajectory of the synthesised controller from~$x_0=(-3.8,-7.25)$ and, under arbitrary switching, the shortest and the longest of the~$14$ switching sequences along which the trajectory from~$x_0$ completes a good prefix of~$\varphi$. The \jnew{computed sets} differ from those of~\cite{gol2014finite} only through the terminal and working sets, which are induced here by the PCLF rather than by their CLF.
+    requiring trajectories to eventually reach~$R_1$\jnew{, never to visit~$R_2$, and never to visit~$R_1$ right after~$R_3$. In~\cite{gol2014finite}, the first and last conjuncts are written~$\neg\pi_2\,\mathsf U\,\pi_D$ and~$(\pi_3\rightarrow\mathsf X\neg\pi_1)\,\mathsf U\,\pi_D$, which give the same sets here, since a trajectory visits no region after reaching the terminal set}. Using the quotient obtained from~\cref{alg:pclf-bisimulation} with the PCLF~\eqref{Eq:PCLFRunningExample}, we compute~$\mathcal X^{\exists}$ and~$\mathcal X^{\forall}$, shown in~\cref{Fig:RunningExampleSynthesis,Fig:RunningExampleVerification} respectively, together with the closed-loop trajectory of the synthesised controller from~$x_0=(-3.8,-7.25)$ and, under arbitrary switching, the shortest and the longest of the~$14$ switching sequences along which the trajectory from~$x_0$ satisfies~$\varphi$ \jnew{whatever the continuation}. \jnew{The quotient built on the iCLF gives the same sets, since both constructions are exact (\cref{thm:main}(c)), and they} differ from those of~\cite{gol2014finite} only through the working sets, which are induced here by the PCLF rather than by their CLF.
 
 \begin{figure}[b!]
     \centering
@@ -146,21 +140,22 @@ For each certificate, we compare the PCLF-based construction with the iCLF appro
 \jnew{The node of the primal graph, a De Bruijn graph, records the last mode, and the node of its dual records the next mode~\cite{DRJ_2024}. Every node of the dual graph enables a single mode.} Although~$\mathcal D_1$ and~$\mathcal D_2$ need not be forward invariant, stronger graph structures give stronger invariance.
 
 \begin{proposition}[\jnew{Arbitrary switching}] \label{prop:D1D2-invariance}
-    Let~$\mathcal D_1$ and~$\mathcal D_2$ be the terminal sets induced by a PCLF $(\mathcal{G}=(S,E), \{V_s\}_{s \in S})$ as defined in~\eqref{Eq:Defn_D1_and_D2}\jnew{, and consider arbitrary switching}.
+    \jnew{Let~$\mathcal D_1$ and~$\mathcal D_2$ be as in~\eqref{Eq:Defn_D1_and_D2}.}
 
     \begin{enumerate}[label=(\alph*)]
         \item If~$\mathcal G$ is complete,
-    then~$\mathcal D_2$ is forward invariant.
+    then~$\mathcal D_2$ is forward invariant \jnew{for~$(\mathcal A,\langle M\rangle^*)$}.
 
         \item If~$\mathcal G$ is
-    co-complete, then~$\mathcal D_1$ is forward invariant.
+    co-complete, then~$\mathcal D_1$ is forward invariant \jnew{for~$(\mathcal A,\langle M\rangle^*)$}.
     \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-    By Theorem~\ref{th:induced_common}, complete graphs induce the CLF~$\min_{s\in S} V_s$, whose sublevel sets coincide with~$\mathcal D_2$ and are forward invariant. Likewise, co-complete graphs induce the CLF~$\max_{s\in S}V_s$, whose sublevel sets coincide with~$\mathcal D_1$.
+    \jnew{Complete and co-complete graphs are path-complete, so that~$(\mathcal G,\{V_s\}_{s\in S})$ is then a PCLF.} By Theorem~\ref{th:induced_common}, complete graphs induce the CLF~$\min_{s\in S} V_s$, whose sublevel sets coincide with~$\mathcal D_2$ and are forward invariant. Likewise, co-complete graphs induce the CLF~$\max_{s\in S}V_s$, whose sublevel sets coincide with~$\mathcal D_1$.
 \end{proof}
-\noindent\jnew{For the primal certificate,~$\mathcal D_2$ is therefore forward invariant, and for the dual one,~$\mathcal D_1$.} \towrite{the reading of this comparison in terms of memory and prediction.}
+
+\noindent\jnew{By \cref{prop:D1D2-invariance},~$\mathcal D_2$ is forward invariant for the primal certificate, and~$\mathcal D_1$ for the dual one.} \towrite{the reading of this comparison in terms of memory and prediction.}
 
 \begin{figure*}[t!]
     \centering
@@ -229,7 +224,7 @@ For each certificate, we compare the PCLF-based construction with the iCLF appro
 \subsection{\jnew{Unstable switched systems}}\label{sec:apps-unstable}
 
 \begin{jnewblock}
-Suppose that~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$, for instance under arbitrary switching with~$\rho(\mathcal A)\ge1$. By \cref{rem:unstable}, no graph with $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$ carries a GLF, so that neither our construction for \cref{prob:verification} nor that of~\cite{gol2014finite}, which needs a common Lyapunov function, applies. \Cref{prob:synthesis} remains within reach. A graph~$\mathcal G$ with initial nodes~$S_0$ such that $\mathcal L(\mathcal G,S_0)\subsetneq\mathcal L_c$ and $\rho(\mathcal A,\mathcal L(\mathcal G))<1$ carries a polyhedral GLF (\cref{rem:glf-converse}), and \cref{thm:main}(a) then yields $\mathcal X^\exists_{\mathcal G}\subseteq\mathcal X^\exists(\mathcal L_c)$, with a controller whose switching signals are admissible for~$\mathcal L_c$. The controller thus restricts the switching to a sublanguage of~$\mathcal L_c$ over which~$\mathcal A$ is stable. The choice of~$\mathcal G$ decides how much of~$\mathcal X^\exists(\mathcal L_c)$ is recovered, and we leave it to future work (\cref{sec:conclusion}).
+Suppose that~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$, for instance under arbitrary switching with~$\rho(\mathcal A)\ge1$. By \cref{rem:unstable}, no graph with $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$ carries a GLF, so that neither our construction for \cref{prob:verification} nor that of~\cite{gol2014finite}, which needs a common Lyapunov function, applies. \Cref{prob:synthesis} remains within reach. A graph~$\mathcal G$ with initial nodes~$S_0$ such that $\mathcal L(\mathcal G,S_0)\subsetneq\mathcal L_c$ and $\rho(\mathcal A,\mathcal L(\mathcal G))<1$ carries a polyhedral GLF (\cref{rem:glf-converse}), and \cref{thm:main}(a) then yields $\mathcal X^\exists_{\mathcal G}\subseteq\mathcal X^\exists(\mathcal L_c)$, with a controller whose switching signals are admissible for~$\mathcal L_c$. The controller thus restricts the switching to a sublanguage of~$\mathcal L_c$ over which~$\mathcal A$ is asymptotically stable. The choice of~$\mathcal G$ decides how much of~$\mathcal X^\exists(\mathcal L_c)$ is recovered, and we leave it to future work (\cref{sec:conclusion}).
 \end{jnewblock}
 
 \towrite{an example.}

@@ -1,13 +1,13 @@
 \section{Finite Bisimulation Construction}
 \label{sec:bisimulation_construction}
 
-We now specialise the graph-augmentation framework to polyhedral \jnew{graph-based} Lyapunov functions and develop a finite bisimulation algorithm for the augmented system, extending the slice refinement procedure of~\cite{gol2014finite} to \jnew{graphs}.
+We now develop a finite bisimulation algorithm for the augmented system, extending the slice refinement procedure of~\cite{gol2014finite} to \jnew{graphs. The algorithm and its correctness hold for any GLF, and its steps are exact computations when the GLF is polyhedral (\cref{sec:polyhedral}).}
 
-The contraction rate of the \jnew{GLF} induces nested node-dependent sublevel sets, from which \jnew{\eqref{Eq:Defn_D1_and_D2} defines} a terminal pair~$(\mathcal D_1,\mathcal D_2)$ and \jnew{we now define} a finite slice decomposition of the augmented state space. The slices are intersected with the regions of interest to obtain an initial observation-preserving partition, which is then refined from the innermost slice outward using pre-image computations to distinguish states according to their successor behaviour. The resulting quotient is a finite bisimulation of the augmented system.~\cref{alg:pclf-bisimulation} summarises the procedure, whose components and correctness are developed in the following subsections.
+The contraction rate of the \jnew{GLF} induces nested node-dependent sublevel sets, from which \jnew{\eqref{Eq:Defn_D1_and_D2} defines the terminal sets~$\mathcal D_1\subseteq\mathcal D_2$} and \jnew{we now define} a finite slice decomposition of the augmented state space. The slices are intersected with the regions of interest to obtain an initial observation-preserving partition, which is then refined from the innermost slice outward using pre-image computations to distinguish states according to their successor behaviour. The resulting quotient is a finite bisimulation of the augmented system.~\cref{alg:pclf-bisimulation} summarises the procedure, whose components and correctness are developed in the following subsections.
 
 \subsection{Slice decomposition}
 
-Starting from \jnew{the} outer level \jnew{$\tau_{\mathcal X}$ of \cref{sec:graph_augmented_TS}}, we repeatedly contract the sublevel sets by~$\gamma$ until they are disjoint from all regions of interest. Formally, define
+Starting from \jnew{the} outer level \jnew{$\tau_{\mathcal X}$ of \cref{sec:augmented}}, we repeatedly contract the sublevel sets by~$\gamma$ until they are disjoint from all regions of interest. Formally, define
 \begin{equation}\label{eq:N}
     N ~:=~ \min \left\{ k\in\mathbb N_{>0} \;\middle|\; \mathcal P_{\gamma^k\tau_{\mathcal X}}^{(s)} \cap R_i = \emptyset, \: \forall s\in S,\ \forall i\in I \right\},
 \end{equation}
@@ -19,14 +19,13 @@ For~$i=0,\ldots,N$, define the sequence of levels $\tau_i:=\gamma^{N-i}\tau_{\ma
 \]
 with $\mathcal S_0^{(s)}:=\jnew{\mathcal P_{\tau_0}^{(s)}}$. For each fixed node~$s \in S$, the sets $\mathcal S_0^{(s)},\ldots,\mathcal S_N^{(s)}$ form a finite partition of~\jnew{$\mathcal P^{(s)}_{\tau_{\mathcal X}}$}. The following contractive property underlies the refinement algorithm.
 
-\begin{proposition}[Strict decrease of the slice index]
-\label{prop:pclf-slice-decrease}
-    For every edge~$(s,m,d)\in E$ and every~$i=1,\dots,N$, $ A_m\jnew{\mathcal P_{\tau_i}^{(s)}} \subseteq \jnew{\mathcal P_{\tau_{i-1}}^{(d)}}$. Consequently, if~$x\in\mathcal S_i^{(s)}$ with~$i\ge1$, then
-    $A_mx\in\bigcup_{j=0}^{i-1}\mathcal S_j^{(d)}$.
-\end{proposition}
+\begin{lemma}[Strict decrease of the slice index]
+\label{lem:slice-decrease}
+    For every edge~$(s,m,d)\in E$ and every~$i=1,\dots,N$, \jnew{$A_m\mathcal S_i^{(s)}\subseteq A_m\mathcal P_{\tau_i}^{(s)}\subseteq\mathcal P_{\tau_{i-1}}^{(d)}=\bigcup_{j=0}^{i-1}\mathcal S_j^{(d)}$}.
+\end{lemma}
 
 \begin{proof}
-    \jnew{The first inclusion is \cref{prop:lifted-terminal-invariance} with~$\tau=\tau_i$, since~$\gamma\tau_i=\tau_{i-1}$.} The second follows immediately from the identity $\jnew{\mathcal P_{\tau_{i-1}}^{(d)}}=\bigcup_{j=0}^{i-1}\mathcal S_j^{(d)}$.
+    \jnew{The first inclusion holds since~$\mathcal S_i^{(s)}\subseteq\mathcal P_{\tau_i}^{(s)}$, the second is~\eqref{eq:sublevel-propagation} with~$\tau=\tau_i$, since~$\gamma\tau_i=\tau_{i-1}$, and the identity holds since the slices~$\mathcal S_0^{(d)},\dots,\mathcal S_{i-1}^{(d)}$ partition~$\mathcal P_{\tau_{i-1}}^{(d)}$.}
 \end{proof}
 
 \subsection{Partition refinement}
@@ -35,7 +34,7 @@ The refinement starts from a partition preserving observations and the slice dec
 \[
     P_0^{(s)} := \left\{ P\cap\mathcal S_i^{(s)} \;\middle|\; P\in \jnew{P_R},\ i=0,\ldots,N,\ P\cap\mathcal S_i^{(s)}\neq\emptyset \right\}.
 \]
-The augmented partition $P_0^a:=\bigcup_{s\in S}\{C\times\{s\}\mid C\in P_0^{(s)}\}$ is a finite partition of~\jnew{$\mathcal X^a$} whose elements are observation preserving and contained in a single slice of a single node. Since~$\mathcal P^{(s)}_\Gamma$ meets no region, slice~$0$ of every node is the single cell $\mathcal S^{(s)}_0\times\{s\}\subseteq\mathcal D^a$, observed~$\pi_D$.
+The augmented partition $P_0^a:=\bigcup_{s\in S}\{C\times\{s\}\mid C\in P_0^{(s)}\}$ is a finite partition of~\jnew{$\mathcal X^a$} whose elements are observation preserving and contained in a single slice of a single node. Since~$\mathcal P^{(s)}_\Gamma$ meets no region, slice~$0$ of every node is the single cell $\mathcal S^{(s)}_0\times\{s\}\subseteq\mathcal D^a$\jnew{, of terminal states}.
 
 Starting from the initial partition, the algorithm incrementally constructs a quotient transition system
 \[
@@ -47,7 +46,7 @@ whose states are the current partition cells of the augmented state space, with 
 \end{equation}
 where $\mathrm{cont}(q)\subseteq\jnew{\mathcal X_2}$ is its \emph{continuous projection},~$\mathrm{node}(q)\in S$ its \emph{graph node}, and $\mathrm{slice}(q)\in\{0,\dots,N\}$ its \emph{slice index}.
 
-Given an edge~$(s,m,d)\in E$ and a quotient state~$q$ with~$\mathrm{node}(q)=d$, \jnew{a state~$(x,s)\in\mathcal X^a$ reaches~$q$ through this edge if and only if~$x\in\mathrm{Pre}_m(\mathrm{cont}(q))$}.
+Given an edge~$(s,m,d)\in E$ and a quotient state~$q$ with~$\mathrm{node}(q)=d$, \jnew{a state~$(x,s)\in\mathcal X^a$ reaches~$q$ through this edge if and only if~$x\in\mathrm{Pre}_m(\mathrm{cont}(q))$, where $\mathrm{Pre}_m(\mathcal Y):=\{x\in\mathbb R^n\mid A_mx\in\mathcal Y\}$ is the pre-image of a set~$\mathcal Y$ under mode~$m$}.
 
 \begin{algorithm}[t!]
      \caption{\textsc{Refine}}
@@ -80,13 +79,13 @@ Given an edge~$(s,m,d)\in E$ and a quotient state~$q$ with~$\mathrm{node}(q)=d$,
 \end{algorithmic}
 \end{algorithm}
 
-\cref{alg:refine-edge} refines the current partition by splitting each source cell according to this pre-image. States that reach~$q$ are separated from those that do not, ensuring that every resulting quotient state is homogeneous with respect to the transition~$(s,m,d)$. Only cells in slices above that of~$q$ are considered: by~\cref{prop:pclf-slice-decrease} no cell in a lower or equal slice reaches~$q$, except the slice-$0$ cells, which map into each other and whose transitions line~4 of~\cref{alg:pclf-bisimulation} adds. The outgoing transitions of~$q'$ were added for targets in lower slices against which~$q'$ had already been split, so they hold for every state of~$q'$ and both halves inherit them. \jnew{The state}~$q'$ has no incoming transition yet, since its sources lie in higher slices not processed so far. The complete abstraction procedure is summarised in~\cref{alg:pclf-bisimulation}.
+\cref{alg:refine-edge} refines the current partition by splitting each source cell according to this pre-image. States that reach~$q$ are separated from those that do not, ensuring that every resulting quotient state is homogeneous with respect to the transition~$(s,m,d)$. Only cells in slices above that of~$q$ are considered: by~\cref{lem:slice-decrease} no cell in a lower or equal slice reaches~$q$, except the slice-$0$ cells, which map into each other and whose transitions line~4 of~\cref{alg:pclf-bisimulation} adds. The outgoing transitions of~$q'$ were added for targets in lower slices against which~$q'$ had already been split, so they hold for every state of~$q'$ and both halves inherit them. \jnew{The state}~$q'$ has no incoming transition yet, since its sources lie in higher slices not processed so far. The complete abstraction procedure is summarised in~\cref{alg:pclf-bisimulation}.
 
  \begin{algorithm}[t!]
      \caption{\jnew{Finite bisimulation construction on a graph}}
      \label{alg:pclf-bisimulation}
      \begin{algorithmic}[1]
-     \REQUIRE \jnew{The family~$\mathcal A$}, a polyhedral \jnew{GLF~$\{V_s\}_{s\in S}$ on a labelled graph~$\mathcal G=(S,E)$ with initial nodes~$S_0$,} with contraction rate~$\gamma\in(0,1)$, the \jnew{compact} set~$\mathcal X$, and regions of interest~$\{R_i\}_{i\in I}$.
+     \REQUIRE \jnew{The family~$\mathcal A$, a GLF~$\{V_s\}_{s\in S}$ on a labelled graph~$\mathcal G=(S,E)$ with initial nodes~$S_0$,} with contraction rate~$\gamma\in(0,1)$, the \jnew{compact} set~$\mathcal X$, and regions of interest~$\{R_i\}_{i\in I}$.
      \ENSURE A finite bisimulation quotient of~$\mathcal T^a$.
 
      \STATE Construct~$\tau_{\mathcal X}$,~$\mathcal D^a$ and the slices~$\{\mathcal S_i^{(s)}\}_{i=0}^N$.
@@ -111,7 +110,7 @@ Given an edge~$(s,m,d)\in E$ and a quotient state~$q$ with~$\mathrm{node}(q)=d$,
  \end{algorithmic}
  \end{algorithm}
 
-The algorithm processes the slices from the innermost to the outermost. By~\cref{prop:pclf-slice-decrease}, every transition from a slice~$\mathcal S_i^{(s)}$ reaches a lower-index slice. Consequently, when processing slice~$i$, all successor cells have already been constructed and refined. The algorithm therefore computes their pre-images and recursively splits the source partition until all quotient states are homogeneous with respect to their observable successor behaviour.
+The algorithm processes the slices from the innermost to the outermost. By~\cref{lem:slice-decrease}, every transition from a slice~$\mathcal S_i^{(s)}$ reaches a lower-index slice. Consequently, when processing slice~$i$, all successor cells have already been constructed and refined. The algorithm therefore computes their pre-images and recursively splits the source partition until all quotient states are homogeneous with respect to their observable successor behaviour.
 
 \subsection{\jnew{Correctness and termination}}
 
@@ -119,16 +118,11 @@ We first establish the correctness of the refinement step before the termination
 
 \begin{lemma}[Correctness of Refine] \label{lem:refine-validity}
 
-    Let~$q$ be a quotient state satisfying~$\mathrm{node}(q)=d$, and let~$(s,m,d)\in E$. After applying \textsc{Refine} (Algorithm~\ref{alg:refine-edge}) with target state~$q$, every resulting quotient state~$q'$ satisfying~$\mathrm{node}(q')=s$ has exactly one of the following properties:
-    \begin{enumerate}[label=(\alph*)]
-        \item every state \jnew{of~$\mathrm{conc}(q')$} reaches~$q$ through the edge~$(s,m,d)$;
-
-        \item no state \jnew{of~$\mathrm{conc}(q')$} reaches~$q$ through the edge~$(s,m,d)$.
-    \end{enumerate}
+    Let~$q$ be a quotient state \jnew{with}~$\mathrm{node}(q)=d$, and let~$(s,m,d)\in E$. After applying \textsc{Refine} (Algorithm~\ref{alg:refine-edge}) with target state~$q$, every resulting quotient state~$q'$ \jnew{with}~$\mathrm{node}(q')=s$ \jnew{satisfies $\mathrm{cont}(q')\subseteq\mathrm{Pre}_m(\mathrm{cont}(q))$ or $\mathrm{cont}(q')\cap\mathrm{Pre}_m(\mathrm{cont}(q))=\emptyset$}.
 \end{lemma}
 
 \begin{proof}
-    Each quotient state at node~$s$ in a slice above that of~$q$ is split~\eqref{Eq:RefineQuotientStates} according to \jnew{whether the continuous component of its states lies in~$\mathrm{Pre}_m(\mathrm{cont}(q))$, that is, whether they reach~$q$ through~$(s,m,d)$}. The remaining states at node~$s$ are not split: by~\cref{prop:pclf-slice-decrease} none of their states reaches~$q$, except the slice-$0$ cell when~$\mathrm{slice}(q)=0$, all of whose states do by Proposition~\ref{prop:lifted-terminal-invariance}, with the transition added at line~4 of~\cref{alg:pclf-bisimulation}.
+    Each quotient state at node~$s$ in a slice above that of~$q$ is split~\eqref{Eq:RefineQuotientStates} according to \jnew{whether the continuous component of its states lies in~$\mathrm{Pre}_m(\mathrm{cont}(q))$, that is, whether they reach~$q$ through~$(s,m,d)$}. The remaining states at node~$s$ are not split: by~\cref{lem:slice-decrease} none of their states reaches~$q$, except the slice-$0$ cell when~$\mathrm{slice}(q)=0$, all of whose states do by Lemma~\ref{lem:augmented-sublevel}, with the transition added at line~4 of~\cref{alg:pclf-bisimulation}.
 \end{proof}
 
 \noindent For~$i=0,\dots,N$, let~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_i}}$} be the restriction of~$\mathcal T^a$ to \jnew{$\mathcal P^a_{\tau_i}$}, and let $P_i^a|_{\jnew{\mathcal P^a_{\tau_i}}}:=\{C\in P_i^a\mid C\subseteq\jnew{\mathcal P^a_{\tau_i}}\}$, where~$P_i^a$ is the partition of Algorithm~\ref{alg:pclf-bisimulation} after iterations~$0,\dots,i-1$, with~$P_0^a$ the initial partition.
@@ -138,25 +132,33 @@ We first establish the correctness of the refinement step before the termination
     For every~$i=0,\dots,N$, the partition~$P_i^{a}|_{\jnew{\mathcal P^a_{\tau_i}}}$ induces a bisimulation relation on~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_i}}$}.
 \end{lemma}
 \begin{proof}
-    The proof is by induction on~$i$. For~$i=0$,~$\jnew{\mathcal P^a_{\tau_0}}=\mathcal D^{a}$, whose cells are the slice-$0$ cells~$\mathcal S_0^{(s)}\times\{s\}$,~$s\in S$, all observed~$\pi_D$. For every edge~$(s,m,d)\in E$, the~$m$-successors of~$\mathcal S_0^{(s)}\times\{s\}$ lie in~$\mathcal S_0^{(d)}\times\{d\}$ by Proposition~\ref{prop:lifted-terminal-invariance}, which is the transition added at line~4\jnew{. Hence} the partition induces a bisimulation on~\jnew{$\mathcal T^a|_{\mathcal D^a}$}.
+    The proof is by induction on~$i$. For~$i=0$,~$\jnew{\mathcal P^a_{\tau_0}}=\mathcal D^{a}$, whose cells are the slice-$0$ cells~$\mathcal S_0^{(s)}\times\{s\}$,~$s\in S$, all observed~\jnew{$\pi_\emptyset$}. For every edge~$(s,m,d)\in E$, the~$m$-successors of~$\mathcal S_0^{(s)}\times\{s\}$ lie in~$\mathcal S_0^{(d)}\times\{d\}$ by Lemma~\ref{lem:augmented-sublevel}, which is the transition added at line~4\jnew{. Hence} the partition induces a bisimulation on~\jnew{$\mathcal T^a|_{\mathcal D^a}$}.
 
-    Assume the claim holds for~$i-1$. A cell of slice~$j$ is split only as a source, during iterations~$0,\dots,j-1$, so the cells of~$\jnew{\mathcal P^a_{\tau_{i-1}}}$ are final after iteration~$i-2$ and untouched afterwards: the induction hypothesis applies to them unchanged, and for every node~$d$ they partition~\jnew{$\mathcal P_{\tau_{i-1}}^{(d)}$}. By~\cref{prop:pclf-slice-decrease},~$A_m$ maps every cell of slice~$i$ at node~$s$ into~\jnew{$\mathcal P_{\tau_{i-1}}^{(d)}$} for each edge~$(s,m,d)$, and during iteration~$j\le i-1$ ~\cref{alg:pclf-bisimulation} splits it against the pre-images of all final cells of slice~$j$ at~$d$. By~\cref{lem:refine-validity}, every point of a final cell of slice~$i$ therefore has, for each edge, its successor in the same cell of~$\jnew{\mathcal P^a_{\tau_{i-1}}}$. With observation preservation, this is a bisimulation on~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_i}}$}.
+    Assume the claim holds for~$i-1$. A cell of slice~$j$ is split only as a source, during iterations~$0,\dots,j-1$, so the cells of~$\jnew{\mathcal P^a_{\tau_{i-1}}}$ are final after iteration~$i-2$ and untouched afterwards: the induction hypothesis applies to them unchanged, and for every node~$d$ they partition~\jnew{$\mathcal P_{\tau_{i-1}}^{(d)}$}. By~\cref{lem:slice-decrease},~$A_m$ maps every cell of slice~$i$ at node~$s$ into~\jnew{$\mathcal P_{\tau_{i-1}}^{(d)}$} for each edge~$(s,m,d)$, and during iteration~$j\le i-1$ ~\cref{alg:pclf-bisimulation} splits it against the pre-images of all final cells of slice~$j$ at~$d$. By~\cref{lem:refine-validity}, every point of a final cell of slice~$i$ therefore has, for each edge, its successor in the same cell of~$\jnew{\mathcal P^a_{\tau_{i-1}}}$. With observation preservation, this is a bisimulation on~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_i}}$}.
 \end{proof}
 
 \begin{theorem}[Finite augmented bisimulation] \label{thm:bisimulation-construction}
-    \cref{alg:pclf-bisimulation} terminates after finitely many steps and returns a finite bisimulation quotient of the augmented embedding transition system~$\mathcal T^a$.
+    \cref{alg:pclf-bisimulation} terminates after finitely many \jnew{set operations} and returns a finite bisimulation quotient of~$\mathcal T^a$.
 \end{theorem}
 \begin{proof}
-    The algorithm performs finitely many refinements, each replacing one cell by at most two semilinear sets, so it terminates with a partition of finitely many cells.
+    The algorithm performs finitely many refinements, each replacing one cell by at most two sets, so it terminates with a partition of finitely many cells.
      \cref{lem:slice-wise-bisimulation} with~$i=N$ gives a bisimulation relation on~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_N}}$, which is~$\mathcal T^a$ since~$\tau_N=\tau_{\mathcal X}$, so that~$\mathcal P^a_{\tau_N}=\mathcal X^a$}. The final partition therefore induces a bisimulation relation~$\sim$ on~$\mathcal T^a$ with finitely many classes. The transitions of~$\mathcal Q_N$, added at line~4 of~\cref{alg:pclf-bisimulation} and line~6 of~\cref{alg:refine-edge}, are exactly those of~\cref{def:quotient}, so $\mathcal Q_N=\mathcal T^a/_{\sim}$ and~$\mathcal T^a\cong_S\mathcal Q_N$ by~\cref{prop:quotient-bisimulation}.
 \end{proof}
 
 \noindent For~\jnew{$\mathcal G=\mathcal G_0$}, \cref{alg:pclf-bisimulation} recovers~\cite[Algorithm~2]{gol2014finite}.
 
-\subsection{Implementation remarks}
+\subsection{Implementation}\label{sec:polyhedral}
 
 \cref{alg:pclf-bisimulation} is presented in a simplified form for clarity. In practice, two straightforward optimisations substantially reduce the computational cost without affecting the resulting quotient.
 
 First, the pre-image~\jnew{$\mathrm{Pre}_m(\mathrm{cont}(q))$ depends on the edge only through~$(m,d)$, and not on its source~$s$}. Thus, for edges sharing~$(m,d)$, the pre-image is computed once and reused across source nodes. The refinement procedure can therefore be organised around pairs~$(m,d)$ rather than individual graph edges.
 
 A second optimisation uses two facts: the states at a node partition it, so distinct~$q_1,q_2$ have disjoint continuous projections, and each~$A_m$ is a map, so their pre-images under~$A_m$ are disjoint as well. A source state that already has an~$m$-successor at node~$d$ therefore meets no other pre-image for the pair~$(m,d)$ and is skipped in the remaining refinements for that pair.
+
+\jnew{When the GLF is polyhedral (\cref{def:polyhedral}), its sublevel sets are polytopes, and} the abstraction algorithm manipulates these sets through unions, intersections, set differences, and pre-images, which may produce non-convex sets. We therefore work with \emph{semilinear sets}, \textit{i.e.}, finite unions of polyhedra. This class is closed under all required operations: differences are represented using standard polyhedral decompositions~\cite[Algorithm~2]{Baotic_2009}, and the pre-image under mode~$m$ \jnew{of a polyhedron~$\{x\mid Hx\le b\}$ is the polyhedron~$\{x\mid HA_mx\le b\}$}, so that the pre-image of a semilinear set is the union of the pre-images of its polyhedra. \jnew{If the regions are semilinear as well, every set built by \cref{alg:pclf-bisimulation} is semilinear, and every step, emptiness tests included, is an exact computation with linear programs.} We define the \emph{complexity} of a semilinear set as the total number of facets of its constituent polyhedra\jnew{, and the cost of these operations grows with it. With other pieces, such as quadratic ones, the sets are semialgebraic, and the same operations are computable by quantifier elimination~\cite{BPR_2006}, at a much higher cost}.
+
+Although every PCLF induces a CLF, its explicit construction is generally undesirable in the polyhedral setting. Indeed, the min-max representation of~\cref{th:induced_common} translates into unions and intersections of polyhedral sublevel sets, potentially increasing their geometric complexity. The proposed abstraction therefore operates directly on the sublevel sets of the pieces, retaining their simple representation while implicitly capturing the induced common Lyapunov geometry.
+
+\subsection{\jnew{Size of the quotient}}\label{sec:complexity}
+
+\towrite{the size of the quotient in terms of the dimension, the contraction rate, the facets of the pieces and the language of the graph.}

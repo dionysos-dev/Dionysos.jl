@@ -43,7 +43,7 @@ In this section, we briefly recall standard notions on \jnew{\emph{languages}, \
 \noindent \jnew{Equivalently,} every finite sequence over~$\langle M\rangle$ appears as the sequence of edge labels along some path in~$\mathcal G$. The simplest path-complete graph consists of a single node with one self-loop per mode, as illustrated in~\cref{Fig:CLFgraph}\jnew{, and we denote it by~$\mathcal G_0$~\cite{VD_2024}}. More generally, many different graph structures (see~\cref{fig:common-vs-pclf-graph}) can be used. In particular, each of the following two graph properties implies path-completeness~\cite{philippe2018path}.
 
 \begin{definition}[Complete and co-complete graphs {\cite[Definition~III.2]{philippe2018path}}]
-    A \jnew{labelled graph}~$\mathcal G=(S,E)$ is said to be \emph{complete} if, for every node~$s\in S$ and every mode~$m\in\langle M\rangle$, there exists~$d \in S$ such that~$(s,m,d)\in E$. It is \emph{co-complete} if, for every node~$d\in S$ and every mode~$m\in\langle M\rangle$, there exists~$s \in S$ such that~$(s,m,d)\in E$.
+    A \jnew{labelled graph}~$\mathcal G=(S,E)$ is \emph{complete} if, for every node~$s\in S$ and every mode~$m\in\langle M\rangle$, there exists~$d \in S$ such that~$(s,m,d)\in E$. It is \emph{co-complete} if, for every node~$d\in S$ and every mode~$m\in\langle M\rangle$, there exists~$s \in S$ such that~$(s,m,d)\in E$.
 \end{definition}
 
 \noindent\jnew{The \emph{De Bruijn graph} of order~$k\ge1$~\cite{deBruijn_1946,VD_2024} has the words of length~$k$ as nodes, and an edge $(w_1\cdots w_k,\,m,\,w_2\cdots w_km)$ from every node~$w_1\cdots w_k$ for every mode~$m$. Its node records the last~$k$ modes, and it is complete and deterministic. Its \emph{dual}, obtained by reversing every edge, is co-complete, and its node records the next~$k$ modes. The graphs of \cref{Fig:CompleteGraph,Fig:CoCompleteGraph} are the De Bruijn graph of order~$1$ on~$\langle 2\rangle$ and its dual.}
@@ -57,23 +57,16 @@ We consider \emph{discrete-time linear switched systems} of the form
     \label{eq:switched-system}
     x(k+1)~=~A_{\sigma(k)}x(k),
     \end{equation}
-where~$x(k)\in\mathbb R^n$ is the state, $\sigma:\mathbb N\to\langle M\rangle$ is \jnew{a} \emph{switching signal} selecting, at each time~$k \in \mathbb N$, the active dynamics~$A_{\sigma(k)}$ from the finite family of~$n$-dimensional matrices $\mathcal A=\{A_1,\dots,A_M\} \subseteq \mathbb R^{n\times n}$. For an initial condition~$x_0$ and switching signal~$\sigma$, we denote the corresponding \emph{trajectory} starting at~$x_0$ following~$\sigma$ and evaluated at time~$k \in \mathbb N$ by~$x(k;x_0,\sigma)$. \jnew{Following~\cite{VD_2024}, a switching signal is an infinite word over~$\langle M\rangle$, and a constraint on the switching is a language. For a word~$w=w_1\cdots w_k$, we write~$A_w:=A_{w_k}\cdots A_{w_1}$, with~$A_\epsilon:=I_n$, so that $x(k;x_0,\sigma)=A_{\sigma(0)\cdots\sigma(k-1)}x_0$.}
+where~$x(k)\in\mathbb R^n$ is the state, $\sigma:\mathbb N\to\langle M\rangle$ is \jnew{a} \emph{switching signal} selecting, at each time~$k \in \mathbb N$, the active dynamics~$A_{\sigma(k)}$ from the finite family of~$n$-dimensional matrices $\mathcal A=\{A_1,\dots,A_M\} \subseteq \mathbb R^{n\times n}$. \jnew{This family is fixed throughout the paper.} For an initial condition~$x_0$ and switching signal~$\sigma$, we denote the corresponding \emph{trajectory} starting at~$x_0$ following~$\sigma$ and evaluated at time~$k \in \mathbb N$ by~$x(k;x_0,\sigma)$. \jnew{Following~\cite{VD_2024}, a switching signal is an infinite word over~$\langle M\rangle$, and a constraint on the switching is a language. For a word~$w=w_1\cdots w_k$, we write~$A_w:=A_{w_k}\cdots A_{w_1}$, with~$A_\epsilon:=I_n$, so that $x(k;x_0,\sigma)=A_{\sigma(0)\cdots\sigma(k-1)}x_0$.}
 
 \begin{definition}[\jnew{Constrained switched linear system~\cite{PEDJ:16,VD_2024}}]\label{def:constrained-system}
-\jnew{A \emph{constrained switched linear system} is a pair~$(\mathcal A,\mathcal L_c)$ of a family $\mathcal A=\{A_1,\dots,A_M\}\subseteq\mathbb R^{n\times n}$ and a language $\mathcal L_c\subseteq\langle M\rangle^*$. Its trajectories are those of~\eqref{eq:switched-system} under the switching signals admissible for~$\mathcal L_c$. We also call~$(\mathcal A,\mathcal L_c)$ a \emph{switched system}, and the case~$\mathcal L_c=\langle M\rangle^*$ is \emph{arbitrary switching}.}
+\jnew{A \emph{constrained switched linear system} is a pair~$(\mathcal A,\mathcal L_c)$ of the family~$\mathcal A$ and a language $\mathcal L_c\subseteq\langle M\rangle^*$. Its trajectories are those of~\eqref{eq:switched-system} under the switching signals admissible for~$\mathcal L_c$. We also call~$(\mathcal A,\mathcal L_c)$ a \emph{switched system}, and the case~$\mathcal L_c=\langle M\rangle^*$ is \emph{arbitrary switching}.}
 \end{definition}
 
 \noindent\jnew{A set~$\mathcal S\subseteq\mathbb R^n$ is \emph{forward invariant} for~$(\mathcal A,\mathcal L)$ if~$x(k;x_0,\sigma)\in\mathcal S$ for every~$x_0\in\mathcal S$, every~$\sigma$ admissible for~$\mathcal L$ and every~$k\in\mathbb N$. Under arbitrary switching, this means~$A_m\mathcal S\subseteq\mathcal S$ for every~$m\in\langle M\rangle$.}
 
 \begin{definition}[\jnew{Stability over a language~\cite[Definition~1.8]{VD_2024}}]\label{def:stability}
-\jnew{The family~$\mathcal A$} is said to be \emph{stable \jnew{over a language~$\mathcal L$}} if there exists a constant~$K>0$ such that, for every initial condition~$x_0\in\mathbb R^n$ \jnew{and} every switching signal~$\sigma$ \jnew{admissible for~$\mathcal L$},
-\[
-    \forall k\in\mathbb N: ~\|x(k;x_0,\sigma)\| ~\leq~ K \, \|x_0\|.
-\]
-\jnew{It} is said to be \emph{asymptotically stable \jnew{over~$\mathcal L$}} if it is stable \jnew{over~$\mathcal L$} and, moreover, \jnew{for every~$x_0\in\mathbb R^n$ and every~$\sigma$ admissible for~$\mathcal L$},
-\[
-    \lim_{k\to\infty} \|x(k;x_0,\sigma)\|~=~0.
-\]
+\jnew{The family~$\mathcal A$ is} \emph{stable \jnew{over a language~$\mathcal L$}} if there exists a constant~$K>0$ such that\jnew{~$\|x(k;x_0,\sigma)\|\le K\|x_0\|$ for every~$x_0\in\mathbb R^n$, every switching signal~$\sigma$ admissible for~$\mathcal L$ and every~$k\in\mathbb N$. It is \emph{asymptotically stable over~$\mathcal L$} if, moreover,~$x(k;x_0,\sigma)\to0$ as~$k\to\infty$ for every such~$x_0$ and~$\sigma$.}
 \end{definition}
 
 \noindent\jnew{Stability under arbitrary switching is stability over~$\langle M\rangle^*$.}
@@ -92,7 +85,7 @@ Graph-based Lyapunov functions provide one of the most general Lyapunov framewor
 
 \begin{definition}[\jnew{Graph-based Lyapunov function~\cite{DRJ_2024}}]
 \label{def:glf}
-    Let~$\gamma\in(0,1)$\jnew{,~$\mathcal A=\{A_1,\dots,A_M\}\subseteq\mathbb R^{n\times n}$, and~$\mathcal G=(S,E)$ a labelled graph. A \emph{graph-based Lyapunov function (GLF) on~$\mathcal G$ for~$\mathcal A$} with contraction rate~$\gamma$ is a family} $\{V_s:\mathbb R^n\to\mathbb R_{\ge0}\}_{s \in S}$ \jnew{of} continuous\jnew{,} positive definite \jnew{and radially unbounded} functions satisfying the following Lyapunov inequalities:
+    Let~$\gamma\in(0,1)$ \jnew{and let~$\mathcal G=(S,E)$ be a labelled graph. A \emph{graph-based Lyapunov function (GLF) on~$\mathcal G$ for~$\mathcal A$} with contraction rate~$\gamma$ is a family} $\{V_s:\mathbb R^n\to\mathbb R_{\ge0}\}_{s \in S}$ \jnew{of} continuous\jnew{,} positive definite \jnew{and radially unbounded} functions satisfying the following Lyapunov inequalities:
     \begin{equation} \label{eq:pclf-decrease}
     \forall (s,m,d)\in E,~ \forall x\in\mathbb R^n:~V_d(A_mx)~\leq~\gamma \, V_s(x).
     \end{equation}
@@ -104,13 +97,13 @@ Graph-based Lyapunov functions provide one of the most general Lyapunov framewor
     \jnew{\mathcal P_\tau^{(s)}~:=~\{x\in\mathbb R^n \mid V_s(x)\le \tau\}},
 \end{equation}
 each inequality~\eqref{eq:pclf-decrease} is equivalent to
-\[
+\begin{equation}\label{eq:sublevel-propagation}
     \jnew{\forall\,\tau>0:\quad A_m\mathcal P_\tau^{(s)} ~\subseteq~\mathcal P_{\gamma\tau}^{(d)}},
-\]
+\end{equation}
 which provides a geometric interpretation in terms of propagation of sublevel sets.
 
 \begin{theorem}[\jnew{\cite{AJPR:14,Thesis:MPhilippe}}]\label{thm:glf-stability}
-\jnew{Let~$\mathcal G$ be a labelled graph and $\mathcal A=\{A_1,\dots,A_M\}\subseteq\mathbb R^{n\times n}$. If $\mathrm{GLF}(\mathcal G,\mathcal A)\neq\emptyset$, then~$\mathcal A$ is asymptotically stable over~$\mathcal L(\mathcal G)$.}
+\jnew{Let~$\mathcal G$ be a labelled graph. If $\mathrm{GLF}(\mathcal G,\mathcal A)\neq\emptyset$, then~$\mathcal A$ is asymptotically stable over~$\mathcal L(\mathcal G)$.}
 \end{theorem}
 
 \begin{proof}
@@ -118,20 +111,24 @@ which provides a geometric interpretation in terms of propagation of sublevel se
 \end{proof}
 
 \begin{corollary}[\jnew{\cite{athanasopoulos2019polyhedral,PEDJ:16}}]\label{cor:glf-constrained}
-\jnew{Let~$\mathcal G$ and~$\mathcal A$ be as in \cref{thm:glf-stability}, and let~$\mathcal L_c$ be a language. If $\mathrm{GLF}(\mathcal G,\mathcal A)\neq\emptyset$ and $\mathcal L_c\subseteq\mathcal L(\mathcal G)$, then~$\mathcal A$ is asymptotically stable over~$\mathcal L_c$.}
+\jnew{Let~$\mathcal G$ be a labelled graph and~$\mathcal L_c$ a language. If $\mathrm{GLF}(\mathcal G,\mathcal A)\neq\emptyset$ and $\mathcal L_c\subseteq\mathcal L(\mathcal G)$, then~$\mathcal A$ is asymptotically stable over~$\mathcal L_c$.}
 \end{corollary}
 
 \begin{proof}
 \jnew{Every switching signal admissible for~$\mathcal L_c$ is admissible for~$\mathcal L(\mathcal G)$.}
 \end{proof}
 
-\begin{remark}[\jnew{Existence}]\label{rem:glf-converse}
-\jnew{Let~$\mathcal G=(S,E)$ and~$\mathcal A$ be as in \cref{thm:glf-stability}. If $\rho(\mathcal A,\mathcal L(\mathcal G))<\gamma<1$, then
+\begin{proposition}[\jnew{Existence}]\label{rem:glf-converse}
+\jnew{Let~$\mathcal G=(S,E)$ be a labelled graph. If $\rho(\mathcal A,\mathcal L(\mathcal G))<\gamma<1$, then
 \[
     V_s(x)~:=~\sup\bigl\{\gamma^{-|w|}\|A_wx\| \bigm| w\in\mathcal L(\mathcal G,\{s\})\bigr\},\qquad s\in S,
 \]
-is a GLF on~$\mathcal G$ for~$\mathcal A$ with contraction rate~$\gamma$. Indeed, for $\lambda\in(\rho(\mathcal A,\mathcal L(\mathcal G)),\gamma)$ there is~$C>0$ with~$\|A_w\|\le C\lambda^{|w|}$ for every~$w\in\mathcal L(\mathcal G)$, so that~$\|x\|\le V_s(x)\le C\|x\|$, the empty word giving the lower bound, and~$V_s$ is a norm. For an edge~$(s,m,d)$ and a word~$w\in\mathcal L(\mathcal G,\{d\})$, the word~$mw$ lies in~$\mathcal L(\mathcal G,\{s\})$ and~$A_wA_m=A_{mw}$, hence~$V_d(A_mx)\le\gamma V_s(x)$. With~$\|\cdot\|=\|\cdot\|_\infty$, a word~$w$ with~$C(\lambda/\gamma)^{|w|}<1$ gives $\gamma^{-|w|}\|A_wx\|_\infty<\|x\|_\infty\le V_s(x)$ for~$x\neq0$, so that only finitely many words attain the supremum, and~$V_s(x)=\|L_sx\|_\infty$ for the matrix~$L_s$ that stacks the matrices~$\gamma^{-|w|}A_w$ of these words. A GLF on~$\mathcal G$ of this form therefore exists whenever $\rho(\mathcal A,\mathcal L(\mathcal G))<1$.}
-\end{remark}
+is a GLF on~$\mathcal G$ for~$\mathcal A$ with contraction rate~$\gamma$. For~$\|\cdot\|=\|\cdot\|_\infty$, it is of the form~$V_s(x)=\|L_sx\|_\infty$ for a matrix~$L_s$ that has the rows of~$I_n$ among its rows, hence full column rank.}
+\end{proposition}
+
+\begin{proof}
+\jnew{For $\lambda\in(\rho(\mathcal A,\mathcal L(\mathcal G)),\gamma)$ there is~$C>0$ with~$\|A_w\|\le C\lambda^{|w|}$ for every~$w\in\mathcal L(\mathcal G)$, so that~$\|x\|\le V_s(x)\le C\|x\|$, the empty word giving the lower bound, and~$V_s$ is a norm. For an edge~$(s,m,d)$ and a word~$w\in\mathcal L(\mathcal G,\{d\})$, the word~$mw$ lies in~$\mathcal L(\mathcal G,\{s\})$ and~$A_wA_m=A_{mw}$, hence~$V_d(A_mx)\le\gamma V_s(x)$. With~$\|\cdot\|=\|\cdot\|_\infty$, a word~$w$ with~$C(\lambda/\gamma)^{|w|}<1$ gives $\gamma^{-|w|}\|A_wx\|_\infty<\|x\|_\infty\le V_s(x)$ for~$x\neq0$, so that the supremum is attained among the finitely many words~$w$ with~$C(\lambda/\gamma)^{|w|}\ge1$, the empty word among them, and~$V_s(x)=\|L_sx\|_\infty$ for the matrix~$L_s$ that stacks the matrices~$\gamma^{-|w|}A_w$ of these words.}
+\end{proof}
 
 \paragraph{\jnew{Path-complete Lyapunov functions.}}\label{sec:pclf}
 \jnew{Under arbitrary switching, \cref{cor:glf-constrained} with~$\mathcal L_c=\langle M\rangle^*$ requires $\mathcal L(\mathcal G)=\langle M\rangle^*$, that is, a path-complete graph, which is the setting of~\cite{AJPR:14}.}
@@ -148,7 +145,7 @@ Although a PCLF consists of multiple Lyapunov pieces, it always induces a common
 
 \begin{theorem}[{\cite[Theorem~III.8 and Corollary~III.3]{philippe2018path}}]
 \label{th:induced_common}
-Let $(\mathcal G=(S,E),\{V_s\}_{s\in S})$ be a PCLF for \jnew{$\mathcal A$} with contraction rate~$\gamma\in(0,1)$. Then
+Let $(\mathcal G=(S,E),\{V_s\}_{s\in S})$ be a PCLF for \jnew{$\mathcal A$} with contraction rate~$\gamma$. Then
 \[
     V^\star(x)~=~\min_{O\in S_{\mathrm{obs}}}\;\max_{s\in O}V_s(x),
 \]
@@ -161,8 +158,7 @@ where~$S_{\mathrm{obs}}$ is the node set of the observer graph of~$\mathcal G$, 
 \]
 so that the induced sublevel set is a union of intersections of the sublevel sets of the pieces. Consequently, a collection of simple pieces may represent a CLF with considerably more intricate geometry.
 
-\subsection{\jnew{Polyhedral graph-based Lyapunov functions}}
-\label{sec:generalized_polyhedral_pclf}\label{sec:polyhedral}
+\subsection{\jnew{Polyhedral graph-based Lyapunov functions}}\label{sec:generalized_polyhedral_pclf}
 
 \begin{definition}[\jnew{Polyhedral GLF~\cite{athanasopoulos2019polyhedral}}]\label{def:polyhedral}
 \jnew{A GLF~$\{V_s\}_{s\in S}$ is \emph{polyhedral} if its pieces are}
@@ -172,11 +168,9 @@ so that the induced sublevel set is a union of intersections of the sublevel set
 where~$L_s\in\mathbb R^{\ell_s\times n}$ has full column rank\jnew{.}
 \end{definition}
 
-\noindent \jnew{Then}~$V_s$ is positive definite and its sublevel sets are bounded symmetric polytopes. \jnew{The construction of this paper uses polyhedral GLFs, and by \cref{rem:glf-converse} they exist on~$\mathcal G$ whenever~$\rho(\mathcal A,\mathcal L(\mathcal G))<1$, since the matrix~$L_s$ there has the rows of~$I_n$ among its rows, from the empty word.} The abstraction algorithm manipulates these sets through unions, intersections, set differences, and pre-images, which may produce non-convex sets. We therefore work with \emph{semilinear sets}, \textit{i.e.}, finite unions of polyhedra. This class is closed under all required operations: differences are represented using standard polyhedral decompositions~\cite[Algorithm~2]{Baotic_2009}, and the pre-image \jnew{$\mathrm{Pre}_m(\mathcal Y):=\{x\in\mathbb R^n\mid A_mx\in\mathcal Y\}$ of a set~$\mathcal Y$} under mode~$m$ is \jnew{the polyhedron~$\{x\mid HA_mx\le b\}$ when~$\mathcal Y=\{x\mid Hx\le b\}$}, so that the pre-image of a semilinear set is the union of the pre-images of its polyhedra. We define the \emph{complexity} of a semilinear set as the total number of facets of its constituent polyhedra.
+\noindent \jnew{Then}~$V_s$ is positive definite and its sublevel sets are bounded symmetric polytopes. \jnew{By \cref{rem:glf-converse}, polyhedral GLFs exist on~$\mathcal G$ for every rate in~$(\rho(\mathcal A,\mathcal L(\mathcal G)),1)$.}
 
-Although every PCLF induces a CLF, its explicit construction is generally undesirable in the polyhedral setting. Indeed, the min-max representation of~\cref{th:induced_common} translates into unions and intersections of polyhedral sublevel sets, potentially increasing their geometric complexity. The proposed abstraction therefore operates directly on the sublevel sets of the pieces, retaining their simple representation while implicitly capturing the induced common Lyapunov geometry.
-
-\jnew{The cost of these operations grows with the number of facets.} A polyhedral \jnew{GLF} is therefore both a stability certificate and the geometric input of the abstraction. Its synthesis must allow control over the number of facets per piece.
+\jnew{The construction of \cref{sec:bisimulation_construction} works on the sublevel sets of the pieces, at a cost that grows with their number of facets (\cref{sec:polyhedral}).} A polyhedral \jnew{GLF} is therefore both a stability certificate and the geometric input of the abstraction. Its synthesis must allow control over the number of facets per piece.
 
 The construction of~\cite[Theorem~IV.1]{lazar2010infinity} offers this choice for CLFs, whereas the polyhedral PCLFs of~\cite{athanasopoulos2019polyhedral} fix exactly~$n$ facet pairs per piece. We combine both by applying Lazar's construction node-wise along a \jnew{graph}.
 
@@ -185,7 +179,7 @@ For~$n\leq\ell$, a family $\{\mathcal C_i\subseteq\mathbb R^n\}_{i\in\langle\ell
 \end{definition}
 
 \begin{corollary}[Extension of~{\cite[Theorem~IV.1]{lazar2010infinity}} to \jnew{GLFs}] \label{cor:generalized-pclf}
-    Consider \jnew{a family $\mathcal A=\{A_1,\dots,A_M\}\subseteq\mathbb R^{n\times n}$, a labelled graph~$\mathcal G=(S,E)$, a rate~$\gamma\in(0,1)$, and matrices $L_s\in\mathbb R^{\ell_s\times n}$ with~$\ell_s\ge n$, $s\in S$}. The following statements are equivalent.
+    \jnew{Let~$\mathcal G=(S,E)$ be a labelled graph,~$\gamma\in(0,1)$, and~$L_s\in\mathbb R^{\ell_s\times n}$ with~$\ell_s\ge n$ for every~$s\in S$}. The following statements are equivalent.
     \begin{enumerate}
     \item[(i)] \jnew{The family} $\{V_s(x):=\|L_sx\|_\infty\}_{s\in S}$ is a \jnew{GLF on~$\mathcal G$ for~$\mathcal A$ with} contraction rate~$\gamma$\jnew{, and $\{x\mid |[L_s]_{i:}x|=\|L_sx\|_\infty\}$ has nonempty interior for every~$s\in S$ and~$i\in\langle\ell_s\rangle$}.
     \item[(ii)] For every node~$s\in S$, there exist a scalar~$c_s>0$ and nonzero points $\{\{x_{s,i}^e\}_{e\in\langle K_{s,i}\rangle}\}_{i\in\langle \ell_s\rangle}$ inducing a proper~$\ell_s$-conic partition $\{\mathcal C^{(s)}_i\}_{i\in\langle \ell_s\rangle}$ such that, for all~$i\in\langle \ell_s\rangle$ and~$e\in\langle K_{s,i}\rangle$,
@@ -215,9 +209,9 @@ or equivalently, $\gamma[L_s]_{i:}x\geq\pm[L_d]_{j:}A_mx$ for all~$j\in\langle \
 Evaluating on the cone generators yields condition~\textit{(c)}, completing the proof.
 \end{proof}
 
-\noindent \cref{cor:generalized-pclf} recovers~\cite[Theorem~IV.1]{lazar2010infinity} \jnew{for~$\mathcal G=\mathcal G_0$}, and~\cite[Corollary~1]{athanasopoulos2019polyhedral} when~$\ell_s=n$ for every node. For a fixed conic partition and~$\gamma$, conditions (a)--(c) are linear in~$(L_s,c_s)_{s\in S}$\jnew{. All} certificates in this paper are obtained by solving this LP with bisection on~$\gamma$, and the number of cones~$\ell_s$ \jnew{of the conic partitions, which form the \emph{template},} is the \emph{template complexity}.
+\noindent \cref{cor:generalized-pclf} recovers~\cite[Theorem~IV.1]{lazar2010infinity} \jnew{for~$\mathcal G=\mathcal G_0$}, and~\cite[Corollary~1]{athanasopoulos2019polyhedral} when~$\ell_s=n$ for every node. For a fixed conic partition and~$\gamma$, conditions (a)--(c) are linear in~$(L_s,c_s)_{s\in S}$\jnew{. All} certificates in this paper are obtained by solving this \jnew{linear program (LP)} with bisection on~$\gamma$, and the number of cones~$\ell_s$ \jnew{of the conic partitions, which form the \emph{template},} is the \emph{template complexity}.
 
-\jnew{We use this LP as an oracle, which returns a polyhedral GLF on~$\mathcal G$ for~$\mathcal A$, or fails for the chosen conic partitions. It is sound, but not complete for a fixed template, since polyhedral GLFs on~$\mathcal G$ exist for every rate in $(\rho(\mathcal A,\mathcal L(\mathcal G)),1)$ by \cref{rem:glf-converse}, whereas a given template may contain none.}
+\jnew{We use this LP as an oracle, which returns a polyhedral GLF on~$\mathcal G$ for~$\mathcal A$, or fails for the chosen conic partitions. It is sound, but not complete for a fixed template, since a given template may contain no polyhedral GLF even when one exists.}
 
 \subsection{Transition systems and system relations}\label{sec:transition-systems}
 
@@ -285,5 +279,5 @@ While behavioural inclusion requires matching complete behaviours, simulation re
 
 \begin{proposition}[{\cite[Theorem~4.18]{tabuada2009verification}}]
 \label{prop:quotient-bisimulation}
-    Let $\mathcal{T}=(Q,\Sigma,\to,Q_0,\Pi,h)$ be a transition system and~$\sim \, \subseteq Q \times Q $ an equivalence relation such that~$q\sim q'$ implies~$h(q)=h(q')$. Then $\mathcal R:=\{(q,[q]_{\sim})\mid q\in Q\}$ is a simulation relation from~$\mathcal T$ to~$\mathcal T/_{\sim}$. Moreover,~$\mathcal R$ is a bisimulation relation between~$\mathcal T$ and~$\mathcal T/_{\sim}$ if and only if~$\sim$ is itself a bisimulation relation on~$\mathcal T$, that is, whenever~$q\sim q'$ and~$q\xrightarrow{\jnew{m}}q_1$, there exists~$q'\xrightarrow{\jnew{m}}q_1'$ with~$q_1\sim q_1'$.
+    \jnew{Let~$\mathcal T$ and~$\sim$ be as in \cref{def:quotient}.} Then $\mathcal R:=\{(q,[q]_{\sim})\mid q\in Q\}$ is a simulation relation from~$\mathcal T$ to~$\mathcal T/_{\sim}$. Moreover,~$\mathcal R$ is a bisimulation relation between~$\mathcal T$ and~$\mathcal T/_{\sim}$ if and only if~$\sim$ is itself a bisimulation relation on~$\mathcal T$, that is, whenever~$q\sim q'$ and~$q\xrightarrow{\jnew{m}}q_1$, there exists~$q'\xrightarrow{\jnew{m}}q_1'$ with~$q_1\sim q_1'$.
 \end{proposition}

@@ -39,9 +39,9 @@
 
 % Common output: synthesis and verification on a quotient
 \node[box, text width=1.3cm, minimum height=2.3cm] (out) at (6.95,0)
-    {co-safe LTL\\ on the quotient:\\[3pt] $\mathcal X^\exists$, $\mathcal X^\forall$,\\ controller};
+    {\jnew{LTL}\\ on the quotient:\\[3pt] $\mathcal X^\exists$, $\mathcal X^\forall$,\\ controller};
 
-\draw[arr] (in.east |- Ta) -- node[above, lab] {Thm.~\ref{thm:lifted-embedding-relations}} (Ta);
+\draw[arr] (in.east |- Ta) -- node[above, lab] {\jnew{Thm.~\ref{thm:graph-language}}} (Ta);
 \draw[arr] (Ta) -- node[above, lab] {Alg.~\ref{alg:pclf-bisimulation}}
                    node[below, lab] {Thm.~\ref{thm:bisimulation-construction}} (Q);
 \draw[arr] (Q) -- node[above, lab] {Prop.~\ref{prop:exact}} (out.west |- Q);

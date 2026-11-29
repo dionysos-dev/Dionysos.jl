@@ -77,6 +77,19 @@ box, the contributions paragraph, one paragraph on constrained switching. No exp
 - **2.4 Polyhedral graph-based Lyapunov functions.** HSCC 2.2.3 and HSCC Section 3, merged (decided
   2026-11-27). The LP is a tool that supplies the certificate, and the problem should follow the
   preliminaries directly; a section between them would break the line of the paper.
+  **Revised on 2026-11-28 (structure pass), final state:** 2.4 holds the certificates only (the
+  definition, existence by `rem:glf-converse`, the facet motivation, which is the opening of HSCC
+  Section 3, the conic partitions, `cor:generalized-pclf` and the oracle). Section 5 and
+  `thm:main` hold for any GLF, and 5.4 "Polyhedral pieces" (the HSCC 2.2.3 title) holds the
+  computation: semilinear sets, the polyhedral pre-image, exactness of every step when the regions
+  are semilinear, complexity in facets, quadratic pieces through semialgebraic sets [BPR_2006], and
+  the iCLF paragraph. Reason (the user's): the construction is general, and polyhedral pieces are
+  what makes it computable, with a cost in facets; certificate material in Section 5 drowned its
+  message. Tried and dropped the same day: everything polyhedral in 5.1 (1.5 columns of LP before
+  the slices), and a separate Section 8 for the LP (one column, a single Corollary with a proof
+  sketch, template complexity after Section 7). A separate section would need a full proof, the
+  bisection as an algorithm, the choice of the conic partitions and experiments on templates.
+  "Semilinear" is no longer in Section 3 or the notation: it is defined in 5.4, its first use.
   - The pieces $V_s(x)=\|L_sx\|_\infty$ and semilinear sets (HSCC 2.2.3, GLF in place of PCLF), and
     the HSCC paragraph on why the induced CLF is not built in the polyhedral setting.
   - The opening of HSCC Section 3 shrinks to one sentence on why the number of facets matters,
@@ -112,13 +125,22 @@ stated:
   $\mathcal L_c$ whose trajectory satisfies $\varphi$.
 - Problem 2 (verification): compute $\mathcal X^\forall(\mathcal L_c)$ on $\mathcal X$, under (T2) for
   $\mathcal L_c$.
+- Added 2026-11-28: Lemma `lem:sequences` (the argument on formulas of HSCC Theorem 5.3, isolated:
+  sequences that agree before a step, read no region after it and eventually read $\pi_D$ forever
+  satisfy the same formulas of the class) and Corollary `cor:terminal-independence` (under
+  asymptotic stability over $\mathcal L_c$, $\mathcal X^\exists(\mathcal L_c)$ and
+  $\mathcal X^\forall(\mathcal L_c)$ are the same for every terminal pair with (T1) and (T2)).
 - Two problems instead of the HSCC Problem 1 (a) and (b), as in your sketch, decided 2026-11-27: their hypotheses, their
   outputs and their applications differ, (T2) enters Problem 2 only, so that the unstable case of 8.2
   satisfies the assumptions of the problem it answers. Both ask for the exact set. When $\mathcal G$
   does not match $\mathcal L_c$, the corollaries of Section 4 say that the method returns a subset,
   as a property of the method, not of the problem.
 
-**4. Graph-augmented transition systems.** HSCC Section 5, generalised (D1).
+**4. Graph-augmented transition systems.** HSCC Section 5, generalised (D1). Since 2026-11-28 the
+order is: the sets and $\mathcal T^a$, then 4.1 exactness and approximations (Theorem
+`thm:graph-language`, the main result of the section, then `cor:approximations`), then 4.2 the
+relations with $\pi_D$ hidden (Proposition `prop:relations`, which only the controller uses).
+`prop:D1D2-invariance` follows `prop:terminal-pair` again, as in HSCC.
 
 - Definition of $\mathcal T^a(\mathcal G,I)$ on the working set $\mathcal X^a$, for any graph.
 - Lemma `lem:words`: the stability hypothesis is dropped. The proof needs that a trajectory which has
@@ -196,7 +218,13 @@ problems (decided 2026-11-27):
   repeating them, so that the result of the paper is one statement.
 - Examples moved to Section 8.
 
-**7. Size of the quotient** (titled "Complexity" until 2026-11-28). Empty.
+**7. Size of the quotient** (titled "Complexity" until 2026-11-28). Empty. Since 2026-11-28 it is
+subsection 5.5 (after 5.4 "Polyhedral pieces", before the implementation remarks): it analyses the
+output of Algorithm 2 and uses the complexity of 5.4, and Theorem `thm:main` now leads straight
+into the applications. Applications and Conclusion are Sections 7 and 8 since then; below they keep
+their former numbers 8 and 9. Promote it back to a section after Section 6, titled "Memory versus
+Geometry" and absorbing the rotation family of 8.1.2, if it grows into theory beyond Algorithm 2
+(for instance a lower bound on every CLF against the nodes of a graph).
 
 **8. Applications.** Opens with the setup sentence of HSCC Section 8.
 
@@ -519,6 +547,97 @@ names acceptance/safety set, the number of the TS tuple, $\mathcal D_1,\mathcal 
 Algorithm 2. The Gol system (15) is now cited by the Fig. 3 caption. One phrasing for path nodes
 ("an infinite path of $\mathcal G$ whose node at time $k$ is $s_k$"), "terminal observation" for
 $\pi_D$, and "augmented system" as the short name of $\mathcal T^a$ (introduced in Def 4.4).
+Structure pass, same day (19 pages, clean; the draft before it is commit fc3158154). New:
+`lem:sequences` and `cor:terminal-independence` in Section 3 (the terminal pair does not matter
+under asymptotic stability, which Theorem `thm:main`(b) now states); `lem:words` cites the lemma for
+formulas. Section 4: 4.1 exactness first (`prop:graph-language` became Theorem `thm:graph-language`),
+4.2 relations second (`thm:lifted-embedding-relations` became Proposition `prop:relations`);
+`prop:lifted-terminal-invariance` and `prop:pclf-slice-decrease` became Lemmas
+`lem:augmented-sublevel` and `lem:slice-decrease`; `prop:D1D2-invariance` moved back from 8.1.1
+to follow `prop:terminal-pair`; `rem:general-terminal-structure` is "Choice of the terminal pair",
+through the corollary; inner and outer approximations are defined before `cor:approximations`.
+Section 2.4 now holds the certificates only, and Section 5, Algorithm 2 and `thm:main` are stated for
+any GLF, with the polyhedral computation in 5.4 (see Section 2 of this plan for the variants tried and
+dropped). `thm:main` states the approximations in words, and a sentence after it says that
+polyhedral pieces with semilinear regions make every set exact and that the LP supplies the GLF.
+The size of the quotient is subsection 5.5 (see Section 2 of this plan), so the paper has eight
+sections: Applications 7, Conclusion 8.
+Review and cleaning pass, same day (19 pages, clean). `thm:main` is back to inclusions (it had used
+"inner approximation", defined only in prose, against the rule that a notion in a statement gets a
+definition), keeps the independence clause in (b), and says "obtains" rather than "computes";
+`thm:bisimulation-construction` counts set operations. The independence of the terminal pair was
+said nine times: now in the introduction, the framing sentence and `cor:terminal-independence`,
+`rem:general-terminal-structure` (rewritten without the leftover conference clause), `thm:main`(b)
+and one sentence of 7.1.1. Lemma `lem:sequences` follows the problems. Existence of polyhedral GLFs
+is stated once in 2.4 (plus `rem:glf-converse`), and the opening of 2.4 points to 5.4 instead of
+listing the set operations. Section 4 has three subsections (4.1 "Terminal structure and augmented
+system", heading new, reversing the choice of 2026-11-27), with `prop:D1D2-invariance` closing 4.1
+after the comparison with the absorbing terminal set of [gol2014finite]. The introduction ends its
+summary paragraph with "Theorem 6.2 states these results". Then: "terminal observation" is named
+where $\pi_D$ is introduced (Section 3), positions in the proof of `lem:sequences` are $t$ (they
+clashed with the index of $\pi_i$), and 5.1 cites 4.1 for $\tau_{\mathcal X}$. Open, optional: generic
+sets written $\mathcal S$ (notation, forward invariance) next to the slices $\mathcal S_i^{(s)}$; they
+could be $\mathcal Y$, as in $\mathrm{Pre}_m(\mathcal Y)$. LTL and LP are spelled out at first use.
+Statement pass, same day: $\mathcal A$ is fixed once in 2.2 (reverses, for $\mathcal A$ only, the rule
+that every statement fixes its data; graphs are still fixed per statement); `prop:quotient-bisimulation`,
+`prop:terminal-pair` and `prop:D1D2-invariance` refer to earlier hypotheses, the last one now saying
+"forward invariant for $(\mathcal A,\langle M\rangle^*)$"; the observation sequence of a trajectory is
+$h(x(\cdot;x_0,\sigma))$, defined after `def:embedding-ts`, which shortens Problem 1, `lem:words`
+(now only the equivalence, the rest in its proof), `prop:exact` and `thm:main`(a); `lem:slice-decrease`
+is one chain, `lem:refine-validity` uses $\mathrm{Pre}_m$; `rem:glf-converse` is Proposition 2.11
+with a proof (no source added; a standard reference for the extremal-norm construction would help);
+titles for `prop:terminal-pair` and `prop:exact`; "is" for "is said to be"; one quantifier form in
+`def:stability`; $h$ defined before $h_{\mathcal L}$ in `def:embedding-ts`. Follow-up: the proof of `thm:graph-language`
+writes $h(x(\cdot;x,\sigma))$ (it used $y$, no longer defined by `lem:words`), the sentence after
+`prop:exact` binds $x$, and the last sentence of Section 3, which repeated the opening of Section 4,
+is gone. Section 5 is now 5.1 slices, 5.2 refinement, 5.3 correctness and termination, 5.4
+"Implementation" (the two optimisations, valid for any GLF, then polyhedral pieces: semilinear sets,
+exactness, complexity, quadratic pieces, why not the iCLF; label `sec:polyhedral`), 5.5 size of the
+quotient, last since it uses the complexity of 5.4. Usefulness check: every definition is used,
+except `rem:constraint-state`, cited by nothing yet (keep it for 7.1.3, dwell time, and drop it if
+that part does not use it). "Asymptotically stable" replaces "stable" in `rem:unstable`, 7.2 and the
+opening of Section 7, where the theory gives asymptotic stability. GLB recovery: `thm:graph-language`
+now also holds for every specification when $\mathcal D_1=\mathcal D_2$ (one node), since then
+$h^a(x,s)=h(x)$; the sets of Section 3 are defined for any specification; the paragraph after
+`thm:main` says that $\mathcal G=\mathcal G_0$ under arbitrary switching contains [gol2014finite] for every
+co-safe formula (the specification class alone was narrower than theirs).
+LTL draft (this copy, `../HSCC2027_journal_paper_v2_ltl/`, 2026-11-28): the specification layer of
+HSCC is replaced (ground rule of Section 1 superseded, item 1 of Section 7 resolved). No terminal
+pair, no (T1)/(T2), no $\pi_D$, no class: specifications are LTL formulas over the regions, with one
+assumption (`ass:regions`: a neighbourhood of the origin meets no region). $\mathcal T^a$ observes
+$h(x)$; terminal sets are internal. Removed: `def:formula-class`, `lem:sequences`,
+`cor:terminal-independence`, `prop:terminal-pair`, `rem:general-terminal-structure`, `lem:words`. New:
+`lem:terminal` (every behaviour of $\mathcal T^a$ is $u\pi_\emptyset^\omega$ with $|u|\le k$),
+`rem:terminal-observation` (with $\mathcal D_1=\mathcal D_2$, $\pi_D$ may be observed: contains
+[gol2014finite]). `thm:graph-language` holds for every specification (short proof). Section 6 uses a
+DFA for $L_\varphi=\{u\mid u\pi_\emptyset^\omega\in\varphi\}$ (subset construction from a Büchi
+automaton). Example (17) is written $\mathsf G\neg\pi_2\wedge\mathsf F\pi_1\wedge\mathsf G(\pi_3\to\mathsf X\neg\pi_1)$.
+About 880 words shorter, 42 statements instead of 45. Adopted the same day (copy merged into this
+folder and deleted). Review pass after it: the caveat on recurrence is said once (Section 3, not
+`rem:unstable`), the lead sentence of 4.2 that announced the theorem is gone, the paragraph on
+terminal states keeps only the definition and the inclusion, and `prop:D1D2-invariance` moved to
+7.1.1, its only use, since the terminal sets are internal (now Proposition 7.1). $L_\varphi$ kept (a
+named set reads better than a sentence; $\Lambda_\varphi$ if the clash with $L_s$ ever matters).
+18 pages. Order check, same day: 4.1 is now "Augmented system and terminal states", in the
+order working sets, `lem:augmented-sublevel`, `def:lifted-embedding-ts`, terminal structure
+((7)-(9), $\mathcal D^a=\mathcal P^a_\Gamma$ forward invariant along the edges), terminal states,
+`lem:terminal`; the terminal structure now sits right before its first use, since $\mathcal T^a$ no
+longer depends on $\mathcal D^a$. All other sections were checked and kept. Containment of the earlier
+papers, kept simple (no new statement): two sentences in the Section 3 paragraph on the terminal
+observation (formulas with $\pi_D$ only in $\psi\,\mathsf U\,\pi_D$ give the same sets as with $\mathsf G\psi$
+when trajectories, once in the terminal set, visit no region and eventually remain in it), and one
+sentence in `rem:terminal-observation` (Algorithm 2 and Section 6 apply unchanged with $\pi_D$ on the
+terminal cells). Left for later: the title (no longer
+only path-complete), the abstract, and the empty parts (5.5, 7.1.2, 7.1.3, the example of 7.2, the
+memory and prediction reading of 7.1.1).
+The inclusion after (3) is numbered (`eq:sublevel-propagation`) and cited by the proof of
+`lem:augmented-sublevel`. Removed: `rem:iclf-terminal` (the bracket
+$\mathcal D_1\subseteq\mathcal D^\star\subseteq\mathcal D_2$), replaced in 8.1.1 by the statement that
+both quotients give the same sets; the Gol comparison now says the sets differ "only through the
+working sets". Kept apart from the proposal: the iCLF paragraph of 2.4 moved to 5.4 with the
+semilinear sets instead of being merged into 2.3 (it is the polyhedral instance, about the sets the
+algorithm handles); `cor:generalized-pclf` stays a Corollary (it is one of
+[lazar2010infinity, Theorem IV.1]).
 
 1. Class and macros: the format of D7, `\jnew`, `jnewblock` and `\ifshowdiff`, a changes page for the
    authors, and `main.tex` split into `sections/`.
@@ -539,6 +658,11 @@ Points to improve once the restructured paper exists, noted on 2026-11-27.
    method. HSCC Remark `rem:general-terminal-structure` (any pair satisfying (T1) and (T2) could
    serve) covers it formally, but it is the one place where "the plant is a language, the graph is a
    choice" does not hold exactly. Kept as decided; expect a referee comment, and revisit.
+   **Largely resolved on 2026-11-28** by Corollary `cor:terminal-independence`: under asymptotic
+   stability over $\mathcal L_c$, which holds in the verification and exact cases of `thm:main`, the
+   solutions do not depend on the terminal pair, so the problems no longer depend on the graph
+   there. They still may for an unstable plant (Section 8.2), which `rem:general-terminal-structure`
+   says.
 2. **The added value of the journal.** With the core theory reduced to exactness for
    $\mathcal L(\mathcal G,I)$ and monotonicity, the contribution beyond HSCC rests on the complexity
    section, the rotation family and the applications, the unstable case first. They are to be
@@ -551,7 +675,7 @@ Points to improve once the restructured paper exists, noted on 2026-11-27.
    blue sentence; revisit it with the final results (complexity, applications).
 5. **This plan.** Section 3 (challenges) is history now; compress it into a short list of decisions
    and reasons, so that the plan stays readable for the co-authors.
-6. **Fig. 4 legends (future work, noted 2026-11-28).** The panels of Fig. 4 label finite switching
+6. **Fig. 5 legends (future work, noted 2026-11-28; Fig. 4 before the structure pass).** The panels of Fig. 5 label finite switching
    sequences $\sigma=221$, $\sigma_1=212$, $\sigma_2=12112$, while $\sigma$ is an infinite switching signal
    and $\sigma_k$ a letter. Regenerate `exp1_approach2_{synthesis,verification}.png` with legends
    showing the sequences alone, from a copy of lines 78-172 of
@@ -559,6 +683,8 @@ Points to improve once the restructured paper exists, noted on 2026-11-27.
    conference capsule must keep its figures), then align the caption: "(a) Synthesised trajectory,
    with switching sequence 221. (b) Shortest (212) and longest (12112) ...". A first attempt on
    2026-11-28 ran out of memory while loading experiment 1 (LLVM OOM); retry with more free memory.
+   With it, call these finite sequences words, as in Section 2, in the caption and in 7.1.1 ("the
+   14 switching sequences"), which still say "switching sequences".
 7. **Two senses of "complexity" (resolved 2026-11-28).** Section 2.4 defines the complexity of a
    semilinear set as its number of facets, so Section 7, about the size of the quotient, is now
    titled "Size of the Quotient", and the introduction announces it in those words. Keep
