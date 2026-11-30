@@ -176,9 +176,9 @@ function decorate!(p, runs)
             last.(X);
             color = col,
             linealpha = 1.0,
-            linewidth = 1.1,
+            linewidth = 2.0,
             marker = :circle,
-            markersize = 1.8,
+            markersize = 2.6,
             markerstrokewidth = 0,
             label = "",
         )
@@ -196,7 +196,7 @@ function decorate!(p, runs)
     Plots.plot!(p; xlims = (-L, L), ylims = (-L, L))
     return p
 end
-sty(col) = "$col, line width=1.1pt, mark=*, mark size=1pt, mark options={solid, fill=$col}"
+sty(col) = "$col, line width=2pt, mark=*, mark size=1.4pt, mark options={solid, fill=$col}"
 # (a): red, then orange (won under arbitrary switching), then green (won under the constraint) on top
 pa = Plots.plot(; aspect_ratio = :equal, legend = false)
 fill_rings!(pa, rings_c_syn_lost, LOST)

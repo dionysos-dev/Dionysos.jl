@@ -105,9 +105,9 @@ Plots.plot!(
     last.(run.X);
     color = :black,
     linealpha = 1.0,
-    linewidth = 1.1,
+    linewidth = 2.0,
     marker = :circle,
-    markersize = 1.8,
+    markersize = 2.6,
     markerstrokewidth = 0,
     label = "",
 )
@@ -122,7 +122,7 @@ Plots.scatter!(
     label = "",
 )
 Plots.plot!(p; xlims = (-L, L), ylims = (-L, L))
-sty = "black, line width=1.1pt, mark=*, mark size=1pt, mark options={solid, fill=black}"
+sty = "black, line width=2pt, mark=*, mark size=1.4pt, mark options={solid, fill=black}"
 ticks = L >= 16 ? "-15,-10,-5,0,5,10,15" : "-10,-5,0,5,10"
 out = latex_axes_lm(
     p,
