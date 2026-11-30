@@ -23,7 +23,7 @@ In this section, we briefly recall standard notions on \jnew{\emph{languages}, \
 \end{definition}
 
 \begin{assumption}\label{ass:dead-end}
-\jnew{Graphs have no \emph{dead end}, that is, every node has an outgoing edge.}
+\jnew{Every node of a graph has an outgoing edge.}
 \end{assumption}
 
 \noindent\jnew{Under \cref{ass:dead-end},~$\mathcal L(\mathcal G,S_0)$ satisfies \cref{ass:languages}.}
@@ -269,7 +269,7 @@ An infinite trajectory of~$\mathcal T$ \jnew{from~$q_0\in Q$} is a sequence $q_0
 \noindent The converse does not hold in general~\cite[Example~4.10]{tabuada2009verification}. \jnew{Applied in both directions, \cref{prop:simulation-behaviour} shows that states related by a bisimulation relation have the same behaviours.} Bisimulation \jnew{thus} preserves temporal-logic properties expressed over the observation alphabet\jnew{, and} a system may be replaced by a bisimilar finite system for verification or synthesis.
 
 
-\emph{Quotient constructions} provide a standard method for obtaining finite abstractions. Formally, let~$\sim\,\subseteq Q\times Q$ be an equivalence relation on the state space of a transition system $\mathcal T=(Q,\Sigma,\to,Q_0,\Pi,h)$. For convenience, we write~$q\sim q'$ whenever~$(q,q')\in\sim$. For~$q\in Q$, denote by $[q]_{\sim}:=\{q'\in Q\mid q'\sim q\}$ the equivalence class of~$q$, and $Q/_{\sim}:=\{[q]_{\sim}\mid q\in Q\}$ the corresponding quotient set.
+Quotient constructions provide a standard method for obtaining finite abstractions. Formally, let~$\sim\,\subseteq Q\times Q$ be an equivalence relation on the state space of a transition system $\mathcal T=(Q,\Sigma,\to,Q_0,\Pi,h)$. For convenience, we write~$q\sim q'$ whenever~$(q,q')\in\sim$. For~$q\in Q$, denote by $[q]_{\sim}:=\{q'\in Q\mid q'\sim q\}$ the equivalence class of~$q$, and $Q/_{\sim}:=\{[q]_{\sim}\mid q\in Q\}$ the corresponding quotient set.
 
 \begin{definition}[Quotient transition system {\cite[Definition~4.17]{tabuada2009verification}}]\label{def:quotient}
     Let $\mathcal{T}=(Q,\Sigma,\to,Q_0,\Pi,h)$ be a transition system and~$\sim \, \subseteq Q \times Q $ be an equivalence relation such that~$q\sim q'$ implies~$h(q)=h(q')$. The \emph{quotient transition system} induced by~$\sim$ is

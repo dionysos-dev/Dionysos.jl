@@ -2,7 +2,7 @@
 
 \jnew{The augmented system extends} the embedding transition system with the finite memory encoded by \jnew{a} graph \jnew{carrying a GLF. It is defined from~$\mathcal A$, the graph with its initial nodes, the GLF,~$\mathcal X$ and the regions, and \cref{thm:relations} relates it to the switched system.}
 
-\subsection{\jnew{Augmented system and terminal states}}\label{sec:augmented}
+\subsection{\jnew{Definition and terminal states}}\label{sec:augmented}
 
 \noindent\jnew{Let~$\mathcal G=(S,E)$ be a labelled graph with a nonempty set of initial nodes~$S_0\subseteq S$, and let~$\{V_s\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$ have contraction rate~$\gamma$. For~$\tau>0$, let $\mathcal P^a_\tau:=\bigcup_{s\in S}\mathcal P^{(s)}_\tau\times\{s\}$, with the sublevel sets~\eqref{eq:sublevel_sets}. We fix} an outer level~$\tau_{\mathcal X}>0$ such that $\mathcal X\subseteq\mathcal P_{\tau_{\mathcal X}}^{(s)}$ for all~$s\in S$\jnew{, which exists since~$\mathcal X$ is compact and every~$V_s$ is continuous. The construction works on the \emph{augmented working set}~$\mathcal X^a:=\mathcal P^a_{\tau_{\mathcal X}}$, and we also use the \emph{working sets}}
     \begin{equation}\label{eq:working-sets}
@@ -33,11 +33,13 @@
     and~\jnew{$h^a(x,s):=h(x)$}. \jnew{We call~$\mathcal T^a$ the \emph{augmented system} for short.}
 \end{definition}
 
+\noindent The graph-node component explicitly records the active Lyapunov piece associated with a trajectory.
+
 We select a \jnew{\emph{terminal level}~$\Gamma\in(0,\tau_{\mathcal X}]$} such that~$\mathcal P_\Gamma^{(s)}\cap R_i=\emptyset$ for all~$s\in S$ and~$i\in I$\jnew{, which exists by \cref{ass:regions}, since the sublevel sets of the pieces shrink to the origin as their level decreases}. The \emph{augmented terminal set} associated with~$\Gamma$ is defined as
     \begin{equation} \label{Eq:DefnLiftedTerminalSet}
     \jnew{\mathcal D^a ~:=~ \mathcal P^a_\Gamma ~=~ \bigcup_{s\in S} \mathcal P_\Gamma^{(s)} \times\{s\}}.
     \end{equation}
-The graph-node component explicitly records the active Lyapunov piece associated with a trajectory. \jnew{By the choice of~$\Gamma$, every state of~$\mathcal D^a$ is observed~$\pi_\emptyset$, and~$\mathcal D^a$ is forward invariant along the edges. We call these states \emph{terminal}.}
+\jnew{By the choice of~$\Gamma$, every state of~$\mathcal D^a$ is observed~$\pi_\emptyset$, and~$\mathcal D^a$ is forward invariant along the edges. We call these states \emph{terminal}.}
 
 \begin{lemma}[\jnew{Reaching the terminal states}]\label{lem:terminal}
 \jnew{Let~$k\in\mathbb N$ be such that~$\gamma^k\tau_{\mathcal X}\le\Gamma$. Along every trajectory $(x_0,s_0)\xrightarrow{m_0}_a(x_1,s_1)\xrightarrow{m_1}_a\cdots$ of~$\mathcal T^a$,~$(x_j,s_j)\in\mathcal D^a$ and~$h^a(x_j,s_j)=\pi_\emptyset$ for every~$j\ge k$.}
@@ -49,7 +51,7 @@ The graph-node component explicitly records the active Lyapunov piece associated
 
 \noindent\jnew{Every behaviour of~$\mathcal T^a$ thus has the form~$u\pi_\emptyset^\omega$ with~$|u|\le k$, as in~\cite[Definition~3.1]{gol2014finite}, where trajectories end in an absorbing terminal set. The computation of~\eqref{eq:winning-sets} uses this form to decide every LTL formula on the quotient.}
 
-\subsection{\jnew{Relations between \texorpdfstring{$\mathcal T^c$}{Tc} and \texorpdfstring{$\mathcal T^a$}{Ta}}}\label{sec:relations}
+\subsection{\jnew{Relations with the switched system}}\label{sec:relations}
 
 \noindent\jnew{The problems are posed for each initial state, and so are the relations below. For~$x\in\mathcal X$, every~$(x,s)$ lies in~$\mathcal X^a$, since~$\mathcal X\subseteq\mathcal X_1$, and we write $B(\mathcal T^a,x):=\bigcup_{s\in S_0}B(\mathcal T^a,(x,s))$ for the behaviours of~$\mathcal T^a$ from~$x$, as~$B(\mathcal T(\mathcal L),x)$ denotes those of~$\mathcal T(\mathcal L)$. Let~$\widehat{\mathcal T}^c$ and~$\widehat{\mathcal T}^a$ denote~$\mathcal T^c$ and~$\mathcal T^a$ with their initial states restricted to those whose continuous component lies in~$\mathcal X$, and let~$\mathcal R$ relate every~$(x,s)\in\mathcal X^a$ to every~$(x,w)$ such that~$w$ labels a path of~$\mathcal G$ from~$S_0$ to~$s$.}
 

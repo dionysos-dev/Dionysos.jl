@@ -1010,3 +1010,15 @@ GLF transfer (Lemma, adapted from the thesis Thm 6.6, proof commented) in 2.3; t
 **Loose ends of the move:** the contributions cite Lemma 2.12 for the transfer to a lift; the unused sentence reading graphs as transition systems removed.
 **Rotation family (2026-11-30):** 8.1 compares both constructions without regions (Table Tab:rotation, from the capsule's E6, n in {2,4}, M in {2,3,4}, alpha 0.8, N = 4, tau_X = 1):
 no cell is split, cells N+1 and M(N+1), PCLF faster in every case (1.4 to 120). The runs with regions are dropped (user); one hedge sentence stays. 7.2 ends on the trade.
+**Rotation precision:** the iCLF contracts exactly too (max over permuted pieces); the terminal slice is excluded from 'onto the slice below'; Section 8 opening names the rotation family.
+**Narrative links (2026-11-30):** 7.3 points to Fig 6a (D1, D2, D2 invariant on the complete De Bruijn graph) and to the primal/dual
+certificates; Section 8 opening: the constrained case is the running example (Ex 4.5, 5.6, 6.3, Figs 3, 4); Ex 6.3 names the PCLF of rate 0.865;
+contributions: the cells of the quotients keep the facet gap without regions. This settles the deferred D1/D2 item.
+**Terminology (3):** 'regions' after the definition of the regions of interest; the contributions gloss 'lifts'; 'dead end' and the emphasis on
+'quotient constructions' dropped; 'layers' only in captions. 'Kleene closure' kept: it is named where <M>* first appears (user).
+**Structure (titles):** 8.1 'Comparison with the iCLF'; 4.1 'Definition and terminal states'; 4.2 'Relations with the switched system';
+Section 7 opening reduced to a roadmap (the 2n vs n^2 and bisimulation statements stay in 7.2 and 7.3).
+**Content order (2026-12-01):** K_infinity dropped (only in the commented proof of Thm 2.10); Def 7.1 just before the lifts of G_c;
+Section 3 gathers the comparison with the terminal observation of [19] in its last paragraph; the graph-node sentence follows Def 4.2; intro avoids two 'In many'.
+**Notation (5):** after (13), the sets are X^E(L(G,S0)) and X^A(L(G,S0)) by Thm 4.4; varrho_theta dropped from 7.2 (read as rho).
+Trajectories of Figs 4 and 10 at 2 pt (capsule fig_running_solution.jl, fig_unstable.jl).

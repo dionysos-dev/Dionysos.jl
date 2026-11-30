@@ -3,11 +3,11 @@
 
 We now \jnew{construct} a finite bisimulation \jnew{of} the augmented system, extending the slice refinement procedure of~\cite[Algorithm~2]{gol2014finite} to \jnew{graphs. The algorithm and its correctness hold for any GLF, and its steps are exact computations when the GLF is polyhedral (\cref{sec:polyhedral}).}
 
-The contraction rate of the \jnew{GLF} induces nested node-dependent sublevel sets, from which \jnew{we now define} a finite slice decomposition of the augmented state space\jnew{, whose innermost slices form the terminal states~$\mathcal D^a$}. The slices are intersected with the regions of interest to obtain an initial observation-preserving partition, which is then refined from the innermost slice outward using pre-image computations to distinguish states according to their successor behaviour.~\cref{alg:pclf-bisimulation} summarises the procedure, whose components and correctness are developed in the following subsections.
+The contraction rate of the \jnew{GLF} induces nested node-dependent sublevel sets, from which \jnew{we now define} a finite slice decomposition of the augmented state space\jnew{, whose innermost slices form the terminal states~$\mathcal D^a$}. The slices are intersected with the regions to obtain an initial observation-preserving partition, which is then refined from the innermost slice outward using pre-image computations to distinguish states according to their successor behaviour.~\cref{alg:pclf-bisimulation} summarises the procedure, whose components and correctness are developed in the following subsections.
 
 \subsection{Slice decomposition}
 
-Starting from \jnew{the} outer level \jnew{$\tau_{\mathcal X}$ of \cref{sec:augmented}}, we repeatedly contract the sublevel sets by~$\gamma$ until they are disjoint from all regions of interest. Formally, define
+Starting from \jnew{the} outer level \jnew{$\tau_{\mathcal X}$ of \cref{sec:augmented}}, we repeatedly contract the sublevel sets by~$\gamma$ until they are disjoint from all regions. Formally, define
 \begin{equation}\label{eq:N}
     N ~:=~ \min \left\{ k\in\mathbb N_{>0} \;\middle|\; \mathcal P_{\gamma^k\tau_{\mathcal X}}^{(s)} \cap R_i = \emptyset, \: \forall s\in S,\ \forall i\in I \right\},
 \end{equation}
@@ -85,7 +85,7 @@ Given an edge~$(s,m,d)\in E$ and a quotient state~$q$ with~$\mathrm{node}(q)=d$,
      \caption{\jnew{Finite bisimulation construction on a graph}}
      \label{alg:pclf-bisimulation}
      \begin{algorithmic}[1]
-     \REQUIRE \jnew{The family~$\mathcal A$, a GLF~$\{V_s\}_{s\in S}$ on a labelled graph~$\mathcal G=(S,E)$ with initial nodes~$S_0$,} with contraction rate~$\gamma\in(0,1)$, the \jnew{compact} set~$\mathcal X$, and regions of interest~$\{R_i\}_{i\in I}$.
+     \REQUIRE \jnew{The family~$\mathcal A$, a GLF~$\{V_s\}_{s\in S}$ on a labelled graph~$\mathcal G=(S,E)$ with initial nodes~$S_0$,} with contraction rate~$\gamma\in(0,1)$, the \jnew{compact} set~$\mathcal X$, and regions~$\{R_i\}_{i\in I}$.
      \ENSURE A finite bisimulation quotient of~$\mathcal T^a$.
 
      \STATE Construct~$\tau_{\mathcal X}$,~$\mathcal D^a$ and the slices~$\{\mathcal S_i^{(s)}\}_{i=0}^N$.
