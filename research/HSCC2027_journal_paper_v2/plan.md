@@ -1008,3 +1008,5 @@ athanasopoulos2019 dropped there; LD:06 added for path-dependent LFs; proofs of 
 **Classical graph results to Section 2 (2026-11-30):** simulation of graphs (Def, adapted from the thesis Def 6.4, PJ:19 cited plainly) + language inclusion in 2.1;
 GLF transfer (Lemma, adapted from the thesis Thm 6.6, proof commented) in 2.3; the transition-system reading in 2.5; Section 7.1 keeps only Def Lift.
 **Loose ends of the move:** the contributions cite Lemma 2.12 for the transfer to a lift; the unused sentence reading graphs as transition systems removed.
+**Rotation family (2026-11-30):** 8.1 compares both constructions without regions (Table Tab:rotation, from the capsule's E6, n in {2,4}, M in {2,3,4}, alpha 0.8, N = 4, tau_X = 1):
+no cell is split, cells N+1 and M(N+1), PCLF faster in every case (1.4 to 120). The runs with regions are dropped (user); one hedge sentence stays. 7.2 ends on the trade.
