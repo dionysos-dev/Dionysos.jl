@@ -105,7 +105,7 @@ which provides a geometric interpretation in terms of propagation of sublevel se
 \end{theorem}
 
 \begin{proof}
-\jnew{Let $\{V_s\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$,~$x_0\in\mathbb R^n$, and~$\sigma$ admissible for~$\mathcal L(\mathcal G)$. By \cref{lem:konig},~$\sigma$ labels an infinite path of~$\mathcal G$ whose node at time~$k$ is~$s_k$, and the Lyapunov inequalities~\eqref{eq:pclf-decrease} along it give $V_{s_k}(x(k;x_0,\sigma))\le\gamma^kV_{s_0}(x_0)$. Since~$S$ is finite, there are functions~$\alpha$ and~$\beta$ of class~$\mathcal K_\infty$ with $\alpha(\|x\|)\le V_s(x)\le\beta(\|x\|)$ for every~$s\in S$ and~$x\in\mathbb R^n$~\cite[Lemma~1.11]{VD_2024}, so that $\alpha(\|x(k;x_0,\sigma)\|)\le\gamma^k\beta(\|x_0\|)$. This gives convergence, and stability with~$K:=\alpha^{-1}(\beta(1))$, since trajectories are linear in~$x_0$. Every switching signal admissible for a language $\mathcal L_c\subseteq\mathcal L(\mathcal G)$ is admissible for~$\mathcal L(\mathcal G)$, which gives the last claim.}
+\jnew{Let $\{V_s\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$,~$x_0\in\mathbb R^n$, and~$\sigma$ admissible for~$\mathcal L(\mathcal G)$. By \cref{lem:konig},~$\sigma$ labels an infinite path of~$\mathcal G$ whose node at time~$k$ is~$s_k$, and the Lyapunov inequalities~\eqref{eq:pclf-decrease} along it give $V_{s_k}(x(k;x_0,\sigma))\le\gamma^kV_{s_0}(x_0)$. Since~$S$ is finite, there are functions~$\kappa_1$ and~$\kappa_2$ of class~$\mathcal K_\infty$ with $\kappa_1(\|x\|)\le V_s(x)\le\kappa_2(\|x\|)$ for every~$s\in S$ and~$x\in\mathbb R^n$~\cite[Lemma~1.11]{VD_2024}, so that $\kappa_1(\|x(k;x_0,\sigma)\|)\le\gamma^k\kappa_2(\|x_0\|)$. This gives convergence, and stability with~$K:=\kappa_1^{-1}(\kappa_2(1))$, since trajectories are linear in~$x_0$. Every switching signal admissible for a language $\mathcal L_c\subseteq\mathcal L(\mathcal G)$ is admissible for~$\mathcal L(\mathcal G)$, which gives the last claim.}
 \end{proof}
 
 \begin{proposition}[\jnew{Existence, adapted from~\cite[Proposition~2.2]{PEDJ:16}}]\label{rem:glf-converse}
@@ -158,7 +158,7 @@ so that the induced sublevel set is a union of intersections of the sublevel set
 where~$L_s\in\mathbb R^{\ell_s\times n}$ has full column rank\jnew{.}
 \end{definition}
 
-\noindent \jnew{Then}~$V_s$ is positive definite and its sublevel sets are bounded symmetric polytopes. \jnew{By \cref{rem:glf-converse}, polyhedral GLFs exist on~$\mathcal G$ for every rate in~$(\rho(\mathcal A,\mathcal L(\mathcal G)),1)$.}
+\noindent \jnew{Then}~$V_s$ is positive definite and its sublevel sets are bounded symmetric polytopes\jnew{, and the \emph{facets} of~$V_s$ are those of its unit ball}. \jnew{By \cref{rem:glf-converse}, polyhedral GLFs exist on~$\mathcal G$ for every rate in~$(\rho(\mathcal A,\mathcal L(\mathcal G)),1)$.}
 
 \jnew{The construction of \cref{sec:bisimulation_construction} works on the sublevel sets of the pieces, at a cost that grows with their number of facets (\cref{sec:polyhedral}).} A polyhedral \jnew{GLF} is therefore both a stability certificate and the geometric input of the abstraction. Its synthesis must allow control over the number of facets per piece.
 

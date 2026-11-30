@@ -1,0 +1,30 @@
+% Written by the scratchpad script running_fig.jl from the v1 capsule's E3 certificate. Do not edit by hand.
+% Running example: regions, pieces at tau_X (node a dashed), working set X_1, terminal sublevel sets.
+\begin{tikzpicture}[x=0.2074cm, y=0.2074cm]
+\filldraw[fill=gray!10, draw=gray!70, line width=0.5pt, dashed] (-9.618,-6.151) -- (-4.182,-9.304) -- (0.298,-11.387) -- (5.263,-12.644) -- (11.237,-12.746) -- (12.746,-6.777) -- (9.618,6.151) -- (4.182,9.304) -- (-0.298,11.387) -- (-5.263,12.644) -- (-11.237,12.746) -- (-12.746,6.777) -- cycle;
+\filldraw[fill=gray!10, draw=gray!70, line width=0.5pt] (-7.674,-4.907) -- (-3.825,-8.511) -- (0.298,-11.387) -- (5.335,-12.817) -- (10.242,-11.617) -- (11.462,-6.094) -- (7.674,4.907) -- (3.825,8.511) -- (-0.298,11.387) -- (-5.335,12.817) -- (-10.242,11.617) -- (-11.462,6.094) -- cycle;
+\draw[black, line width=0.9pt] (-7.674,-4.907) -- (-3.825,-8.511) -- (0.298,-11.387) -- (0.305,-11.389) -- (5.263,-12.644) -- (5.991,-12.657) -- (10.242,-11.617) -- (11.462,-6.094) -- (7.674,4.907) -- (3.825,8.511) -- (-0.298,11.387) -- (-0.305,11.389) -- (-5.263,12.644) -- (-5.991,12.657) -- (-10.242,11.617) -- (-11.462,6.094) -- cycle;
+\filldraw[fill=green!50!black, fill opacity=0.3, draw=black, line width=1.2pt] (-7.631,5.292) -- (0.848,5.994) -- (-0.029,9.269) -- (-8.158,8.509) -- cycle;
+\filldraw[fill=blue!60!black, fill opacity=0.3, draw=black, line width=1.2pt] (-1.901,-7.748) -- (-2.018,-4.532) -- (-7.397,-1.023) -- cycle;
+\filldraw[fill=orange!90!black, fill opacity=0.3, draw=black, line width=1.2pt] (6.345,-7.046) -- (9.269,-7.397) -- (9.152,0.614) -- (5.292,3.012) -- cycle;
+\filldraw[fill=red, fill opacity=0.3, draw=red, line width=0.6pt, dashed] (-3.769,-2.410) -- (-1.639,-3.646) -- (0.117,-4.462) -- (2.063,-4.955) -- (4.404,-4.995) -- (4.995,-2.656) -- (3.769,2.410) -- (1.639,3.646) -- (-0.117,4.462) -- (-2.063,4.955) -- (-4.404,4.995) -- (-4.995,2.656) -- cycle;
+\filldraw[fill=red, fill opacity=0.3, draw=red, line width=0.6pt] (-3.007,-1.923) -- (-1.499,-3.335) -- (0.117,-4.462) -- (2.091,-5.023) -- (4.013,-4.552) -- (4.492,-2.388) -- (3.007,1.923) -- (1.499,3.335) -- (-0.117,4.462) -- (-2.091,5.023) -- (-4.013,4.552) -- (-4.492,2.388) -- cycle;
+\node[text=green!50!black] at (-3.742,7.266) {\small$R_1$};
+\node[text=blue!60!black] at (-0.5,-6.8) {\small$R_2$};
+\node[text=orange!90!black] at (7.514,-2.704) {\small$R_3$};
+\node at (4.913,-10.379) {\small$\mathcal X_1$};
+\node[text=gray!80!black] at (10.580,6.766) {\small$\mathcal X_2$};
+\draw[line width=0.4pt] (-13.5,-13.5) rectangle (13.5,13.5);
+\draw[line width=0.4pt] (-10,-13.5) -- (-10,-13.75) node[below] {\scriptsize$-10$};
+\draw[line width=0.4pt] (-13.5,-10) -- (-13.75,-10) node[left] {\scriptsize$-10$};
+\draw[line width=0.4pt] (-5,-13.5) -- (-5,-13.75) node[below] {\scriptsize$-5$};
+\draw[line width=0.4pt] (-13.5,-5) -- (-13.75,-5) node[left] {\scriptsize$-5$};
+\draw[line width=0.4pt] (0,-13.5) -- (0,-13.75) node[below] {\scriptsize$0$};
+\draw[line width=0.4pt] (-13.5,0) -- (-13.75,0) node[left] {\scriptsize$0$};
+\draw[line width=0.4pt] (5,-13.5) -- (5,-13.75) node[below] {\scriptsize$5$};
+\draw[line width=0.4pt] (-13.5,5) -- (-13.75,5) node[left] {\scriptsize$5$};
+\draw[line width=0.4pt] (10,-13.5) -- (10,-13.75) node[below] {\scriptsize$10$};
+\draw[line width=0.4pt] (-13.5,10) -- (-13.75,10) node[left] {\scriptsize$10$};
+\node at (0,-16.50) {\small$x_1$};
+\node[rotate=90] at (-16.90,0) {\small$x_2$};
+\end{tikzpicture}

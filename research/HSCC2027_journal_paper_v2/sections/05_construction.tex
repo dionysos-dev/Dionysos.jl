@@ -1,7 +1,7 @@
 \section{Finite Bisimulation Construction}
 \label{sec:bisimulation_construction}
 
-We now develop a finite bisimulation algorithm for the augmented system, extending the slice refinement procedure of~\cite{gol2014finite} to \jnew{graphs. The algorithm and its correctness hold for any GLF, and its steps are exact computations when the GLF is polyhedral (\cref{sec:polyhedral}).}
+We now develop a finite bisimulation algorithm for the augmented system, extending the slice refinement procedure of~\cite[Algorithm~2]{gol2014finite} to \jnew{graphs. The algorithm and its correctness hold for any GLF, and its steps are exact computations when the GLF is polyhedral (\cref{sec:polyhedral}).}
 
 The contraction rate of the \jnew{GLF} induces nested node-dependent sublevel sets, from which \jnew{we now define} a finite slice decomposition of the augmented state space\jnew{, whose innermost slices form the terminal states~$\mathcal D^a$}. The slices are intersected with the regions of interest to obtain an initial observation-preserving partition, which is then refined from the innermost slice outward using pre-image computations to distinguish states according to their successor behaviour. The resulting quotient is a finite bisimulation of the augmented system.~\cref{alg:pclf-bisimulation} summarises the procedure, whose components and correctness are developed in the following subsections.
 
@@ -11,7 +11,7 @@ Starting from \jnew{the} outer level \jnew{$\tau_{\mathcal X}$ of \cref{sec:augm
 \begin{equation}\label{eq:N}
     N ~:=~ \min \left\{ k\in\mathbb N_{>0} \;\middle|\; \mathcal P_{\gamma^k\tau_{\mathcal X}}^{(s)} \cap R_i = \emptyset, \: \forall s\in S,\ \forall i\in I \right\},
 \end{equation}
-and \jnew{take the level} $\Gamma = \gamma^N\tau_{\mathcal X}$ \jnew{in~\eqref{Eq:DefnLiftedTerminalSet}}. By construction,~$\Gamma$ is the largest level of the form~$\gamma^k\tau_{\mathcal X}$\jnew{, with~$k\ge1$, whose sublevel sets meet no region, and the results of \cref{sec:graph_augmented_TS} hold for every such level}.
+and \jnew{take the level} $\Gamma = \gamma^N\tau_{\mathcal X}$ \jnew{in~\eqref{Eq:DefnLiftedTerminalSet}}. By construction,~$\Gamma$ is the largest level of the form~$\gamma^k\tau_{\mathcal X}$\jnew{, with~$k\ge1$, whose sublevel sets meet no region, and~\eqref{Eq:DefnLiftedTerminalSet} and \cref{lem:terminal} hold for every such level}.
 
 For~$i=0,\ldots,N$, define the sequence of levels $\tau_i:=\gamma^{N-i}\tau_{\mathcal X}$\jnew{, so} that~$\tau_0=\Gamma$,~$\tau_N=\tau_{\mathcal X}$, and~$\tau_{i-1}=\gamma\tau_i$ \jnew{for~$i=1,\dots,N$}. The \emph{slice decomposition} associated with node~$s$ is
 \[
@@ -40,7 +40,7 @@ Starting from the initial partition, the algorithm incrementally constructs a qu
 \[
     \mathcal Q=(Q,\langle M\rangle,\to_Q,Q_0,\Pi,h_Q),
 \]
-whose states are the current partition cells of the augmented state space, with \jnew{$Q_0$ the cells at the nodes of~$S_0$} and~$h_Q$ assigning to each cell the common observation of its states. For each quotient state~$q\in Q$, let~$\mathrm{conc}(q)\subseteq\jnew{\mathcal X^a}$ denote its \emph{concretisation}. Since every partition element belongs to a single graph node and a single slice,
+whose states are the cells of the current partition of the augmented state space, with \jnew{$Q_0$ the cells at the nodes of~$S_0$} and~$h_Q$ assigning to each cell the common observation of its states. For each quotient state~$q\in Q$, let~$\mathrm{conc}(q)\subseteq\jnew{\mathcal X^a}$ denote its \emph{concretisation}. Since every cell belongs to a single graph node and a single slice,
 \begin{equation}\label{eq:conc}
     \mathrm{conc}(q) ~=~ \mathrm{cont}(q)\times\{\mathrm{node}(q)\} ~\subseteq~ \mathcal S^{(\mathrm{node}(q))}_{\mathrm{slice}(q)}\times\{\mathrm{node}(q)\},
 \end{equation}
@@ -138,7 +138,7 @@ We first establish the correctness of the refinement step before the termination
 \end{proof}
 
 \begin{theorem}[Finite augmented bisimulation] \label{thm:bisimulation-construction}
-    \cref{alg:pclf-bisimulation} terminates after finitely many \jnew{set operations} and returns a finite bisimulation quotient of~$\mathcal T^a$.
+    \cref{alg:pclf-bisimulation} terminates after finitely many \jnew{set operations} and returns \jnew{$\mathcal Q_N=\mathcal T^a/_\sim$, the quotient of~$\mathcal T^a$ by a bisimulation relation~$\sim$ with finitely many classes}.
 \end{theorem}
 \begin{proof}
     The algorithm performs finitely many refinements, each replacing one cell by at most two sets, so it terminates with a partition of finitely many cells.
@@ -154,6 +154,10 @@ We first establish the correctness of the refinement step before the termination
 \begin{proof}
 \jnew{By \cref{thm:bisimulation-construction}, the relation $\{((x,s),[(x,s)]_\sim)\mid (x,s)\in\mathcal X^a\}$ of \cref{prop:quotient-bisimulation} is a bisimulation relation between~$\mathcal T^a$ and~$\mathcal Q$, and \cref{prop:simulation-behaviour}, applied in both directions, gives the first claim. It remains a bisimulation relation between~$\widehat{\mathcal T}^a$ and~$\widehat{\mathcal T}^a/_\sim$, which differ from~$\mathcal T^a$ and~$\mathcal Q$ only by fewer initial states. Simulation and bisimulation relations compose, which gives the last two claims with \cref{thm:relations}(a) and~(c).}
 \end{proof}
+
+\begin{example}[\jnew{Running example, continued}]\label{ex:running-quotient}
+\jnew{Here,~\eqref{eq:N} gives~$N=5$ slices, and \cref{alg:pclf-bisimulation} returns~$1433$ cells (\cref{fig:running-quotient}). \Cref{cor:plant-bisimulation} makes this finite quotient,~$\widehat{\mathcal T}^a/_\sim$, bisimilar to~$\widehat{\mathcal T}^c$ (\cref{ex:running-augmented}).}
+\end{example}
 
 \subsection{Implementation}\label{sec:polyhedral}
 
@@ -189,6 +193,6 @@ and~$\mathcal Q$ has at most~$|S|\,p_N$ states.}
 \jnew{The cell of slice~$0$ at a node is the only one in~$\mathcal P^{(s)}_{\tau_0}\times\{s\}$, so that~$p_0=1$. For~$i\ge1$, \cref{lem:cells} maps every cell of slice~$i$ at node~$s$ injectively to its cell of~$P_0^a$, among at most~$r$, and to the cells of its successors along the at most~$e$ edges leaving~$s$, each among the at most~$p_{i-1}$ cells contained in~$\mathcal P^{(d)}_{\tau_{i-1}}\times\{d\}$ (\cref{lem:slice-decrease}). Hence slice~$i$ has at most~$r\,p_{i-1}^e$ cells at each node, and $p_i\le p_{i-1}+r\,p_{i-1}^e\le(r+1)\,p_{i-1}^e$, since~$p_{i-1}\ge1$. Induction on~$i$ gives the bound, and~$\mathcal P^a_{\tau_N}=\mathcal X^a$ gives at most~$p_N$ cells per node.}
 \end{proof}
 
-\noindent\jnew{By \cref{lem:cells} and induction on the slices, every partition that refines~$P_0^a$ and sends, along every edge, all the states of a cell into a single cell refines~$P_N^a$, which is thus the coarsest such partition, as for a common Lyapunov function~\cite[Remark~5.1]{gol2014finite}. The bound of \cref{prop:size} is a worst case, doubly exponential in~$N$ when~$e\ge2$. Like~\cite[Theorem~5.1]{gol2014finite}, it counts every combination of an initial cell and of successor cells without using the dynamics, and it is therefore very conservative. For system~\eqref{Eq:AdditionalNumericalExp}, with~$N=8$ and no region, it allows more than~$10^{76}$ cells per node, whereas the quotients of \cref{Tab:exp3_results} have fewer than~$4000$ cells.}
+\noindent\jnew{By \cref{lem:cells} and induction on the slices, every partition that refines~$P_0^a$ and sends, along every edge, all the states of a cell into a single cell refines~$P_N^a$, which is thus the coarsest such partition, as for a common Lyapunov function~\cite[Remark~5.1]{gol2014finite}. The bound of \cref{prop:size} is a worst case, doubly exponential in~$N$ when~$e\ge2$. Like~\cite[Theorem~5.1]{gol2014finite}, it counts every combination of an initial cell and of successor cells without using the dynamics, and it is therefore very conservative. For the running example, with~$r=4$,~$e=2$ and~$N=5$, it allows~$5^{31}>10^{21}$ cells per node, whereas its quotient has~$1433$ cells in all (\cref{ex:running-quotient}).}
 
 \jnew{The contraction rate enters through~$N$, which grows like~$1/\log(1/\gamma)$ as~$\gamma\to1$, by~\eqref{eq:N}. Memory enters through the number of nodes and through~$e$. A deterministic graph has~$e\le M$, like~$\mathcal G_0$, for which \cref{prop:size} is~\cite[Theorem~5.1]{gol2014finite}, whereas a nondeterministic graph may have~$e>M$. The number of facets of the pieces does not enter the bound, but it enters the complexity of the continuous projection of each cell, hence the cost of every operation (\cref{sec:polyhedral}).}

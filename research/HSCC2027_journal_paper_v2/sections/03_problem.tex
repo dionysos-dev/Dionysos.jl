@@ -46,4 +46,19 @@ Consider a \jnew{constrained} switched linear system \jnew{$(\mathcal A,\mathcal
 
 \noindent\jnew{Both problems are posed for every LTL formula, and stability decides which formulas are informative. If~$\mathcal A$ is asymptotically stable over~$\mathcal L_c$, every trajectory converges to the origin and, by \cref{ass:regions}, visits no region from some time on, so that its observation sequence is~$u\pi_\emptyset^\omega$ for a finite sequence~$u$ over~$\Pi$, and whether it satisfies~$\varphi$ is decided by~$u$. Requirements on the whole trajectory, such as~$\mathsf G\neg\pi_2$, are then decided in finite time, and requirements to visit a region infinitely often, such as~$\mathsf G\mathsf F\pi_1$, are satisfied by no trajectory. If~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$, trajectories may visit regions infinitely often, and the method of this paper, which certifies only convergent trajectories, gives an inner approximation of the solution of \cref{prob:synthesis} (\cref{rem:unstable}), empty for such requirements.}
 
-\noindent\jnew{For the same reason, we need no terminal observation. In~\cite{gol2014finite}, an observation~$\pi_D$ marks a terminal set that trajectories never leave, so that co-safe formulas~\cite{kupferman2001model}, which are decided on finite prefixes, can express requirements on the whole trajectory, as~$\neg\pi_2\,\mathsf U\,\pi_D$ expresses~$\mathsf G\neg\pi_2$. Here every formula is decided on a finite prefix of the trajectories that the method certifies, and terminal sets are internal to the construction (\cref{sec:augmented}). \Cref{rem:gol} shows that the formulas of~\cite{gol2014finite,ACDGJR:27} remain covered.}
+\noindent\jnew{For the same reason, we need no terminal observation. In~\cite[Definition~3.1]{gol2014finite}, an observation~$\pi_D$ marks a terminal set that trajectories never leave, so that co-safe formulas~\cite{kupferman2001model}, which are decided on finite prefixes, can express requirements on the whole trajectory, as~$\neg\pi_2\,\mathsf U\,\pi_D$ expresses~$\mathsf G\neg\pi_2$. Here every formula is decided on a finite prefix of the trajectories that the method certifies, and terminal sets are internal to the construction~\eqref{Eq:DefnLiftedTerminalSet}. \Cref{rem:gol} shows that the formulas of~\cite{gol2014finite,ACDGJR:27} remain covered.}
+\begin{example}[\jnew{Running example}]\label{ex:running}
+\jnew{The running example is the system of~\cite[Example~3.1]{gol2014finite},
+\begin{equation} \label{Eq:RunningExample}
+A_1 = \begin{bmatrix}
+-0.65 & 0.32 \\ -0.42 & -0.92
+\end{bmatrix} ~ \text{ and } ~ A_2 = \begin{bmatrix}
+0.65 & 0.32 \\ -0.42 & -0.92
+\end{bmatrix},
+\end{equation}
+with its three regions of interest (\cref{fig:running-sets}), under the constraint~$\mathcal L_c=\mathcal L(\mathcal G_c)$ that mode~$1$ is never applied twice in a row, for the graph~$\mathcal G_c$ of \cref{Fig:ConstraintGraph}, whose node~$a$ records that mode~$1$ has just been applied. The specification is that of~\cite[eq.~(17)]{gol2014finite}, written without its terminal observation,
+\begin{equation} \label{Eq:SpecRunningExample}
+\varphi ~:=~ \mathsf G\neg\pi_2 \wedge \mathsf F \pi_1 \wedge \mathsf G(\pi_3 \rightarrow \mathsf X\neg \pi_1),
+\end{equation}
+which requires trajectories never to visit~$R_2$, to reach~$R_1$, and never to visit~$R_1$ right after~$R_3$. The system is asymptotically stable under arbitrary switching~\cite{gol2014finite}, hence over~$\mathcal L_c$, so that its stability does not rely on the constraint.}
+\end{example}

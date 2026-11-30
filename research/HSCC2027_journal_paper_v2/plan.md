@@ -835,3 +835,142 @@ Points to improve once the restructured paper exists, noted on 2026-11-27.
    semilinear set as its number of facets, so Section 7, about the size of the quotient, is now
    titled "Size of the Quotient", and the introduction announces it in those words. Keep
    "complexity" for facet counts when writing it.
+
+## 8. Running example (decided 2026-11-30)
+
+The user's design: one running example through the paper instead of all the experiments at the end.
+
+**The example.** The dynamics, regions and formula of [GLB, Example 3.1 and eq. (17)], under the
+constraint that mode 1 is never applied twice in a row (v1 capsule E3). The constraint graph G_c has
+two nodes: b, "mode 1 allowed" (initial), and a, "mode 1 just applied"; it is the De Bruijn graph of
+order 1 (Fig. 2b) without the self-loop labelled 1 at a. It is deterministic with one initial node, so
+the quotient is bisimilar to the switched system (Section 7.1). The system is stable under arbitrary
+switching, so the constraint is a property of the plant, not a condition for stability.
+
+**What it illustrates, section by section** (one figure per stage, not per section; examples short):
+1. Section 2: the language and G_c (Fig. 2d); the system (the matrices move here from Section 8); the
+   polyhedral GLF on G_c from the LP, seven cones per node as in the conference, rate 0.829 against
+   0.865 for the PCLF on the De Bruijn graph and 0.94 for the CLF of [GLB].
+2. Section 3: the regions and the formula (both move here from Section 8); the history of T^c.
+3. Section 4: the augmented system, whose node is the node of G_c; the working and terminal sets.
+   New figure: regions, pieces, working and terminal sets.
+4. Section 5: N = 5 slices, 1433 cells (E3); bisimulation with the switched system; Section 5.5 measures the
+   bound against it (r = 4, e = 2, N = 5: 5^31 > 10^21 cells per node vs 1433), replacing the system (17) one. New figure: the two
+   layers of the quotient.
+5. Section 6: the exact sets (Thm 6.2(c)) and a controller that never plays 11. New figure. The De
+   Bruijn graph, whose language contains L_c, gives an outer synthesis set and an inner verification set
+   (Thm 6.2(b)); E3 from the empty history: exists 99.2 exact vs 104.0, forall 59.1 vs 59.0, domain 313.4.
+   The message is exactness and the node of G_c as memory. NO cost comparison (corrected 2026-11-30, user):
+   the De Bruijn quotient (4625 cells) answers another problem, and no CLF/iCLF baseline exists ([GLB] needs
+   arbitrary switching, the iCLF a path-complete graph). The De Bruijn graph illustrates correctness only
+   (Thm 6.2(b) vs (c)); at most 7.1 notes the better rate (0.829 vs 0.865). The constrained sets are shown once.
+6. Section 7.1: G_c against the De Bruijn graph (which simulates it).
+
+**Applications become variants.** 8.1 drops the constraint: the example of [GLB] recovered, PCLF vs
+iCLF (existing text and figures), the primal/dual comparison (second system, conference) and the rotation
+family with regions (E6). 8.2 perturbs the system, A_1 scaled by 1.2 (rho = 1.027): unstable under
+arbitrary switching, stable over the same constraint, synthesis with G_c as a sublanguage (Thm 6.2(a);
+E4: rate 0.894, N = 8, 16054 cells, about 20 min). The dwell time and Section 8.1.2 are dropped (E5 has
+no quotient); the introduction, the contributions and Section 7.1 stop mentioning the dwell time.
+
+**Numbers.** Every number must come from one code version before submission: the paper's timings come
+from the conference code (131 s for the 4625-cell quotient), the capsule takes 14.6 s for the same one.
+Re-run everything at the end (cell counts unchanged, timings new). Data: v1 capsule research/HSCC2027_journal
+(results/numbers_E3..E6, cache/E3_*.jld2, E4_*.jld2); run heavy jobs with julia -g0.
+
+**Placement (revised the same day, user):** no example in Section 2, which stays background; only G_c as
+Fig. 2d. The example is posed in one piece at the end of Section 3 (ex:running: matrices, constraint, regions,
+formula); the certificate (rate 0.829, seven cones) and the domain (tau_X = smallest level containing every
+region, X := X_1, S_0 = {b}) open the Section 4 example (ex:running-augmented), with the bisimulation of
+Thm 4.4(c); the rate comparisons (0.865, 0.94) go to Section 7.1 or 8.
+
+**First figure (done, 2026-11-30):** Tikz/running_sets.tex, native TikZ in the paper's font (a dozen polygons),
+written by the scratchpad script running_fig.jl from the v1 capsule (same LP as E3, HiGHS); the figure sits
+before ex:running-augmented and ex:running cites it for the regions.
+
+**Second figure and Section 5 (done, 2026-11-30):** Figures/running_quotient_{a,b}.png (raster, LaTeX axes in Latin
+Modern) from the cached E3 quotient by the scratchpad script running_quotient_fig.jl: node a 391 cells, node b 1042,
+1433 in all; ex:running-quotient after cor:plant-bisimulation; Section 5.5 measures prop:size on it.
+
+**Section 6 (done, 2026-11-30):** fig:running-solution (Figures/running_{synthesis,verification}.png, scratchpad
+running_sets_fig.jl, cells of node b: 713 of 1042 won for exists, 310 for forall; controller from node b, word 212;
+8 admissible witness words 212 ... 12222, against 14 under arbitrary switching with 12112 forbidden here);
+ex:running-solution at the end of Section 6, with the De Bruijn sets of E3 for Thm 6.2(b) (exists +5%, forall ~equal).
+
+**Sections 7.1 and 8 (done, 2026-11-30):** ex:running-graphs closes 7.1 (De Bruijn simulates G_c through the
+identity; its PCLF 0.865 is a GLF on G_c; the LP on G_c reaches 0.829); 8.1 "Without the constraint" (lead =
+the running example without its constraint is the example of [GLB]); 8.1.2 and the dwell time removed; 8.2 "An
+unstable variant" written from E4 (A_1 x 1.2, rho 1.027; G_c with S_0 = S, 16 cones, Clarabel, rate 0.894 vs bound
+0.8936; X = square [-5.9,5.9]^2, tau_X containing it; N = 8, 16054 cells, 44% certified; word 12122 from
+(-6.3,-3.1)); its figure is a towrite. Introduction bullet updated.
+
+**Order of work.** Sections 2 to 7.1 and the Section 8 restructure (done); left: the 8.2 figure, the 8.1.1
+memory/prediction reading, the rotation family with regions, and the re-runs. Before: then Sections 3 and 4 with the first figure, Section 5, Section 6,
+Section 7.1, Section 8, and the re-runs.
+
+**E4 domain finding (2026-11-30).** The v1 E4 took X = the square [-5.9,5.9]^2 and tau_X = the smallest level
+containing it (5.78). No region lies in that square, and R_3 is not in the piece of node b at that level, so the
+setup violated R_i in X subset X_1 (Section 3, Section 4.1). The variant is re-run with the running example's
+rule (tau_X = smallest level containing every region = 6.0, X := X_1) by the scratchpad script
+rerun_unstable_regions.jl (cache E4_regions_order3_atol4); 8.2 and its figure use these numbers.
+
+**Titles (user, 2026-11-30):** Section 8 is "Numerical Experiments" again (the constrained case it was to hold as
+"Applications" is now the running example); 8.1 "Arbitrary switching", 8.2 "An unstable switched system"; the
+Section 8 introduction says 8.1 also compares on two other systems (primal/dual, rotation family).
+
+**Initial node (user, 2026-11-30):** no initial node in Fig. 2d nor in ex:running (L_c = L(G_c), the same from b
+or from both nodes); S_0 = {b} appears only in ex:running-augmented, where the bisimulation of Thm 4.4(c) needs
+it (with S_0 = S the empty word reaches a, which forbids mode 1).
+
+**Running example trimmed (2026-11-30):** constraint in one sentence (ex:running); no repeated meaning of node a,
+no provenance clause, L(G_c,{b}) = L_c in notation (ex:running-augmented); hat T^a/~ (ex:running-quotient); no
+"For the running example" openers; ex:running-graphs without the sentence that repeated ex:running-solution.
+
+**No filler (user, 2026-11-30):** the De Bruijn relation of G_c is stated only in ex:running-graphs, where it is used;
+removed: the finite-prefix clause of ex:running, the first sentence of the GLB paragraph of 8.1, the lower bound 0.8936
+and the no-verification sentence of 8.2 (Rem 6.4 says it), the projection clause of the Fig. 3 caption.
+
+**Unstable variant re-run done (2026-11-30):** tau_X = 6.0, X := X_1 (all regions inside), rate 0.894, N = 9,
+32530 cells (build 57 min, cache E4_regions_order3_atol4_10.jld2, 333 MB), solve 8 s; start (-6.3,-3.1), word 12122.
+No certified fraction (user: not needed); fig:running-unstable inserted. The probe-grid location was the bottleneck.
+
+**Running-example figure (user, 2026-11-30):** one full-width figure fig:running in the layout of Fig. 7: (a) the
+TikZ sets, (b) the 3-D quotient, (c) the 3-D cells of W^exists with the closed loop across the layers (memory);
+replaces the single-column sets figure and the two-panel quotient figure; fig:running-solution unchanged. 3-D panels
+by the scratchpad script running_3d_fig.jl (CairoMakie, Latin Modern OTF via kpsewhich).
+
+**Figure consistency pass (user, 2026-11-30):** Fig. 8 (conference sets of the GLB example) removed; Fig. 4 shows the
+effect of the constraint (orange = X^exists(<M>*) minus X^exists(L_c), blue = X^forall(L_c) minus X^forall(<M>*), clipped to
+X) by the scratchpad script running_delta_fig.jl; legend of the planar set figures given once (Fig. 4); bare subcaptions;
+3(c) white dot at x0. Still to do in this pass: restyle the conference Figs 6, 7, 9, 10 in Latin Modern with the same
+palette and the terminal sets of Fig. 6(a) drawn as in Fig. 3(a).
+
+**Conference figures restyled (2026-11-30):** Figs 6, 7, 9, 10 redrawn from research/HSCC2027/cache by the scratchpad
+script restyle_conf_figs.jl (Latin Modern, alpha 0.75 for 3-D quotients, Fig. 6(a) TikZ glb_sets.tex drawn as Fig. 3(a)
+with D_1, D_2 labelled, histograms as vector PDF with the conference bins and colours).
+
+**Examples and figures used where relevant (user, 2026-11-30; no figure removed, item 5 on D_1/D_2 kept for later):**
+8.1 without the PCLF matrices and the specification paragraph (one sentence on the same sets, pointing to
+ex:running-solution); primal/dual reading of memory and prediction (bisimulation vs behaviours, cost decides; no claim on
+cell counts, since the dual PCLF quotient has more cells than the primal one); Fig. 9 caption without the table pointer;
+ex:running-quotient shorter; Fig. 5(b) cited in 7.2.
+
+**Examples final pass (2026-11-30):** ex:running-solution (with Fig. 4) moved before rem:gol, next to thm:main and
+the inner/outer terms; its last sentence split; witness words as shortest/longest; ex:running conjuncts in order;
+ex:running-quotient without the layer clause; 8.1 without the X^E/X^A shorthand.
+
+**No "plant" (user, 2026-11-30):** the undefined term is gone from the printed text (ex:running, 8.2); 8.2 no longer writes
+L_c for the running example's language, since the problem of 8.2 has L_c = <M>*.
+
+**Full cleaning check (2026-11-30):** usage scan: every theorem, lemma, proposition, corollary and remark is cited; 8.1 applies
+7.3 in one sentence instead of repeating it; class-K_infty functions kappa_1, kappa_2 (alpha is the rotation factor of 7.2);
+plane rotation varrho_theta (R_i are the regions).
+
+**Precise references (2026-11-30):** five section pointers replaced by the statement or equation they mean; [GLB] locators
+(Def 3.1, Example 3.1, Algorithm 2, Section VI, checked against the GLB PDF) at the first place each result is invoked.
+Left for the authors: locators for [philippe2018path] (complete/co-complete imply path-complete), [PEDJ:16] (path-dependent
+Lyapunov functions) and the sources of Theorem 2.11.
+
+**Statements and terminology (2026-11-30):** thm:bisimulation-construction names ~ (used by cor:plant-bisimulation); facets of a
+piece defined after def:polyhedral; lem:terminal says trajectory; one-off variants aligned with the defined terms (synthesised
+trajectory, cell, terminal, working set, sublevel sets at the terminal level).

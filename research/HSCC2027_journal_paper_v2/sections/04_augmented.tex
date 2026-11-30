@@ -40,14 +40,14 @@ We select a level \jnew{$\Gamma\in(0,\tau_{\mathcal X}]$} such that~$\mathcal P_
 The graph-node component explicitly records the active Lyapunov piece associated with a trajectory. \jnew{By the choice of~$\Gamma$, every state of~$\mathcal D^a$ is observed~$\pi_\emptyset$, and~$\mathcal D^a$ is forward invariant along the edges. We call these states \emph{terminal}.}
 
 \begin{lemma}[\jnew{Reaching the terminal states}]\label{lem:terminal}
-\jnew{Let~$k\in\mathbb N$ be such that~$\gamma^k\tau_{\mathcal X}\le\Gamma$. Every sequence of transitions $(x_0,s_0)\xrightarrow{m_0}_a(x_1,s_1)\xrightarrow{m_1}_a\cdots$ of~$\mathcal T^a$ satisfies~$(x_j,s_j)\in\mathcal D^a$ and~$h^a(x_j,s_j)=\pi_\emptyset$ for every~$j\ge k$.}
+\jnew{Let~$k\in\mathbb N$ be such that~$\gamma^k\tau_{\mathcal X}\le\Gamma$. Along every trajectory $(x_0,s_0)\xrightarrow{m_0}_a(x_1,s_1)\xrightarrow{m_1}_a\cdots$ of~$\mathcal T^a$,~$(x_j,s_j)\in\mathcal D^a$ and~$h^a(x_j,s_j)=\pi_\emptyset$ for every~$j\ge k$.}
 \end{lemma}
 
 \begin{proof}
 \jnew{Since~$(x_0,s_0)\in\mathcal X^a=\mathcal P^a_{\tau_{\mathcal X}}$, \cref{lem:augmented-sublevel} gives~$(x_j,s_j)\in\mathcal P^a_{\gamma^j\tau_{\mathcal X}}$, which is contained in~$\mathcal P^a_\Gamma=\mathcal D^a$ for~$j\ge k$, whose states are observed~$\pi_\emptyset$.}
 \end{proof}
 
-\noindent\jnew{Every behaviour of~$\mathcal T^a$ thus has the form~$u\pi_\emptyset^\omega$ with~$|u|\le k$, as in~\cite{gol2014finite}, where trajectories end in an absorbing terminal set. \Cref{sec:control_verif} uses this form to decide every LTL formula on the quotient.}
+\noindent\jnew{Every behaviour of~$\mathcal T^a$ thus has the form~$u\pi_\emptyset^\omega$ with~$|u|\le k$, as in~\cite[Definition~3.1]{gol2014finite}, where trajectories end in an absorbing terminal set. The computation of~\eqref{eq:winning-sets} uses this form to decide every LTL formula on the quotient.}
 
 \subsection{\jnew{Relations between \texorpdfstring{$\mathcal T^c$}{Tc} and \texorpdfstring{$\mathcal T^a$}{Ta}}}\label{sec:relations}
 
@@ -69,3 +69,31 @@ The graph-node component explicitly records the active Lyapunov piece associated
 \end{proof}
 
 \noindent\jnew{The proof uses the GLF only to keep the paths in~$\mathcal X^a$, so that \cref{thm:relations} holds whether or not~$\mathcal A$ is stable over~$\mathcal L_c$. Its behavioural claims are what \cref{prob:synthesis,prob:verification} need, and the augmented system solves them exactly for the language of the graph. The simulation relation of~(a) makes the controller of \cref{prop:exact} admissible, and \cref{cor:plant-bisimulation} carries the theorem to the quotient.}
+\begin{figure*}[t]
+    \jnewfloat
+    \centering
+    \begin{subfigure}[b]{0.31\textwidth}
+        \centering
+        \resizebox{\linewidth}{!}{\input{Tikz/running_sets}}
+        \caption{}
+        \label{fig:running-sets}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/running_quotient_3d.png}
+        \caption{}
+        \label{fig:running-quotient}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/running_won_3d.png}
+        \caption{}
+        \label{fig:running-won}
+    \end{subfigure}
+    \caption{\jnew{The running example. (a) Sets of \cref{ex:running-augmented}: the regions, the sublevel sets at the outer level~$\tau_{\mathcal X}$ of the pieces of the nodes~$a$ (dashed) and~$b$ (solid), whose intersection is the working set~$\mathcal X=\mathcal X_1$ (black) and whose union is~$\mathcal X_2$, and their sublevel sets at the terminal level~$\Gamma$ (red). (b) Quotient of \cref{ex:running-quotient}, with~$1433$ cells, one layer per node of~$\mathcal G_c$, each colour being one cell. (c) Cells of~$W^\exists$ (green) and the others (red), with the synthesised trajectory from~$x_0$ (white dot), which moves to the layer of~$a$ when mode~$1$ is applied. The set~$\mathcal X^\exists(\mathcal L_c)$ is read on the layer of~$b$ (\cref{prop:exact,ex:running-solution}).}}
+    \label{fig:running}
+\end{figure*}
+
+\begin{example}[\jnew{Running example, continued}]\label{ex:running-augmented}
+\jnew{On~$\mathcal G_c$, the LP of \cref{cor:generalized-pclf} with seven cones per node gives a polyhedral GLF with contraction rate~$0.829$. We take for~$\tau_{\mathcal X}$ the smallest level whose sublevel sets contain every region,~$\mathcal X:=\mathcal X_1$ (\cref{fig:running-sets}), and~$S_0=\{b\}$, so that~$\mathcal L(\mathcal G_c,\{b\})=\mathcal L_c$. Since~$\mathcal G_c$ is deterministic and~$S_0$ is a singleton, \cref{thm:relations}(c) makes~$\mathcal R$ a bisimulation relation between~$\widehat{\mathcal T}^a$ and~$\widehat{\mathcal T}^c$, and the node of~$\mathcal G_c$ replaces the switching history of~$\mathcal T^c$.}
+\end{example}

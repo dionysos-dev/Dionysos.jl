@@ -52,8 +52,30 @@ Moreover, the fixed point for~$W^{\exists}$ returns a finite-memory switching co
 
 \jnew{If the GLF is polyhedral and the regions are semilinear, every set of \cref{thm:main} is semilinear and computed exactly (\cref{sec:polyhedral}), and the GLF itself can be obtained from the LP of \cref{cor:generalized-pclf}.}
 
+\begin{figure}[t]
+    \jnewfloat
+    \centering
+    \begin{subfigure}[b]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/running_synthesis.png}
+        \caption{}
+        \label{fig:running-synthesis}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/running_verification.png}
+        \caption{}
+        \label{fig:running-verification}
+    \end{subfigure}
+    \caption{\jnew{The running example under~$\varphi$ (\cref{ex:running-solution}), on the working set~$\mathcal X$ (black), with the regions (outlined), the sublevel sets at the terminal level~$\Gamma$ (dashed) and~$x_0$ (white dot). (a) Synthesis: $\mathcal X^\exists(\mathcal L_c)$ (green), the states of~$\mathcal X^\exists(\langle M\rangle^*)$ outside it (orange), which need mode~$1$ twice in a row, and the synthesised trajectory, with its word. (b) Verification: $\mathcal X^\forall(\langle M\rangle^*)$ (green), the states of~$\mathcal X^\forall(\mathcal L_c)$ outside it (blue, a thin sliver along the bottom edge), and the shortest and the longest of the~$8$ admissible words from~$x_0$ after which~$\varphi$ holds whatever the continuation. Red marks the other states.}}
+    \label{fig:running-solution}
+\end{figure}
+\begin{example}[\jnew{Running example, continued}]\label{ex:running-solution}
+\jnew{\Cref{prop:exact} gives the sets of \cref{fig:running-solution}, the solutions of \cref{prob:synthesis,prob:verification} by \cref{thm:main}(c). From~$x_0=(-3.8,-7.25)$, which lies in both, the synthesised controller plays the word~$212$, its node moving to~$a$ and back to~$b$ (\cref{fig:running-won}), and every admissible signal begins with one of~$8$ words after which~$\varphi$ holds whatever the continuation, the shortest being~$212$ and the longest~$12222$. Under arbitrary switching, there are~$14$ such words, among them~$12112$, which the constraint forbids. The De Bruijn graph of \cref{Fig:CompleteGraph}, whose language~$\langle M\rangle^*$ contains~$\mathcal L_c$, gives instead the sets of arbitrary switching on the same~$\mathcal X$. By \cref{thm:main}(b),~$\mathcal X^\exists(\langle M\rangle^*)$ is a slightly larger outer approximation of~$\mathcal X^\exists(\mathcal L_c)$, by states that need mode~$1$ twice in a row (orange in \cref{fig:running-synthesis}), and~$\mathcal X^\forall(\langle M\rangle^*)$ an inner approximation of~$\mathcal X^\forall(\mathcal L_c)$, almost equal to it (blue in \cref{fig:running-verification}).}
+\end{example}
+
 \begin{remark}[\jnew{Relation with~\cite{gol2014finite,ACDGJR:27}}]\label{rem:gol}
-\jnew{Under arbitrary switching with~$\mathcal G=\mathcal G_0$, the GLFs are the CLFs and \cref{alg:pclf-bisimulation} is~\cite[Algorithm~2]{gol2014finite}. Since~$\mathcal G_0$ enables every mode, \cref{cor:plant-bisimulation} gives a finite bisimulation of the switched system, as in~\cite[Theorem~4.1]{gol2014finite}. The terminal states then form a single sublevel set, which may be observed~$\pi_D$, the terminal observation of~\cite{gol2014finite}, with the same proofs. \Cref{thm:main}(c) thus contains the results of~\cite{gol2014finite} and extends them to every LTL formula over the regions. With a path-complete graph and~$S_0=S$, the terminal set depends on the node, and~\cite{ACDGJR:27} restricts~$\pi_D$ to subformulas~$\psi\,\mathsf U\,\pi_D$, with~$\psi$ a formula over the regions satisfied by~$\pi_\emptyset^\omega$. Since trajectories reach the terminal set and visit no region afterwards, such a subformula holds exactly when~$\psi$ holds forever. Replacing it by~$\mathsf G\psi$ gives a formula over the regions with the same sets, so that \cref{thm:main}(c) contains the results of~\cite{ACDGJR:27} as well.}
+\jnew{Under arbitrary switching with~$\mathcal G=\mathcal G_0$, the GLFs are the CLFs and \cref{alg:pclf-bisimulation} is~\cite[Algorithm~2]{gol2014finite}. Since~$\mathcal G_0$ enables every mode, \cref{cor:plant-bisimulation} gives a finite bisimulation of the switched system, as in~\cite[Theorem~4.1]{gol2014finite}. The terminal states then form a single sublevel set, which may be observed~$\pi_D$, the terminal observation of~\cite{gol2014finite}, with the same proofs. \Cref{thm:main}(c) thus contains the results of~\cite[Section~VI]{gol2014finite} and extends them to every LTL formula over the regions. With a path-complete graph and~$S_0=S$, the terminal set depends on the node, and~\cite{ACDGJR:27} restricts~$\pi_D$ to subformulas~$\psi\,\mathsf U\,\pi_D$, with~$\psi$ a formula over the regions satisfied by~$\pi_\emptyset^\omega$. Since trajectories reach the terminal set and visit no region afterwards, such a subformula holds exactly when~$\psi$ holds forever. Replacing it by~$\mathsf G\psi$ gives a formula over the regions with the same sets, so that \cref{thm:main}(c) contains the results of~\cite{ACDGJR:27} as well.}
 \end{remark}
 
 \begin{remark}[\jnew{Unstable switched systems}]\label{rem:unstable}

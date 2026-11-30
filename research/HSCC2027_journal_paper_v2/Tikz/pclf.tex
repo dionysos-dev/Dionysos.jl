@@ -3,7 +3,7 @@
 %------------------------------------------------------
 % Common Lyapunov graph
 %------------------------------------------------------
- \begin{subfigure}[t]{0.21\linewidth}
+ \begin{subfigure}[t]{0.48\linewidth}
         \centering
         \begin{tikzpicture}[
             scale=0.8,
@@ -35,7 +35,7 @@
     \end{subfigure}%
     \hfill%
     %------------------------------------------------------
-    \begin{subfigure}[t]{0.38\linewidth}
+    \begin{subfigure}[t]{0.48\linewidth}
         \centering
         \begin{tikzpicture}[
             scale=0.8,
@@ -71,10 +71,11 @@
         \end{tikzpicture}
         \caption{}
         \label{Fig:CompleteGraph}
-    \end{subfigure}%
-    \hfill%
+    \end{subfigure}
+
+    \vspace{2mm}
     %------------------------------------------------------
-    \begin{subfigure}[t]{0.38\linewidth}
+    \begin{subfigure}[t]{0.48\linewidth}
         \centering
         % v2: the dual of (b), obtained by reversing its edges, which is the co-complete
         % certificate graph of the experiment; the conference figure showed another graph. The
@@ -114,11 +115,49 @@
         \end{tikzpicture}
         \caption{}
         \label{Fig:CoCompleteGraph}
+    \end{subfigure}%
+    \hfill%
+    %------------------------------------------------------
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        % v2: the constraint graph of the running example, which is (b) without its self-loop labelled 1.
+        % The colour is switched on inside the picture, as in (c).
+        \begin{tikzpicture}[
+            scale=0.8,
+            every node/.style={font=\small},
+            node/.style={
+                circle,
+                draw,
+                thick,
+                minimum size=0.8cm,
+                inner sep=0pt
+            },
+            edge/.style={
+                -{Latex[length=2mm]},
+                thick
+            }
+        ]
+        \jnewfloat
+        \node[node] (c1) at (0,0) {$a$};
+        \node[node] (c2) at (2.0,0) {$b$};
+
+        \draw[edge]
+            (c2) to[out=110,in=70,looseness=7]
+            node[above] {$2$} (c2);
+
+        \draw[edge,bend left=18]
+            (c1) to node[above] {$2$} (c2);
+
+        \draw[edge,bend left=18]
+            (c2) to node[below] {$1$} (c1);
+        \end{tikzpicture}
+        \caption{}
+        \label{Fig:ConstraintGraph}
     \end{subfigure}
 
 %\vspace{-0.2cm}
 
-\caption{Path-complete graphs \jnew{over $\langle 2\rangle$}: (a) \jnew{$\mathcal G_0$}, (b) \jnew{the De Bruijn graph of order~1, which is} complete\jnew{,} and (c) \jnew{its dual, which is} co-complete. \jnew{In~(b) and~(c), the nodes~$a$ and~$b$ are the words~$1$ and~$2$.}}
+\caption{\jnew{Labelled graphs over $\langle 2\rangle$}: (a) \jnew{$\mathcal G_0$}, (b) \jnew{the De Bruijn graph of order~1, which is} complete\jnew{,} (c) \jnew{its dual, which is} co-complete\jnew{, and (d) the constraint graph~$\mathcal G_c$ of the running example (\cref{ex:running}). The graphs~(a) to~(c) are path-complete. In~(b) and~(c), the nodes~$a$ and~$b$ are the words~$1$ and~$2$.}}
 \label{fig:common-vs-pclf-graph}
 \Description{}
 \end{figure}

@@ -1,0 +1,32 @@
+% The changes with respect to the conference version, for the authors, as a document of its own, so
+% that main.tex holds the paper alone. Compile main.tex first: the references and the citations are
+% read from main.aux (xr-hyper, which reads the citations as well), so that their numbers are those of the paper.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{mathtools}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xr-hyper}
+\externaldocument{main}
+\usepackage[hidelinks]{hyperref}
+\usepackage[noabbrev,capitalise,nameinlink]{cleveref}
+\crefname{problem}{Problem}{Problems}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\crefname{remark}{Remark}{Remarks}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{example}{Example}{Examples}
+% The same switch and colour as main.tex.
+\newif\ifshowdiff
+\showdifftrue
+\definecolor{jnewcolor}{RGB}{0,60,200}
+\DeclareRobustCommand{\jnew}[1]{\ifshowdiff{\color{jnewcolor}#1}\else#1\fi}
+\newenvironment{jnewblock}{\ifshowdiff\color{jnewcolor}\fi}{}
+
+\begin{document}
+\input{sections/00_changes}
+\end{document}
