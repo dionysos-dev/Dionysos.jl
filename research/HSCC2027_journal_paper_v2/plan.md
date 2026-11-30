@@ -974,3 +974,37 @@ Lyapunov functions) and the sources of Theorem 2.11.
 **Statements and terminology (2026-11-30):** thm:bisimulation-construction names ~ (used by cor:plant-bisimulation); facets of a
 piece defined after def:polyhedral; lem:terminal says trajectory; one-off variants aligned with the defined terms (synthesised
 trajectory, cell, terminal, working set, sublevel sets at the terminal level).
+
+**Correctness check (2026-11-30):** proofs, running example and numbers verified; the 14-words sentence of
+ex:running-solution dropped (word counts depend on the terminal set that stops the tree, CLF vs G_c); Section 3's
+bisimulation with the GLB embedding now says 'without its terminal set' (their terminal states loop on themselves).
+Open: construction times in 8.1 and Table 1 are from the conference code; re-run with one code version.
+
+**Proofs (2026-11-30):** all 19 checked correct; thm:relations proof without the sentence on complete graphs (prop:D1D2-invariance
+argues it); cor:generalized-pclf sketch states the hypothesis on the rows once.
+
+**cor:generalized-pclf (2026-11-30):** headed Proof, not Proof sketch (every step is given; the outside steps are cited results).
+
+**Narrative pass (2026-11-30):** introduction names which limitation PCLFs and graph-based functions address, and announces the
+running example in the 'In this paper' paragraph; 5.3 opening mentions the transfer to the switched system.
+
+**Figure 1 (2026-11-30):** boxes narrowed and redistributed so the edge labels no longer touch the boxes.
+**Figure 1 caption:** no longer repeats the results on the edges; says that the comparison exists only under arbitrary switching.
+**Floats (2026-11-30):** fuller float pages (float parameters in main.tex); Section 8's figures defined at its start, in citation
+order (Fig 6, its histogram, the primal/dual figure), single-column ones with [t]; no half-empty float pages, 19 pages.
+**Cleaning pass (2026-11-30):** Section 8 states its working sets, outer levels and specifications; 8.2 uses S0={b} (same set);
+"only synthesis" corrected to Theorem 6.2(a); repetitions cut (node replaces history, 7.2 vs 5.5, GLFs on G0, bisimulation sentences);
+template and polyhedral-CLF wording unified; GLF named in the introduction; abstract, Section 3, conclusion and Lemma 5.3 wording; the primal/dual parallel rewritten.
+**Layout:** \raggedbottom, since the twocolumn option's \flushbottom spread a short column of Section 8 into gaps; the line of the two quotients' sets reworded so it no longer stretches.
+**Captions (2026-11-30):** Fig 10 re-rendered on X at node b (drawn as Fig 4); Fig 4(b) second word violet; Fig 9 notes the maxima;
+iCLF before PCLF in Table 1, the panels of Figs 6 and 8 and the histogram captions; Fig 5(b) names unit balls; Fig 8 subcaptions without periods.
+**Terminology (2026-11-30):** one name per object (iCLF, PCLF-/iCLF-based, cell, facets, the construction, switched linear,
+terminal level); Section 4 titled The Augmented System; N no longer called a number of slices. Remark 6.5 title kept (user).
+**Last nits:** abstract "certify stability under constrained switching"; Section 5 opening no longer repeats the finite bisimulation; "recursively" dropped.
+**Sources (2026-11-30):** locators checked against the PDFs in sources/ (untracked); Thm 2.9 adapted from the thesis Thm 5.12,
+athanasopoulos2019 dropped there; LD:06 added for path-dependent LFs; proofs of classical results commented (Thm 2.9, first claim of Prop 2.10).
+**Figure capsule:** research/HSCC2027_journal/figures/ regenerates every generated figure pixel-identically (FIGURES_OUT check).
+**Final nits:** Theorem 2.9's adaptation sentence defines its symbols; Section 4.1 introduces the graph before the GLF; Lemma 7.2 also cites the thesis Theorem 6.6.
+**Classical graph results to Section 2 (2026-11-30):** simulation of graphs (Def, adapted from the thesis Def 6.4, PJ:19 cited plainly) + language inclusion in 2.1;
+GLF transfer (Lemma, adapted from the thesis Thm 6.6, proof commented) in 2.3; the transition-system reading in 2.5; Section 7.1 keeps only Def Lift.
+**Loose ends of the move:** the contributions cite Lemma 2.12 for the transfer to a lift; the unused sentence reading graphs as transition systems removed.

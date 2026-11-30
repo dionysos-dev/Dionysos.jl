@@ -24,6 +24,17 @@
 \usepackage{dblfloatfix}
 \usepackage{float}
 \usepackage{placeins}
+% Fuller float pages and more floats per text page than the defaults, which leave half-empty float pages.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setcounter{dbltopnumber}{2}
 \usepackage{makecell}
 \usepackage{multirow}
 \usepackage{booktabs}
@@ -66,6 +77,8 @@
 \newcommand{\towrite}[1]{\jnew{\textit{[To be written: #1]}}}
 
 \setlength{\emergencystretch}{2em}
+% The twocolumn option sets \flushbottom, which spreads a short column into gaps between paragraphs.
+\raggedbottom
 % acmart accessibility command used by the TikZ figures of the conference version
 \providecommand{\Description}[1]{}
 
@@ -89,9 +102,9 @@ Virginie Debauche\footnotemark[1]
 \maketitle
 
 \begin{abstract}
-Finite bisimulations enable exact verification and controller synthesis for temporal-logic specifications, but are computable only for restricted system classes. For switched linear systems asymptotically stable under arbitrary switching, existing methods construct finite bisimulations using common polyhedral Lyapunov functions. Their computational cost depends on the certificate geometry, while common Lyapunov functions admit no uniform complexity bound. \jnew{They also require stability under arbitrary switching.}
+Finite bisimulations enable exact verification and controller synthesis for temporal-logic specifications, but are computable only for restricted system classes. For switched linear systems asymptotically stable under arbitrary switching, existing methods construct finite bisimulations using \jnew{polyhedral common} Lyapunov functions. Their computational cost depends on the certificate geometry, while common Lyapunov functions admit no uniform complexity bound. \jnew{They also require stability under arbitrary switching.}
 
-We extend this approach to \jnew{graph-based Lyapunov functions, path-complete ones included, which interconnect simpler functions through a labelled graph and certify constrained switching}. Rather than constructing an induced common Lyapunov function, we exploit this structure by augmenting the system state with the graph node, which acts as finite memory. \jnew{The augmented system is related to the switched system through the inclusions between their languages.} We adapt the partition-refinement algorithm and prove its finite termination and correctness\jnew{, which yields a finite bisimulation that inherits these relations. Verification and finite-memory controller synthesis are then solved for every LTL formula over the regions, exactly when the two languages coincide and as inner or outer approximations when one contains the other. This covers constrained switching, and synthesis for switched systems that are not stable.} \jnew{Augmenting the state with the graph node} introduces a trade-off between geometry and memory\jnew{, encoding part of the complexity of the certificate in the graph rather than in the partition. On a family of systems, this memory replaces the quadratic number of facets that every common polyhedral Lyapunov function with the same contraction rate needs by a linear number per piece}. Numerical experiments show that, depending on the graph, this can reduce the number of abstraction cells \jnew{or} their geometric complexity, while improving computation time.
+We extend this approach to \jnew{graph-based Lyapunov functions, path-complete ones included, which interconnect simpler functions through a labelled graph and certify stability under constrained switching}. Rather than constructing an induced common Lyapunov function, we exploit this structure by augmenting the system state with the graph node, which acts as finite memory. \jnew{The augmented system is related to the switched system through the inclusions between their languages.} We adapt the partition-refinement algorithm and prove its finite termination and correctness\jnew{, which yields a finite bisimulation that inherits these relations. Verification and finite-memory controller synthesis are then solved for every LTL formula over regions of the state space, exactly when the two languages coincide and as inner or outer approximations when one contains the other. This covers constrained switching, and synthesis for switched systems that are not stable.} \jnew{Augmenting the state with the graph node} introduces a trade-off between geometry and memory\jnew{, encoding part of the complexity of the certificate in the graph rather than in the partition. On a family of systems, the pieces need a number of facets linear in the state dimension, whereas every polyhedral common Lyapunov function with the same contraction rate needs a quadratic number}. Numerical experiments show that, depending on the graph, this can reduce the number of abstraction cells \jnew{or} their geometric complexity, while improving computation time.
 
 \medskip
 \noindent\textbf{Keywords:} Switched Linear Systems, \jnew{Constrained Switching,} Finite Bisimulation, Symbolic Control, \jnew{Graph-Based Lyapunov Functions,} Path-Complete Lyapunov Functions, \jnew{Linear Temporal Logic}

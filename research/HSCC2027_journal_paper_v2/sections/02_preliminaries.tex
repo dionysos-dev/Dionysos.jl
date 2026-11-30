@@ -40,7 +40,7 @@ In this section, we briefly recall standard notions on \jnew{\emph{languages}, \
     \jnew{A labelled graph~$\mathcal G$} is \emph{path-complete} if \jnew{$\mathcal L(\mathcal G)=\langle M\rangle^*$}.
 \end{definition}
 
-\noindent The simplest path-complete graph consists of a single node with one self-loop per mode, as illustrated in~\cref{Fig:CLFgraph}\jnew{, and we denote it by~$\mathcal G_0$~\cite{VD_2024}}. More generally, many different graph structures (see~\cref{fig:common-vs-pclf-graph}) can be used. In particular, each of the following two graph properties implies path-completeness~\cite{philippe2018path}.
+\noindent The simplest path-complete graph consists of a single node with one self-loop per mode, as illustrated in~\cref{Fig:CLFgraph}\jnew{, and we denote it by~$\mathcal G_0$~\cite{VD_2024}}. More generally, many different graph structures (see~\cref{fig:common-vs-pclf-graph}) can be used. In particular, each of the following two graph properties implies path-completeness~\jnew{\cite[Section~III-A]{philippe2018path}}.
 
 \begin{definition}[Complete and co-complete graphs {\cite[Definition~III.2]{philippe2018path}}]
     A \jnew{labelled graph}~$\mathcal G=(S,E)$ is \emph{complete} if \jnew{every node has an outgoing edge labelled~$m$ for every~$m\in\langle M\rangle$}. It is \emph{co-complete} if \jnew{every node has an incoming edge labelled~$m$ for every~$m\in\langle M\rangle$}.
@@ -48,16 +48,24 @@ In this section, we briefly recall standard notions on \jnew{\emph{languages}, \
 
 \noindent\jnew{The \emph{De Bruijn graph} of order~$k\ge1$~\cite{deBruijn_1946,VD_2024} has the words of length~$k$ as nodes, and an edge $(w_1\cdots w_k,\,m,\,w_2\cdots w_km)$ from every node~$w_1\cdots w_k$ for every mode~$m$. Its node records the last~$k$ modes, and it is complete and deterministic. Its \emph{dual}, obtained by reversing every edge, is co-complete, and its node records the next~$k$ modes. The graphs of \cref{Fig:CompleteGraph,Fig:CoCompleteGraph} are the De Bruijn graph of order~$1$ on~$\langle 2\rangle$ and its dual.}
 
+\noindent\jnew{Graphs are compared through the following relation~\cite{PJ:19}.}
+
+\begin{definition}[\jnew{Simulation of graphs, adapted from~\cite[Definition~6.4]{Thesis:MPhilippe}}]\label{def:graph-simulation}
+\jnew{Let~$\mathcal G=(S,E)$ and~$\mathcal G'=(S',E')$ be labelled graphs with initial nodes~$S_0$ and~$S_0'$. The graph~$\mathcal G'$ \emph{simulates}~$\mathcal G$ through a map~$\mu:S\to S'$ if~$\mu(S_0)\subseteq S_0'$ and~$(\mu(s),m,\mu(d))\in E'$ for every edge~$(s,m,d)\in E$.}
+\end{definition}
+
+\noindent\jnew{The map~$\mu$ then sends every path of~$\mathcal G$ from~$S_0$ to a path of~$\mathcal G'$ from~$S_0'$ with the same label, so that $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L(\mathcal G',S_0')$.}
+
 \input{Tikz/pclf}
 
 \subsection{\jnew{Switched systems and stability}}\label{sec:switched-systems}
 
-We consider \emph{discrete-time linear switched systems} of the form
+We consider \emph{discrete-time \jnew{switched linear} systems} of the form
     \begin{equation}
     \label{eq:switched-system}
     x(k+1)~=~A_{\sigma(k)}x(k),
     \end{equation}
-where~$x(k)\in\mathbb R^n$ is the state, $\sigma:\mathbb N\to\langle M\rangle$ is \jnew{a} \emph{switching signal} selecting, at each time~$k \in \mathbb N$, the active dynamics~$A_{\sigma(k)}$ from the finite family of~$n$-dimensional matrices $\mathcal A=\{A_1,\dots,A_M\} \subseteq \mathbb R^{n\times n}$. \jnew{This family is fixed throughout the paper.} For an initial condition~$x_0$ and switching signal~$\sigma$, we denote the corresponding \emph{trajectory} starting at~$x_0$ following~$\sigma$ and evaluated at time~$k \in \mathbb N$ by~$x(k;x_0,\sigma)$. \jnew{Following~\cite{VD_2024}, a switching signal is an infinite word over~$\langle M\rangle$, and a constraint on the switching is a language. For a word~$w=w_1\cdots w_k$, we write~$A_w:=A_{w_k}\cdots A_{w_1}$, with~$A_\epsilon:=I_n$, so that $x(k;x_0,\sigma)=A_{\sigma(0)\cdots\sigma(k-1)}x_0$.}
+where~$x(k)\in\mathbb R^n$ is the state, $\sigma:\mathbb N\to\langle M\rangle$ is \jnew{a} \emph{switching signal} selecting, at each time~$k \in \mathbb N$, the active dynamics~$A_{\sigma(k)}$ from the finite family of~$n$-dimensional matrices $\mathcal A=\{A_1,\dots,A_M\} \subseteq \mathbb R^{n\times n}$. \jnew{Unless stated otherwise, this family is fixed.} For an initial condition~$x_0$ and switching signal~$\sigma$, we denote the corresponding \emph{trajectory} starting at~$x_0$ following~$\sigma$ and evaluated at time~$k \in \mathbb N$ by~$x(k;x_0,\sigma)$. \jnew{Following~\cite{VD_2024}, a switching signal is an infinite word over~$\langle M\rangle$, and a constraint on the switching is a language. For a word~$w=w_1\cdots w_k$, we write~$A_w:=A_{w_k}\cdots A_{w_1}$, with~$A_\epsilon:=I_n$, so that $x(k;x_0,\sigma)=A_{\sigma(0)\cdots\sigma(k-1)}x_0$.}
 
 \begin{definition}[\jnew{Constrained switched linear system~\cite{PEDJ:16,VD_2024}}]\label{def:constrained-system}
 \jnew{A \emph{constrained switched linear system} is a pair~$(\mathcal A,\mathcal L_c)$ of the family~$\mathcal A$ and a language~$\mathcal L_c$. Its trajectories are those of~\eqref{eq:switched-system} under the switching signals admissible for~$\mathcal L_c$. We also call~$(\mathcal A,\mathcal L_c)$ a \emph{switched system}, and the case~$\mathcal L_c=\langle M\rangle^*$ is \emph{arbitrary switching}.}
@@ -74,14 +82,14 @@ where~$x(k)\in\mathbb R^n$ is the state, $\sigma:\mathbb N\to\langle M\rangle$ i
 \[
     \rho(\mathcal A,\mathcal L)~:=~\limsup_{k\to\infty}\,\max\bigl\{\|A_w\|^{1/k} \bigm| w\in\mathcal L,\ |w|=k\bigr\},
 \]
-and the \emph{joint spectral radius} is $\rho(\mathcal A):=\rho(\mathcal A,\langle M\rangle^*)$~\cite{Jung09}. Under arbitrary switching, asymptotic stability is equivalent to~$\rho(\mathcal A)<1$~\cite[Corollary~1.1]{Jung09}, and similar characterisations hold for constrained switching~\cite{PEDJ:16,Thesis:MPhilippe}.
+and the \emph{joint spectral radius} is $\rho(\mathcal A):=\rho(\mathcal A,\langle M\rangle^*)$~\cite{Jung09}. Under arbitrary switching, asymptotic stability is equivalent to~$\rho(\mathcal A)<1$~\cite[Corollary~1.1]{Jung09}, and similar characterisations hold for constrained switching~\cite[Theorem~1.1]{PEDJ:16},~\cite[Theorem~2.8]{Thesis:MPhilippe}.
 \end{jnewblock}
 
 \subsection{Graph-based Lyapunov functions}\label{sec:glf}
 
 Graph-based Lyapunov functions provide one of the most general Lyapunov frameworks for certifying stability of switched systems~\cite{AJPR:14}. They associate a Lyapunov function with each node of a \jnew{labelled graph~$\mathcal G=(S,E)$~\cite{DRJ_2024}}.
 
-\begin{definition}[\jnew{Graph-based Lyapunov function~\cite{DRJ_2024}, with the notation of~\cite[Definition~6.12]{VD_2024}}]
+\begin{definition}[\jnew{Graph-based Lyapunov function~\cite[Definition~5.4]{Thesis:MPhilippe},~\cite{DRJ_2024}, with the notation of~\cite[Definition~6.12]{VD_2024}}]
 \label{def:glf}
     Let~$\gamma\in(0,1)$ \jnew{and let~$\mathcal G=(S,E)$ be a labelled graph. A \emph{graph-based Lyapunov function (GLF) on~$\mathcal G$ for~$\mathcal A$} with contraction rate~$\gamma$ is a family} $\{V_s:\mathbb R^n\to\mathbb R_{\ge0}\}_{s \in S}$ \jnew{of} continuous\jnew{,} positive definite \jnew{and radially unbounded} functions satisfying the following Lyapunov inequalities:
     \begin{equation} \label{eq:pclf-decrease}
@@ -100,13 +108,16 @@ each inequality~\eqref{eq:pclf-decrease} is equivalent to
 \end{equation}
 which provides a geometric interpretation in terms of propagation of sublevel sets.
 
-\begin{theorem}[\jnew{Stability from a GLF~\cite{AJPR:14,Thesis:MPhilippe,PEDJ:16,athanasopoulos2019polyhedral}}]\label{thm:glf-stability}
+\begin{theorem}[\jnew{Stability from a GLF, adapted from~\cite[Theorem~5.12]{Thesis:MPhilippe}}]\label{thm:glf-stability}
 \jnew{Let~$\mathcal G$ be a labelled graph. If $\mathrm{GLF}(\mathcal G,\mathcal A)\neq\emptyset$, then~$\mathcal A$ is asymptotically stable over~$\mathcal L(\mathcal G)$, hence over every language $\mathcal L_c\subseteq\mathcal L(\mathcal G)$.}
 \end{theorem}
 
-\begin{proof}
-\jnew{Let $\{V_s\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$,~$x_0\in\mathbb R^n$, and~$\sigma$ admissible for~$\mathcal L(\mathcal G)$. By \cref{lem:konig},~$\sigma$ labels an infinite path of~$\mathcal G$ whose node at time~$k$ is~$s_k$, and the Lyapunov inequalities~\eqref{eq:pclf-decrease} along it give $V_{s_k}(x(k;x_0,\sigma))\le\gamma^kV_{s_0}(x_0)$. Since~$S$ is finite, there are functions~$\kappa_1$ and~$\kappa_2$ of class~$\mathcal K_\infty$ with $\kappa_1(\|x\|)\le V_s(x)\le\kappa_2(\|x\|)$ for every~$s\in S$ and~$x\in\mathbb R^n$~\cite[Lemma~1.11]{VD_2024}, so that $\kappa_1(\|x(k;x_0,\sigma)\|)\le\gamma^k\kappa_2(\|x_0\|)$. This gives convergence, and stability with~$K:=\kappa_1^{-1}(\kappa_2(1))$, since trajectories are linear in~$x_0$. Every switching signal admissible for a language $\mathcal L_c\subseteq\mathcal L(\mathcal G)$ is admissible for~$\mathcal L(\mathcal G)$, which gives the last claim.}
-\end{proof}
+% Proof of a classical result (Theorem 5.12 of the thesis of M. Philippe, with the rate), kept for reference.
+% \begin{proof}
+% \jnew{Let $\{V_s\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$,~$x_0\in\mathbb R^n$, and~$\sigma$ admissible for~$\mathcal L(\mathcal G)$. By \cref{lem:konig},~$\sigma$ labels an infinite path of~$\mathcal G$ whose node at time~$k$ is~$s_k$, and the Lyapunov inequalities~\eqref{eq:pclf-decrease} along it give $V_{s_k}(x(k;x_0,\sigma))\le\gamma^kV_{s_0}(x_0)$. Since~$S$ is finite, there are functions~$\kappa_1$ and~$\kappa_2$ of class~$\mathcal K_\infty$ with $\kappa_1(\|x\|)\le V_s(x)\le\kappa_2(\|x\|)$ for every~$s\in S$ and~$x\in\mathbb R^n$~\cite[Lemma~1.11]{VD_2024}, so that $\kappa_1(\|x(k;x_0,\sigma)\|)\le\gamma^k\kappa_2(\|x_0\|)$. This gives convergence, and stability with~$K:=\kappa_1^{-1}(\kappa_2(1))$, since trajectories are linear in~$x_0$. Every switching signal admissible for a language $\mathcal L_c\subseteq\mathcal L(\mathcal G)$ is admissible for~$\mathcal L(\mathcal G)$, which gives the last claim.}
+% \end{proof}
+
+\noindent\jnew{It contains~\cite[Theorem~2.4]{AJPR:14}, for path-complete graphs, and~\cite[Theorem~2.3]{PEDJ:16}, for the constraint graph with norms as pieces. Along the path of~$\mathcal G$ labelled by a switching signal~$\sigma$ admissible for~$\mathcal L(\mathcal G)$, with node~$s_k$ at time~$k$ (\cref{lem:konig}), the Lyapunov inequalities~\eqref{eq:pclf-decrease} give $V_{s_k}(x(k;x_0,\sigma))\le\gamma^kV_{s_0}(x_0)$ for every~$x_0\in\mathbb R^n$, which adds convergence to the stability of~\cite[Theorem~5.12]{Thesis:MPhilippe}.}
 
 \begin{proposition}[\jnew{Existence, adapted from~\cite[Proposition~2.2]{PEDJ:16}}]\label{rem:glf-converse}
 \jnew{Let~$\mathcal G=(S,E)$ be a labelled graph. If $\rho(\mathcal A,\mathcal L(\mathcal G))<\gamma<1$, then
@@ -117,8 +128,23 @@ is a GLF on~$\mathcal G$ for~$\mathcal A$ with contraction rate~$\gamma$. For~$\
 \end{proposition}
 
 \begin{proof}
-\jnew{For $\lambda\in(\rho(\mathcal A,\mathcal L(\mathcal G)),\gamma)$ there is~$C>0$ with~$\|A_w\|\le C\lambda^{|w|}$ for every~$w\in\mathcal L(\mathcal G)$, so that~$\|x\|\le V_s(x)\le C\|x\|$, the empty word giving the lower bound, and~$V_s$ is a norm. For an edge~$(s,m,d)$ and a word~$w\in\mathcal L(\mathcal G,\{d\})$, the word~$mw$ lies in~$\mathcal L(\mathcal G,\{s\})$ and~$A_wA_m=A_{mw}$, hence~$V_d(A_mx)\le\gamma V_s(x)$. With~$\|\cdot\|=\|\cdot\|_\infty$, a word~$w$ with~$C(\lambda/\gamma)^{|w|}<1$ gives $\gamma^{-|w|}\|A_wx\|_\infty<\|x\|_\infty\le V_s(x)$ for~$x\neq0$, so that the supremum is attained among the finitely many words~$w$ with~$C(\lambda/\gamma)^{|w|}\ge1$, the empty word among them, and~$V_s(x)=\|L_sx\|_\infty$ for the matrix~$L_s$ that stacks the matrices~$\gamma^{-|w|}A_w$ of these words.}
+% The first claim, as in the proof of [PEDJ:16, Proposition 2.2], kept for reference:
+% For $\lambda\in(\rho(\mathcal A,\mathcal L(\mathcal G)),\gamma)$ there is~$C>0$ with~$\|A_w\|\le C\lambda^{|w|}$ for every~$w\in\mathcal L(\mathcal G)$, so that~$\|x\|\le V_s(x)\le C\|x\|$, the empty word giving the lower bound, and~$V_s$ is a norm. For an edge~$(s,m,d)$ and a word~$w\in\mathcal L(\mathcal G,\{d\})$, the word~$mw$ lies in~$\mathcal L(\mathcal G,\{s\})$ and~$A_wA_m=A_{mw}$, hence~$V_d(A_mx)\le\gamma V_s(x)$.
+\jnew{The first claim is the construction in the proof of~\cite[Proposition~2.2]{PEDJ:16}. For the second, let $\lambda\in(\rho(\mathcal A,\mathcal L(\mathcal G)),\gamma)$, so that there is~$C>0$ with~$\|A_w\|\le C\lambda^{|w|}$ for every~$w\in\mathcal L(\mathcal G)$. With~$\|\cdot\|=\|\cdot\|_\infty$, a word~$w$ with~$C(\lambda/\gamma)^{|w|}<1$ gives $\gamma^{-|w|}\|A_wx\|_\infty<\|x\|_\infty\le V_s(x)$ for~$x\neq0$, the empty word giving the last inequality, so that the supremum is attained among the finitely many words~$w$ with~$C(\lambda/\gamma)^{|w|}\ge1$, the empty word among them, and~$V_s(x)=\|L_sx\|_\infty$ for the matrix~$L_s$ that stacks the matrices~$\gamma^{-|w|}A_w$ of these words.}
 \end{proof}
+
+\noindent\jnew{A GLF is carried along a simulation of graphs, piece by piece.}
+
+\begin{lemma}[\jnew{GLFs under simulation, adapted from~\cite[Theorem~6.6]{Thesis:MPhilippe}}]\label{lem:graph-simulation}
+\jnew{Let~$\mathcal G'=(S',E')$ simulate~$\mathcal G=(S,E)$ through~$\mu$ (\cref{def:graph-simulation}). Then $\{V'_{\mu(s)}\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$, with the same contraction rate, for every $\{V'_{s'}\}_{s'\in S'}\in\mathrm{GLF}(\mathcal G',\mathcal A)$.}
+\end{lemma}
+
+% Proof of a classical result (Theorem 6.6 of the thesis of M. Philippe, with single nodes), kept for reference.
+% \begin{proof}
+% \jnew{Let~$\gamma$ be the contraction rate of~$\{V'_{s'}\}_{s'\in S'}$. For an edge~$(s,m,d)\in E$, the inequality~\eqref{eq:pclf-decrease} of the edge~$(\mu(s),m,\mu(d))\in E'$ reads $V'_{\mu(d)}(A_mx)\le\gamma V'_{\mu(s)}(x)$ for every~$x\in\mathbb R^n$, which is the inequality of~$(s,m,d)$ for~$\{V'_{\mu(s)}\}_{s\in S}$.}
+% \end{proof}
+
+\noindent\jnew{It is the case of~\cite[Theorem~6.6]{Thesis:MPhilippe}, applied to the matrices~$A_m/\gamma$ for the contraction rate~$\gamma$, in which each node is related to a single node, so that the sum of pieces of that theorem reduces to the piece~$V'_{\mu(s)}$.}
 
 \paragraph{\jnew{Path-complete Lyapunov functions.}}\label{sec:pclf}
 \jnew{Under arbitrary switching, \cref{thm:glf-stability} with~$\mathcal L_c=\langle M\rangle^*$ requires $\mathcal L(\mathcal G)=\langle M\rangle^*$, that is, a path-complete graph, which is the setting of~\cite{AJPR:14}.}
@@ -131,9 +157,9 @@ is a GLF on~$\mathcal G$ for~$\mathcal A$ with contraction rate~$\gamma$. For~$\
 \noindent\jnew{On~$\mathcal G_0$, a PCLF has a single piece~$V$, with~$V(A_mx)\le\gamma V(x)$ for every mode~$m$, and~$V$ is called a \emph{common Lyapunov function} (CLF).}
 
 \paragraph{Induced common Lyapunov function.}
-Although a PCLF consists of multiple Lyapunov pieces, it always induces a common Lyapunov function (iCLF). It can be obtained via the \emph{observer graph}~\cite[Definition III.5]{philippe2018path} of the underlying path-complete graph, leading to a deterministic graph whose nodes are subsets of~$S$ (hence at most~$2^{|S|}$) and whose transitions encode the evolution of sets of possible graph nodes under switching. The following theorem~\cite[Theorem III.8]{philippe2018path} explicitly characterises the CLF induced by a PCLF.
+Although a PCLF consists of multiple Lyapunov pieces, it always induces a common Lyapunov function (iCLF). It can be obtained via the \emph{observer graph}~\cite[Definition III.5]{philippe2018path} of the underlying path-complete graph, leading to a deterministic graph whose nodes are subsets of~$S$ (hence at most~$2^{|S|}$) and whose transitions encode the evolution of sets of possible graph nodes under switching. The following theorem explicitly characterises the CLF induced by a PCLF.
 
-\begin{theorem}[\jnew{Induced common Lyapunov function}~{\cite[Theorem~III.8 and Corollary~III.3]{philippe2018path}}]
+\begin{theorem}[\jnew{Induced common Lyapunov function, adapted from}~{\cite[Theorem~III.8 and Corollary~III.3]{philippe2018path}}]
 \label{th:induced_common}
 Let $(\mathcal G=(S,E),\{V_s\}_{s\in S})$ be a PCLF for \jnew{$\mathcal A$} with contraction rate~$\gamma$. Then
 \[
@@ -160,9 +186,9 @@ where~$L_s\in\mathbb R^{\ell_s\times n}$ has full column rank\jnew{.}
 
 \noindent \jnew{Then}~$V_s$ is positive definite and its sublevel sets are bounded symmetric polytopes\jnew{, and the \emph{facets} of~$V_s$ are those of its unit ball}. \jnew{By \cref{rem:glf-converse}, polyhedral GLFs exist on~$\mathcal G$ for every rate in~$(\rho(\mathcal A,\mathcal L(\mathcal G)),1)$.}
 
-\jnew{The construction of \cref{sec:bisimulation_construction} works on the sublevel sets of the pieces, at a cost that grows with their number of facets (\cref{sec:polyhedral}).} A polyhedral \jnew{GLF} is therefore both a stability certificate and the geometric input of the abstraction. Its synthesis must allow control over the number of facets per piece.
+\jnew{The construction of \cref{sec:bisimulation_construction} works on the sublevel sets of the pieces, at a cost that grows with their number of facets (\cref{sec:polyhedral}).} A polyhedral \jnew{GLF} is therefore both a stability certificate and the geometric input of the \jnew{construction}. Its synthesis must allow control over the number of facets per piece.
 
-The construction of~\cite[Theorem~IV.1]{lazar2010infinity} offers this choice for CLFs, whereas the polyhedral PCLFs of~\cite{athanasopoulos2019polyhedral} fix exactly~$n$ facet pairs per piece. We combine both by applying Lazar's construction node-wise along a \jnew{graph}.
+The construction of~\cite[Theorem~IV.1]{lazar2010infinity} offers this choice for CLFs, whereas the polyhedral PCLFs of~\cite{athanasopoulos2019polyhedral} fix exactly~\jnew{$2n$ facets} per piece. We combine both by applying Lazar's construction node-wise along a \jnew{graph}.
 
 \begin{definition}[\jnew{Proper conic partition~\cite[Definitions~III.1 and~III.5]{lazar2010infinity}}]\label{def:conic-partition}
 For~$n\leq\ell$, a family $\{\mathcal C_i\subseteq\mathbb R^n\}_{i\in\langle\ell\rangle}$ is a \emph{proper~$\ell$-conic partition} if each~$\mathcal C_i$ is proper ($\mathcal C_i\cap-\mathcal C_i=\{0\}$, $\mathrm{int}(\mathcal C_i)\neq\emptyset$), the sets~$\mathcal C_i\cup-\mathcal C_i$ cover~$\mathbb R^n$, and their interiors are pairwise disjoint. A family of nonzero points $\{\{x_i^e\}_{e\in\langle K_i\rangle}\}_{i\in\langle\ell\rangle}$ \emph{induces} such a partition if $\mathcal C_i:=\mathrm{Conv}(r(x_i^1),\dots,r(x_i^{K_i}))$ form one, where~$\mathrm{Conv}$ denotes the convex hull and~$r(x)$ the ray spanned by~$x$.
@@ -181,8 +207,8 @@ For~$n\leq\ell$, a family $\{\mathcal C_i\subseteq\mathbb R^n\}_{i\in\langle\ell
     \end{enumerate}
 \end{corollary}
 
-\begin{proof}[Proof sketch]
-The proof follows the same arguments as~\cite[Theorems~III.6 and IV.1]{lazar2010infinity}, applied node-wise to the \jnew{graph}. We recall that any linear inequality satisfied by all generators of a cone also holds throughout the cone~\cite[Fact~III.4]{lazar2010infinity}.
+\begin{proof}
+\jnew{We apply~\cite[Theorems~III.6 and IV.1]{lazar2010infinity} node-wise, and} recall that any linear inequality satisfied by all generators of a cone also holds throughout the cone~\cite[Fact~III.4]{lazar2010infinity}.
 
 We first prove~$(ii)\Rightarrow(i)$. Fix~$s\in S$ and a cone~$\mathcal C_i^{(s)}$. Condition~\textit{(b)} implies that the~$i$-th row of~$L_s$ is active on this cone:
     \begin{equation} \label{Eq:ProofValueVs}
@@ -194,12 +220,12 @@ Condition~\textit{(a)} then yields $V_s(x)\geq c_s\left\|x\right\|_\infty$, whic
 \]
 on~$\mathcal C_i^{(s)}$. By symmetry and coverage, the inequality holds on~$\mathbb R^n$, proving the \jnew{Lyapunov} inequalities~\jnew{\eqref{eq:pclf-decrease}}. \jnew{Since every cone has a nonempty interior, every row is active on a set with nonempty interior.}
 
-Conversely, suppose~$(i)$ holds. For each~$s\in S$, applying~\cite[Theorem~III.6]{lazar2010infinity} to~$V_s(x)=\|L_sx\|_\infty$ yields a proper~$\ell_s$-conic partition $\{\mathcal C_i^{(s)}\}_{i\in\langle\ell_s\rangle}$ with finitely generated cones, such that the~$i$-th row of~$L_s$ is active on~$\mathcal C_i^{(s)}$, \textit{i.e.}, \eqref{Eq:ProofValueVs} holds\jnew{. This step uses the hypothesis on the rows: without it, (ii) cannot hold, since condition~(b) makes every row active on the interior of its cone. If two rows coincide up to sign, they share their active set, which is then split between them into two cones with nonempty interiors}. Positive definiteness and the active-row property directly yield conditions~\textit{(a)} and~\textit{(b)}, respectively. For any~$(s,m,d)\in E$, the corresponding \jnew{Lyapunov} inequality restricted to~$\mathcal C_i^{(s)}$ becomes $\left\|L_dA_mx\right\|_\infty\leq\gamma[L_s]_{i:}x$,
+Conversely, suppose~$(i)$ holds. For each~$s\in S$, applying~\cite[Theorem~III.6]{lazar2010infinity} to~$V_s(x)=\|L_sx\|_\infty$ yields a proper~$\ell_s$-conic partition $\{\mathcal C_i^{(s)}\}_{i\in\langle\ell_s\rangle}$ with finitely generated cones, such that the~$i$-th row of~$L_s$ is active on~$\mathcal C_i^{(s)}$, \textit{i.e.}, \eqref{Eq:ProofValueVs} holds\jnew{. This step uses the hypothesis of~(i) on the rows, two rows that coincide up to sign splitting their common active set into two cones with nonempty interiors}. Positive definiteness and the active-row property directly yield conditions~\textit{(a)} and~\textit{(b)}, respectively. For any~$(s,m,d)\in E$, the corresponding \jnew{Lyapunov} inequality restricted to~$\mathcal C_i^{(s)}$ becomes $\left\|L_dA_mx\right\|_\infty\leq\gamma[L_s]_{i:}x$,
 or equivalently, $\gamma[L_s]_{i:}x\geq\pm[L_d]_{j:}A_mx$ for all~$j\in\langle \ell_d\rangle$.
 Evaluating on the cone generators yields condition~\textit{(c)}, completing the proof.
 \end{proof}
 
-\noindent \cref{cor:generalized-pclf} recovers~\cite[Theorem~IV.1]{lazar2010infinity} \jnew{for~$\mathcal G=\mathcal G_0$}, and~\cite[Corollary~1]{athanasopoulos2019polyhedral} when~$\ell_s=n$ for every node. For a fixed conic partition and~$\gamma$, conditions (a)--(c) are linear in~$(L_s,c_s)_{s\in S}$\jnew{. Unless given in closed form, the} certificates in this paper are obtained by solving this \jnew{linear program (LP)} with bisection on~$\gamma$, and the number of cones~$\ell_s$ \jnew{of the conic partitions, which form the \emph{template},} is the \emph{template complexity}. \jnew{We use this LP as an oracle, which returns a polyhedral GLF on~$\mathcal G$ for~$\mathcal A$, or fails for the chosen conic partitions. It is sound, but not complete for a fixed template, since a given template may contain no polyhedral GLF even when one exists.}
+\noindent \cref{cor:generalized-pclf} recovers~\cite[Theorem~IV.1]{lazar2010infinity} \jnew{for~$\mathcal G=\mathcal G_0$}, and~\cite[Corollary~1]{athanasopoulos2019polyhedral} when~$\ell_s=n$ for every node. For a fixed conic partition and~$\gamma$, conditions (a)--(c) are linear in~$(L_s,c_s)_{s\in S}$\jnew{. Unless given in closed form, the} certificates in this paper are obtained by solving this \jnew{linear program (LP)} with bisection on~$\gamma$\jnew{, and the conic partitions form the \emph{template}, with~$\ell_s$ cones at node~$s$}. \jnew{We use this LP as an oracle, which returns a polyhedral GLF on~$\mathcal G$ for~$\mathcal A$, or fails for the chosen conic partitions. It is sound, but not complete for a fixed template, since a given template may contain no polyhedral GLF even when one exists.}
 
 \subsection{Transition systems and system relations}\label{sec:transition-systems}
 
@@ -240,7 +266,7 @@ An infinite trajectory of~$\mathcal T$ \jnew{from~$q_0\in Q$} is a sequence $q_0
     \jnew{Let~$\mathcal R$ be a simulation relation from~$\mathcal T_1$ to~$\mathcal T_2$. If~$(q_1,q_2)\in\mathcal R$, then $B(\mathcal T_1,q_1)\subseteq B(\mathcal T_2,q_2)$.}
 \end{proposition}
 
-\noindent The converse does not hold in general~\cite[Example~4.10]{tabuada2009verification}. \jnew{Under a bisimulation relation, related states therefore have the same behaviours, so that a bisimilar abstraction is both sound and complete.} Bisimulation preserves temporal-logic properties expressed over the observation alphabet. Consequently, a system may be replaced by a bisimilar finite system for verification or synthesis.
+\noindent The converse does not hold in general~\cite[Example~4.10]{tabuada2009verification}. \jnew{Applied in both directions, \cref{prop:simulation-behaviour} shows that states related by a bisimulation relation have the same behaviours.} Bisimulation \jnew{thus} preserves temporal-logic properties expressed over the observation alphabet\jnew{, and} a system may be replaced by a bisimilar finite system for verification or synthesis.
 
 
 \emph{Quotient constructions} provide a standard method for obtaining finite abstractions. Formally, let~$\sim\,\subseteq Q\times Q$ be an equivalence relation on the state space of a transition system $\mathcal T=(Q,\Sigma,\to,Q_0,\Pi,h)$. For convenience, we write~$q\sim q'$ whenever~$(q,q')\in\sim$. For~$q\in Q$, denote by $[q]_{\sim}:=\{q'\in Q\mid q'\sim q\}$ the equivalence class of~$q$, and $Q/_{\sim}:=\{[q]_{\sim}\mid q\in Q\}$ the corresponding quotient set.
