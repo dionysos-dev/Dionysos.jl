@@ -16,7 +16,7 @@ In this section, we briefly recall standard notions on \jnew{\emph{languages}, \
 
 \noindent\jnew{Under \cref{ass:languages}, every word of a language~$\mathcal L$ is a prefix of an infinite word admissible for~$\mathcal L$.}
 
-\noindent\jnew{A \emph{labelled graph}~$\mathcal G=(S,E)$ has a finite set of nodes~$S$ and a set of edges $E\subseteq S\times\langle M\rangle\times S$. An edge~$(s,m,d)$ goes from~$s$ to~$d$ and is labelled by the mode~$m$~\cite{AJPR:14,VD_2024}. A \emph{path} is a sequence of edges $(s_0,w_1,s_1),\dots,(s_{k-1},w_k,s_k)$, which starts at~$s_0$, ends at~$s_k$ and is labelled by the word~$w_1\cdots w_k$. Infinite paths are defined in the same way. The graph is \emph{deterministic} if no node has two outgoing edges with the same label.}
+\jnew{A \emph{labelled graph}~$\mathcal G=(S,E)$ has a finite set of nodes~$S$ and a set of edges $E\subseteq S\times\langle M\rangle\times S$. An edge~$(s,m,d)$ goes from~$s$ to~$d$ and is labelled by the mode~$m$~\cite{AJPR:14,VD_2024}. A \emph{path} is a sequence of edges $(s_0,w_1,s_1),\dots,(s_{k-1},w_k,s_k)$, which starts at~$s_0$, ends at~$s_k$ and is labelled by the word~$w_1\cdots w_k$. Infinite paths are defined in the same way. The graph is \emph{deterministic} if no node has two outgoing edges with the same label.}
 
 \begin{definition}[\jnew{Language of a graph~\cite{AJPR:14,VD_2024}}]\label{def:graph}
 \jnew{For a labelled graph~$\mathcal G=(S,E)$ and a nonempty set of \emph{initial nodes}~$S_0\subseteq S$, the \emph{language}~$\mathcal L(\mathcal G,S_0)$ of~$\mathcal G$ is the set of labels of the finite paths that start in~$S_0$, the empty path included, and $\mathcal L(\mathcal G):=\mathcal L(\mathcal G,S)$.}
@@ -40,7 +40,7 @@ In this section, we briefly recall standard notions on \jnew{\emph{languages}, \
     \jnew{A labelled graph~$\mathcal G$} is \emph{path-complete} if \jnew{$\mathcal L(\mathcal G)=\langle M\rangle^*$}.
 \end{definition}
 
-\noindent \jnew{Equivalently,} every finite sequence over~$\langle M\rangle$ appears as the sequence of edge labels along some path in~$\mathcal G$. The simplest path-complete graph consists of a single node with one self-loop per mode, as illustrated in~\cref{Fig:CLFgraph}\jnew{, and we denote it by~$\mathcal G_0$~\cite{VD_2024}}. More generally, many different graph structures (see~\cref{fig:common-vs-pclf-graph}) can be used. In particular, each of the following two graph properties implies path-completeness~\cite{philippe2018path}.
+\noindent The simplest path-complete graph consists of a single node with one self-loop per mode, as illustrated in~\cref{Fig:CLFgraph}\jnew{, and we denote it by~$\mathcal G_0$~\cite{VD_2024}}. More generally, many different graph structures (see~\cref{fig:common-vs-pclf-graph}) can be used. In particular, each of the following two graph properties implies path-completeness~\cite{philippe2018path}.
 
 \begin{definition}[Complete and co-complete graphs {\cite[Definition~III.2]{philippe2018path}}]
     A \jnew{labelled graph}~$\mathcal G=(S,E)$ is \emph{complete} if \jnew{every node has an outgoing edge labelled~$m$ for every~$m\in\langle M\rangle$}. It is \emph{co-complete} if \jnew{every node has an incoming edge labelled~$m$ for every~$m\in\langle M\rangle$}.
@@ -69,10 +69,8 @@ where~$x(k)\in\mathbb R^n$ is the state, $\sigma:\mathbb N\to\langle M\rangle$ i
 \jnew{The family~$\mathcal A$ is} \emph{stable \jnew{over a language~$\mathcal L$}} if there exists a constant~$K>0$ such that\jnew{~$\|x(k;x_0,\sigma)\|\le K\|x_0\|$ for every~$x_0\in\mathbb R^n$, every switching signal~$\sigma$ admissible for~$\mathcal L$ and every~$k\in\mathbb N$. It is \emph{asymptotically stable over~$\mathcal L$} if, moreover,~$x(k;x_0,\sigma)\to0$ as~$k\to\infty$ for every such~$x_0$ and~$\sigma$.}
 \end{definition}
 
-\noindent\jnew{Stability under arbitrary switching is stability over~$\langle M\rangle^*$.}
-
 \begin{jnewblock}
-The \emph{constrained joint spectral radius}~\cite{PEDJ:16} of~$(\mathcal A,\mathcal L)$ is
+\noindent The \emph{constrained joint spectral radius}~\cite{PEDJ:16} of~$(\mathcal A,\mathcal L)$ is
 \[
     \rho(\mathcal A,\mathcal L)~:=~\limsup_{k\to\infty}\,\max\bigl\{\|A_w\|^{1/k} \bigm| w\in\mathcal L,\ |w|=k\bigr\},
 \]
@@ -89,7 +87,7 @@ Graph-based Lyapunov functions provide one of the most general Lyapunov framewor
     \begin{equation} \label{eq:pclf-decrease}
     \forall (s,m,d)\in E,~ \forall x\in\mathbb R^n:~V_d(A_mx)~\leq~\gamma \, V_s(x).
     \end{equation}
-    \jnew{We write $\mathrm{GLF}(\mathcal G,\mathcal A)$ for the set of GLFs on~$\mathcal G$ for~$\mathcal A$, of any contraction rate.}
+    \jnew{The functions~$V_s$ are the \emph{pieces} of the GLF, and we write $\mathrm{GLF}(\mathcal G,\mathcal A)$ for the set of GLFs on~$\mathcal G$ for~$\mathcal A$, of any contraction rate.}
 \end{definition}
 
 \noindent Writing
@@ -148,7 +146,7 @@ where~$S_{\mathrm{obs}}$ is the node set of the observer graph of~$\mathcal G$, 
 \[
     \jnew{\{x \in \mathbb{R}^n \mid V^\star(x) \le\tau\} ~=~ \bigcup_{O\in S_{\mathrm{obs}}} \; \bigcap_{s\in O} ~\mathcal P_\tau^{(s)}},
 \]
-so that the induced sublevel set is a union of intersections of the sublevel sets of the pieces. Consequently, a collection of simple pieces may represent a CLF with considerably more intricate geometry.
+so that the induced sublevel set is a union of intersections of the sublevel sets of the pieces. Consequently, a collection of simple pieces may represent a CLF with considerably more intricate geometry. \jnew{\Cref{prop:rotation} gives a family of systems on which this gap is exact.}
 
 \subsection{\jnew{Polyhedral graph-based Lyapunov functions}}\label{sec:generalized_polyhedral_pclf}
 
@@ -201,9 +199,7 @@ or equivalently, $\gamma[L_s]_{i:}x\geq\pm[L_d]_{j:}A_mx$ for all~$j\in\langle \
 Evaluating on the cone generators yields condition~\textit{(c)}, completing the proof.
 \end{proof}
 
-\noindent \cref{cor:generalized-pclf} recovers~\cite[Theorem~IV.1]{lazar2010infinity} \jnew{for~$\mathcal G=\mathcal G_0$}, and~\cite[Corollary~1]{athanasopoulos2019polyhedral} when~$\ell_s=n$ for every node. For a fixed conic partition and~$\gamma$, conditions (a)--(c) are linear in~$(L_s,c_s)_{s\in S}$\jnew{. All} certificates in this paper are obtained by solving this \jnew{linear program (LP)} with bisection on~$\gamma$, and the number of cones~$\ell_s$ \jnew{of the conic partitions, which form the \emph{template},} is the \emph{template complexity}.
-
-\jnew{We use this LP as an oracle, which returns a polyhedral GLF on~$\mathcal G$ for~$\mathcal A$, or fails for the chosen conic partitions. It is sound, but not complete for a fixed template, since a given template may contain no polyhedral GLF even when one exists.}
+\noindent \cref{cor:generalized-pclf} recovers~\cite[Theorem~IV.1]{lazar2010infinity} \jnew{for~$\mathcal G=\mathcal G_0$}, and~\cite[Corollary~1]{athanasopoulos2019polyhedral} when~$\ell_s=n$ for every node. For a fixed conic partition and~$\gamma$, conditions (a)--(c) are linear in~$(L_s,c_s)_{s\in S}$\jnew{. Unless given in closed form, the} certificates in this paper are obtained by solving this \jnew{linear program (LP)} with bisection on~$\gamma$, and the number of cones~$\ell_s$ \jnew{of the conic partitions, which form the \emph{template},} is the \emph{template complexity}. \jnew{We use this LP as an oracle, which returns a polyhedral GLF on~$\mathcal G$ for~$\mathcal A$, or fails for the chosen conic partitions. It is sound, but not complete for a fixed template, since a given template may contain no polyhedral GLF even when one exists.}
 
 \subsection{Transition systems and system relations}\label{sec:transition-systems}
 

@@ -724,7 +724,61 @@ after the contributions; `rem:gol` is "Relation with [gol2014finite, ACDGJR:27]"
 translation of psi U pi_D covers the conference formulas for every path-complete graph with S_0 = S;
 Section 3 and 7.1 cite it. Fig. 5 legends regenerated 2026-11-30 (`julia -g0` avoided the LLVM OOM; cached
 quotients, output in the scratchpad, copied to Figures/; capsule untouched); caption and 8.1.1 say "words".
-Abstract trimmed to about 240 words, without the sentences on the empty parts. Still for the empty-parts phase: the graph version of GLB Theorem 5.1 (bound on
+Abstract trimmed to about 240 words, without the sentences on the empty parts. Checkpoint commit 00dab980b.
+Decisions for the empty parts (2026-11-30, user): (a) the experiments keep the capsule's co-safe solver with
+pi_D on the terminal cells, and the setup of Section 8 says it gives the same sets (`rem:gol`); implementing
+the L_phi procedure of Section 6 in Dionysos is for before the code release. E3 (forbidden pattern: mode 1
+never twice) goes in 8.1.2, now "Constrained switching" (`sec:apps-constrained`), before the dwell time
+(`sec:apps-dwell`, now a paragraph). Rotation family: proposition in 7.2, comparison in 8.1.1. Material:
+research/HSCC2027_journal (v1 capsule): E3, E4, E5, E6, cells_per_slice; reuse code and numbers, rewrite the
+text. 5.5 written (2026-11-30): `lem:cells` (two states of a node share a final cell iff they share their initial
+cell and, along every edge, the final cell of their successors; hence coarsest edge-homogeneous refinement,
+[gol, Remark 5.1]) and `prop:size` (p_i <= (r+1)^{sum_{j<i} e^j}, r = |I|+1, e = largest out-degree; at most
+|S| p_N states; [gol, Theorem 5.1] for G_0), with the reading: N <= 1 + log(tau_X/tau_R)/log(1/gamma), memory
+through |S| and e (deterministic graphs: e <= M), facets only in the cost of each cell. 7.2 written (2026-11-30), the math of v1 Section 9 rewritten for the
+rotation family only (no general coset theorem): `prop:rotation` (G_M deterministic, complete, co-complete;
+square pieces, 2n facets per node; every polyhedral CLF with rate alpha has >= 2Mn facets; max_s V_s is a
+product of regular 4M-gons), `prop:rotation-quotients` (no region: M(N+1) and N+1 cells), `prop:rotation-cycles`
+(n = M = 2: odd cycles force R_{pi/4}-invariant pieces with >= 8 facets; G_0, every De Bruijn graph and dual have
+such a node, G_2 none), figure `fig:rotation` = TikZ (2026-11-30, user's request): (a) G_4 from the user's figure in
+../HSCC2027_journal_paper/HSCC_27___extension, redrawn on a square; (b) the n = M = 2 pieces (the 16-gon of
+M = 4 reads as a disc). Clean pass of 5.5 and 7.2 the same day: one 'exact' claim, G_M a lift of G_0,
+'window' replaced by 'last or next k modes', Prop 7.5 'Parity memory', proof of lem:cells precise on slice 0,
+5.5 reading split in two paragraphs. Then (user's remark) Prop 7.5 stated for every n and M as `prop:rotation-cycles`
+"Cycles and facets": a node on a cycle with A_w = alpha^|w| U^j, j coprime with 4M, has a U-invariant piece with
+>= 2Mn facets; G_0, De Bruijn graphs and duals have one (j = 1), G_M none. Section 2 pass the same day: 'piece'
+defined in Def 2.8, 'unless given in closed form' for the LP certificates, pointer from the iCLF paragraph to
+prop:rotation, two redundant sentences removed, LP paragraphs merged, stray noindent. Section 7 sharpened the
+same day: intro states the three results; 7.1 "Constraint graphs and their lifts", long paragraph split; 7.2 lead
+cites prop:size; Prop 7.3 = GLF on G_M + iCLF (the CLF lower bound moved into Prop 7.4 "Cycles and facets", orbit
+argument proved once), Prop 7.5 = quotients, one closing paragraph (exact trade at rate alpha, memory message once);
+7.3 Prop retitled "Complete and co-complete graphs", takeaway on bisimulation vs behaviours. 7.2 leaner the same
+day (compared with the extension draft HSCC_27___extension): setup states the intuition (the node carries the
+orientation, the piece is the cube in that orientation); Prop 7.3 (a) GLF, (b) iCLF, (c) quotients without regions
+(former Prop 7.5); Prop 7.4 restricted to cycles with one letter 2 and otherwise letters 1 (A_w = alpha^l U, no
+coprimality); GLF(G,A) notation in the statements. Simplified the same day for readability (user: keep the
+paper easy to read): 7.2 has one proposition `prop:rotation` (a) G_M, (b) every polyhedral CLF >= 2Mn facets,
+attained by max_s V_s, (c) De Bruijn graphs and duals keep a piece >= 2Mn; the cycle argument is in the proof;
+the quotient-without-regions result is dropped (degenerate; one clause in the closing paragraph); 7.1: path-lift
+construction replaced by one sentence citing PEDJ:16, De Bruijn graphs and duals named as lifts of G_0, the
+term 'constraint state' dropped; 7.3 opening split. Then (user) the headline of 7.2 is n vs n^2: Prop 7.3 keeps
+(a) GLF on G_M and (b) every polyhedral CLF >= 2Mn (direct proof from A_2 = alpha U), the De Bruijn item is dropped;
+closing paragraph and Section 7 intro and contribution item say: with n/2 modes, pieces with 2n facets each
+replace the single piece with at least n^2 facets (per piece, since the totals are equal). Final polish of
+Section 7 the same day: no r in 7.2 (clashed with r = |I|+1 of prop:size; n/2 instead), node described once,
+'with the same contraction rate' in the headline, Lemma 7.2 in GLF notation, 7.3 closing points to the lifts.
+5.5 polish the same day: Prop 5.7 retitled "Number of cells", r := |P_R|, the rate enters through N ~ 1/log(1/gamma)
+(tau_R dropped), facets 'enter' the complexity of each cell. Whole-paper pass the same day: abstract fixed
+('inner or outer approximations when one contains the other', not 'otherwise') and given the n vs n^2 clause;
+8.1.1 placeholder for the rotation family with regions (promised by 7.2; when written, the Section 8 opening
+must except its closed-form pieces from the LP); typo in the proof of lem:slice-wise-bisimulation.
+rem:gol leaner the same day (user: GLB is the common Lyapunov case, no overengineering): G_0 = CLF case, algorithm
+and bisimulation, pi_D on the single terminal sublevel set, then the conference via psi U pi_D -> G psi; the
+side generalisation, the detour through the relation after Def 3.1 and the list of results were dropped. The
+precision points on GLB (user-chosen D, absorbing D, PWL extension) were deliberately not added.
+5.5 states, like GLB Section V, that the bound is very conservative (combinatorial, dynamics unused), with the
+8.1.1 primal/dual example: r = 1, e = 2, N = 8 gives 2^255 > 10^76 cells per node against fewer than 4000. Still for the
+empty-parts phase: the graph version of GLB Theorem 5.1 (bound on
 the cells per sublevel set) and of their Remark 5.1 (coarsest refinement) in 5.5.
 
 1. Class and macros: the format of D7, `\jnew`, `jnewblock` and `\ifshowdiff`, a changes page for the

@@ -3,11 +3,11 @@
 
 \jnew{The applications are organised by stability. \Cref{sec:apps-stable} treats stable switched systems, for which both problems are solved, and \cref{sec:apps-unstable} treats switched systems that are not asymptotically stable, for which only synthesis is possible (\cref{rem:unstable}).}
 
-All experiments are run in Julia~1.12 on a laptop with an Intel Core Ultra~5~235U processor and 16\,GB of RAM, the \jnew{certificates} being computed by the LP of \cref{cor:generalized-pclf}.\footnote{\jnew{The code will be released on acceptance}, with a repeatability package that regenerates every number and figure of this section.}
+All experiments are run in Julia~1.12 on a laptop with an Intel Core Ultra~5~235U processor and 16\,GB of RAM, the \jnew{certificates} being computed by the LP of \cref{cor:generalized-pclf}.\footnote{\jnew{The code will be released on acceptance}, with a repeatability package that regenerates every number and figure of this section.} \jnew{The sets of \cref{prop:exact} are computed from the co-safe form of each formula, in which~$\pi_D$ marks the terminal cells and occurs only in subformulas~$\psi\,\mathsf U\,\pi_D$, which gives the same sets (\cref{rem:gol}).}
 
 \subsection{\jnew{Stable switched systems}}\label{sec:apps-stable}
 
-\jnew{For a graph~$\mathcal G$ with $\mathcal L(\mathcal G,S_0)=\mathcal L_c$ that carries a polyhedral GLF, such as the constraint graph or one of its lifts (\cref{def:graph-simulation}), \cref{thm:main}(c) solves both problems exactly, which requires~$\mathcal A$ to be asymptotically stable over~$\mathcal L_c$ (\cref{thm:glf-stability}). We compare the construction with the one of~\cite{gol2014finite} under arbitrary switching (\cref{sec:apps-arbitrary}) and treat a dwell-time constraint (\cref{sec:apps-dwell}).}
+\jnew{For a graph~$\mathcal G$ with $\mathcal L(\mathcal G,S_0)=\mathcal L_c$ that carries a polyhedral GLF, such as the constraint graph or one of its lifts (\cref{def:graph-simulation}), \cref{thm:main}(c) solves both problems exactly, which requires~$\mathcal A$ to be asymptotically stable over~$\mathcal L_c$ (\cref{thm:glf-stability}). We compare the construction with the one of~\cite{gol2014finite} under arbitrary switching (\cref{sec:apps-arbitrary}) and treat switching constrained by a forbidden pattern and by a dwell time (\cref{sec:apps-constrained}).}
 
 \subsubsection{\jnew{Comparison with a common Lyapunov function}}\label{sec:apps-arbitrary}
 
@@ -193,8 +193,15 @@ For each certificate, we compare the PCLF-based construction with the iCLF appro
 \end{table}
 \renewcommand{\arraystretch}{1}
 
-\subsubsection{\jnew{Constrained switching: dwell time}}\label{sec:apps-dwell}
+\paragraph{\jnew{The rotation family.}}
+\towrite{the family of \cref{prop:rotation} with regions, in dimensions~$2$ and~$4$: the quotients of \cref{alg:pclf-bisimulation} on~$\mathcal G_M$ and on~$\max_sV_s$ with~$\mathcal G_0$ (cells, facets per cell, time), with the pieces given in closed form, so that the opening of this section must except them from the LP.}
 
+\subsubsection{\jnew{Constrained switching}}\label{sec:apps-constrained}
+
+\paragraph{\jnew{A forbidden pattern.}}
+\towrite{the example of~\cite{gol2014finite} when mode~$1$ is never applied twice in a row: the exact sets on the constraint graph (\cref{thm:main}(c)) against those of a path-complete graph, whose verification set is sound and whose synthesis set is not (\cref{thm:main}(b)).}
+
+\paragraph{\jnew{Dwell time.}}\label{sec:apps-dwell}
 \towrite{a switched system under a dwell-time constraint, in which every mode is stable and alternation is not, solved exactly with~$\mathcal G=\mathcal G_c$ or one of its lifts (\cref{def:graph-simulation}).}
 
 \subsection{\jnew{Unstable switched systems}}\label{sec:apps-unstable}

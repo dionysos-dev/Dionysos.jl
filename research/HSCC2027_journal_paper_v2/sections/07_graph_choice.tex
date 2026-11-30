@@ -1,10 +1,10 @@
 \section{\jnew{Choice of the Graph}}\label{sec:graph-choice}
 
-\jnew{\Cref{thm:main} holds for every graph that carries a GLF, and the inclusions between its language and~$\mathcal L_c$ decide which problems it solves. This section shows how to choose the graph when the constraint is itself given by a graph (\cref{sec:graph-constraint}), and how the choice of its memory affects the geometry of the certificate (\cref{sec:graph-tradeoff}) and the relation of the quotient with the switched system (\cref{sec:memory-prediction}).}
+\jnew{\Cref{thm:main} holds for every graph that carries a GLF, and the inclusions between its language and~$\mathcal L_c$ decide which problems it solves. When the constraint is given by a graph, this graph and its lifts solve both problems exactly whenever they carry a GLF (\cref{sec:graph-constraint}). More memory can simplify the pieces, and on a family of systems in dimension~$n$ with~$n/2$ modes, pieces with~$2n$ facets each replace the single piece with at least~$n^2$ facets that every polyhedral CLF with the same contraction rate needs (\cref{sec:graph-tradeoff}). Under arbitrary switching, the quotient is bisimilar to the switched system when every node enables every mode, and otherwise it is only guaranteed to have the same behaviours (\cref{sec:memory-prediction}).}
 
-\subsection{\jnew{Graphs for a constraint graph}}\label{sec:graph-constraint}
+\subsection{\jnew{Constraint graphs and their lifts}}\label{sec:graph-constraint}
 
-\jnew{Let the constraint be given by a graph~$\mathcal G_c=(S_c,E_c)$ with initial nodes~$S_{c,0}$, so that $\mathcal L_c=\mathcal L(\mathcal G_c,S_{c,0})$, as for a dwell time (\cref{sec:apps-dwell}), and the current node of~$\mathcal G_c$ is called the \emph{constraint state}. Graphs are compared through the following relation.}
+\jnew{Let the constraint be given by a graph~$\mathcal G_c=(S_c,E_c)$ with initial nodes~$S_{c,0}$, so that $\mathcal L_c=\mathcal L(\mathcal G_c,S_{c,0})$, as for a dwell time (\cref{sec:apps-dwell}). Graphs are compared through the following relation.}
 
 \begin{definition}[\jnew{Simulation and lift, adapted from~\cite[Definition~3.1]{PJ:19}}]\label{def:graph-simulation}
 \jnew{Let~$\mathcal G=(S,E)$ and~$\mathcal G'=(S',E')$ be labelled graphs with initial nodes~$S_0$ and~$S_0'$. The graph~$\mathcal G'$ \emph{simulates}~$\mathcal G$ through a map~$\mu:S\to S'$ if~$\mu(S_0)\subseteq S_0'$ and~$(\mu(s),m,\mu(d))\in E'$ for every edge~$(s,m,d)\in E$. If moreover $\mathcal L(\mathcal G,S_0)=\mathcal L(\mathcal G',S_0')$, then~$\mathcal G$ is a \emph{lift} of~$\mathcal G'$.}
@@ -13,34 +13,97 @@
 \noindent\jnew{Equivalently, the graph of~$\mu$ is a simulation relation from~$\mathcal G$ to~$\mathcal G'$ (\cref{def:simulation}), for graphs seen as transition systems with inputs~$\langle M\rangle$ and a single observation.}
 
 \begin{lemma}[\jnew{Simulation of graphs, adapted from~\cite[Theorem~3.5]{PJ:19}}]\label{lem:graph-simulation}
-\jnew{Let~$\mathcal G'$ simulate~$\mathcal G$ through~$\mu$, as in \cref{def:graph-simulation}. Then $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L(\mathcal G',S_0')$, and for every $\{V'_{s'}\}_{s'\in S'}\in\mathrm{GLF}(\mathcal G',\mathcal A)$, the family~$\{V'_{\mu(s)}\}_{s\in S}$ is a GLF on~$\mathcal G$ for~$\mathcal A$ with the same contraction rate.}
+\jnew{Let~$\mathcal G'$ simulate~$\mathcal G$ through~$\mu$, as in \cref{def:graph-simulation}. Then $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L(\mathcal G',S_0')$, and $\{V'_{\mu(s)}\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$, with the same contraction rate, for every $\{V'_{s'}\}_{s'\in S'}\in\mathrm{GLF}(\mathcal G',\mathcal A)$.}
 \end{lemma}
 
 \begin{proof}
 \jnew{The map~$\mu$ sends every path of~$\mathcal G$ from~$S_0$ to a path of~$\mathcal G'$ from~$S_0'$ with the same label, which gives the inclusion. Let~$\gamma$ be the contraction rate of~$\{V'_{s'}\}_{s'\in S'}$. For an edge~$(s,m,d)\in E$, the inequality~\eqref{eq:pclf-decrease} of the edge~$(\mu(s),m,\mu(d))\in E'$ reads $V'_{\mu(d)}(A_mx)\le\gamma V'_{\mu(s)}(x)$ for every~$x\in\mathbb R^n$, which is the inequality of~$(s,m,d)$ for~$\{V'_{\mu(s)}\}_{s\in S}$.}
 \end{proof}
 
-\noindent\jnew{By \cref{lem:graph-simulation}, a graph that simulates~$\mathcal G_c$ has a language that contains~$\mathcal L_c$, as \cref{thm:main}(b) requires, and a graph that~$\mathcal G_c$ simulates has a language contained in~$\mathcal L_c$, as \cref{thm:main}(a) requires, which is the only case left when~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$ (\cref{rem:unstable}). The graph~$\mathcal G_c$ satisfies both inclusions, so that, whenever it carries a GLF, \cref{thm:main}(c) solves both problems exactly on it, and it carries a polyhedral one whenever $\rho(\mathcal A,\mathcal L(\mathcal G_c))<1$ (\cref{rem:glf-converse}). With~$\mathcal G=\mathcal G_c$, the graph node is the constraint state, which the controller of \cref{prop:exact} keeps as memory. If moreover~$\mathcal G_c$ is deterministic and~$S_{c,0}$ is a singleton, the node reached by a word~$w$ from~$S_{c,0}$ is unique and enables exactly the modes~$m$ with~$wm\in\mathcal L_c$, so that the quotient is bisimilar to~$\widehat{\mathcal T}^c$ (\cref{cor:plant-bisimulation}) and the constraint state replaces the switching history of~$\mathcal T^c$. A graph that simulates~$\mathcal G_c$ solves no more than~$\mathcal G_c$, since by \cref{lem:graph-simulation} every GLF on it gives a GLF on~$\mathcal G_c$ with the same pieces, and~$\mathcal G_c$ then solves both problems exactly, possibly with a larger quotient.}
+\noindent\jnew{By \cref{lem:graph-simulation}, a graph that simulates~$\mathcal G_c$ has a language that contains~$\mathcal L_c$, as \cref{thm:main}(b) requires, and a graph that~$\mathcal G_c$ simulates has a language contained in~$\mathcal L_c$, as \cref{thm:main}(a) requires, which is the only case left when~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$ (\cref{rem:unstable}). The graph~$\mathcal G_c$ satisfies both inclusions, so that, whenever it carries a GLF, \cref{thm:main}(c) solves both problems exactly on it, and it carries a polyhedral one whenever $\rho(\mathcal A,\mathcal L(\mathcal G_c))<1$ (\cref{rem:glf-converse}). A graph that simulates~$\mathcal G_c$ solves no more than~$\mathcal G_c$, since by \cref{lem:graph-simulation} every GLF on it gives a GLF on~$\mathcal G_c$ with the same pieces, on which both problems are solved exactly, possibly with a larger quotient.}
 
-\jnew{Conversely, \cref{thm:main}(c) applies as well to each lift of~$\mathcal G_c$, whose language is~$\mathcal L_c$. For~$k\in\mathbb N_{>0}$, consider the graph whose nodes are the paths of~$\mathcal G_c$ with at most~$k$ edges, a path without edges being a node of~$\mathcal G_c$, whose initial nodes are those of~$S_{c,0}$, and whose edges labelled~$m$ go from each path ending at a node~$s$ to its extension by an edge~$(s,m,d)\in E_c$, truncated to its last~$k$ edges. Its node records the last~$k$ edges, and it is a lift of~$\mathcal G_c$, since~$\mathcal G_c$ simulates it through the map that sends a path to its last node, and every path of~$\mathcal G_c$ from~$S_{c,0}$ is the image of a path of this graph from the same initial node and with the same label. Lifts of this kind are used in~\cite{PEDJ:16} to sharpen stability certificates.}
+\jnew{With~$\mathcal G=\mathcal G_c$, the controller of \cref{prop:exact} keeps the node of~$\mathcal G_c$ as memory. If moreover~$\mathcal G_c$ is deterministic and~$S_{c,0}$ is a singleton, the node reached by a word~$w$ from~$S_{c,0}$ is unique and enables exactly the modes~$m$ with~$wm\in\mathcal L_c$, so that the quotient is bisimilar to~$\widehat{\mathcal T}^c$ (\cref{cor:plant-bisimulation}) and the node of~$\mathcal G_c$ replaces the switching history of~$\mathcal T^c$.}
 
-\jnew{Under arbitrary switching, $\mathcal L_c=\langle M\rangle^*=\mathcal L(\mathcal G_0)$. The GLFs on~$\mathcal G_0$ are the CLFs, and~$\mathcal G_0$ simulates every graph through the map onto its node, so that its lifts are the graphs~$\mathcal G$ with $\mathcal L(\mathcal G,S_0)=\langle M\rangle^*$, among them the path-complete graphs with~$S_0=S$. With~$\mathcal G_c=\mathcal G_0$, the paths with~$k$ edges in the lift above are the words of length~$k$, and they form the De Bruijn graph of order~$k$. The graph~$\mathcal G_0$ gives the construction of~\cite{gol2014finite} (\cref{rem:gol}), and \cref{sec:apps-arbitrary} compares it with path-complete graphs, the setting of~\cite{ACDGJR:27}.}
+\jnew{\Cref{thm:main}(c) applies as well to each lift of~$\mathcal G_c$, whose language is~$\mathcal L_c$. For instance, the graph whose node records the path of~$\mathcal G_c$ followed so far, truncated to its last~$k$ edges, is a lift of~$\mathcal G_c$, and lifts of this kind give the path-dependent Lyapunov functions of~\cite{PEDJ:16}.}
+
+\jnew{Under arbitrary switching, $\mathcal L_c=\langle M\rangle^*=\mathcal L(\mathcal G_0)$. The GLFs on~$\mathcal G_0$ are the CLFs, and~$\mathcal G_0$ simulates every graph through the map onto its node, so that its lifts are the graphs~$\mathcal G$ with $\mathcal L(\mathcal G,S_0)=\langle M\rangle^*$, among them the path-complete graphs with~$S_0=S$, such as the De Bruijn graphs and their duals. The graph~$\mathcal G_0$ gives the construction of~\cite{gol2014finite} (\cref{rem:gol}), and \cref{sec:apps-arbitrary} compares it with path-complete graphs, the setting of~\cite{ACDGJR:27}.}
 
 \subsection{\jnew{Memory versus geometry}}\label{sec:graph-tradeoff}
 
-\jnew{By \cref{lem:graph-simulation}, a lift carries every GLF of the graph it lifts, with the same pieces, and it may carry GLFs with simpler pieces or a smaller contraction rate. More memory can thus buy simpler geometry, at the price of more nodes, and the size of the quotient depends on both (\cref{sec:complexity}).}
+\jnew{By \cref{lem:graph-simulation}, a lift carries every GLF of the graph it lifts, with the same pieces, and it may carry GLFs with simpler pieces or a smaller contraction rate. More memory can thus buy simpler geometry, at the price of more nodes. In the bound of \cref{prop:size}, the number of nodes is a factor and the contraction rate enters through the number~$N$ of slices, while the facets of the pieces set the cost of each cell (\cref{sec:polyhedral}).}
 
-\towrite{a family of systems, the rotation family, on which the trade-off between memory and geometry is exact.}
+\jnew{A family of systems makes this trade exact. Let~$n\ge2$ be even, let~$M\ge2$ and~$\theta:=\pi/(2M)$, let~$U\in\mathbb R^{n\times n}$ be block diagonal with~$n/2$ blocks equal to the rotation~$R_\theta$ of the plane by the angle~$\theta$, and let~$A_m:=\alpha U^{m-1}$ for~$m\in\langle M\rangle$, with~$\alpha\in(0,1)$. Let~$\mathcal G_M$ be the graph with nodes~$s\in\{0,\dots,M-1\}$ and edges~$(s,m,s+m-1\bmod M)$ (\cref{fig:rotation-graph} for~$M=4$), whose node is the exponent of~$U$ applied so far, modulo~$M$, and let~$V_s(x):=\|U^{-s}x\|_\infty$, whose unit ball is the cube~$[-1,1]^n$ rotated by~$U^s$. Since~$U^M$ rotates each plane by~$\pi/2$, which leaves the cube invariant, this is the cube rotated by the whole rotation applied so far, so that the orientation is carried by the node rather than by the geometry of the piece.}
+
+\begin{figure}[t]
+    \jnewfloat
+    \centering
+    \begin{subfigure}[b]{0.56\linewidth}
+        \centering
+        \begin{tikzpicture}[
+            every node/.style={font=\small},
+            node/.style={circle, draw, thick, minimum size=0.7cm, inner sep=0pt},
+            edge/.style={-{Latex[length=2mm]}, thick},
+            lab/.style={fill=white, inner sep=1pt}
+        ]
+        \node[node] (s0) at (-1.2, 1.2) {$0$};
+        \node[node] (s1) at ( 1.2, 1.2) {$1$};
+        \node[node] (s2) at ( 1.2,-1.2) {$2$};
+        \node[node] (s3) at (-1.2,-1.2) {$3$};
+        \draw[edge] (s0) to[out=110,in=160,looseness=7] node[above left=-2pt] {$1$} (s0);
+        \draw[edge] (s1) to[out=20,in=70,looseness=7] node[above right=-2pt] {$1$} (s1);
+        \draw[edge] (s2) to[out=-70,in=-20,looseness=7] node[below right=-2pt] {$1$} (s2);
+        \draw[edge] (s3) to[out=-160,in=-110,looseness=7] node[below left=-2pt] {$1$} (s3);
+        \foreach \a/\b in {s0/s1, s1/s2, s2/s3, s3/s0} {
+            \draw[edge, bend left=14] (\a) to node[lab] {$2$} (\b);
+            \draw[edge, bend left=14] (\b) to node[lab] {$4$} (\a);
+        }
+        \draw[edge, bend left=10] (s0) to node[lab, pos=0.3] {$3$} (s2);
+        \draw[edge, bend left=10] (s2) to node[lab, pos=0.3] {$3$} (s0);
+        \draw[edge, bend left=10] (s1) to node[lab, pos=0.3] {$3$} (s3);
+        \draw[edge, bend left=10] (s3) to node[lab, pos=0.3] {$3$} (s1);
+        \end{tikzpicture}
+        \caption{}
+        \label{fig:rotation-graph}
+    \end{subfigure}%
+    \hfill%
+    \begin{subfigure}[b]{0.4\linewidth}
+        \centering
+        \begin{tikzpicture}[scale=1.05]
+        \fill[gray!35] ({cos(22.5)/cos(22.5)}, {sin(22.5)/cos(22.5)})
+            \foreach \k in {1,...,7} { -- ({cos(22.5+45*\k)/cos(22.5)}, {sin(22.5+45*\k)/cos(22.5)}) } -- cycle;
+        \draw[green!50!black, dashed, thick] (-1,-1) rectangle (1,1);
+        \draw[blue, dashed, thick, rotate=45] (-1,-1) rectangle (1,1);
+        \end{tikzpicture}
+        \caption{}
+        \label{fig:rotation-pieces}
+    \end{subfigure}
+    \caption{\jnew{The rotation family: (a) the graph~$\mathcal G_4$, in which mode~$m$ leads from node~$s$ to node~$s+m-1\bmod4$, and (b) for~$n=M=2$, the square piece of node~$0$ (green, dashed), the diamond piece of node~$1$ (blue, dashed) and the unit ball of the induced CLF~$\max_sV_s$ (grey), an octagon, with the eight facets that every polyhedral CLF with rate~$\alpha$ needs (\cref{prop:rotation}).}}
+    \label{fig:rotation}
+\end{figure}
+
+\begin{proposition}[\jnew{Rotation family}]\label{prop:rotation}
+\jnew{With~$\mathcal G_M$ and~$\{V_s\}$ as above, the following holds.}
+\begin{enumerate}[label=(\alph*)]
+\item \jnew{The graph~$\mathcal G_M$ is complete and co-complete, hence a lift of~$\mathcal G_0$, and~$\{V_s\}\in\mathrm{GLF}(\mathcal G_M,\mathcal A)$ is polyhedral, with contraction rate~$\alpha$ and~$2n$ facets per piece.}
+\item \jnew{Every polyhedral CLF with contraction rate~$\alpha$ has at least~$2Mn$ facets, and the induced CLF~$\max_sV_s$ has exactly~$2Mn$ facets, its unit ball being a product of~$n/2$ regular~$4M$-gons.}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\jnew{(a) Since~$U^M$ leaves the cube~$[-1,1]^n$ invariant,~$V_s$ depends only on~$s$ modulo~$M$, and $V_{s+m-1}(A_mx)=\alpha\|U^{-(s+m-1)}U^{m-1}x\|_\infty=\alpha V_s(x)$ for every edge. Each node has exactly one outgoing edge labelled~$m$, towards~$s+m-1$, and one incoming edge labelled~$m$, from~$s-m+1$. Every word thus labels a path from every node, so that~$\mathcal G_M$ is a lift of~$\mathcal G_0$ for every nonempty set of initial nodes (\cref{def:graph-simulation}). Each sublevel set of~$V_s$ is a rotated cube, with~$2n$ facets. (b) Let~$V$ be a polyhedral CLF with contraction rate~$\alpha$. Since~$A_2=\alpha U$, homogeneity gives~$V(Ux)\le V(x)$ for every~$x$, and since~$U^{4M}=I_n$, the chain $V(x)=V(U^{4M}x)\le\dots\le V(Ux)\le V(x)$ makes~$V$ invariant under~$U$. The outer normals of the facets of its unit ball thus form a set invariant under~$U$, in which the orbit of a normal~$\nu$ has~$4M$ elements, since no rotation by an angle outside~$2\pi\mathbb Z$ fixes a nonzero vector of a plane. This orbit spans at most two dimensions, since $U^t\nu=\cos(t\theta)\nu+\sin(t\theta)U^M\nu$, whereas the normals of a bounded polytope with the origin in its interior span~$\mathbb R^n$. At least~$n/2$ orbits are thus needed, hence at least~$2Mn$ facets. The graph~$\mathcal G_M$ is co-complete, so that~$\max_sV_s$ is a CLF with rate~$\alpha$ (\cref{th:induced_common}). Its unit ball~$\bigcap_sU^s[-1,1]^n$ is the product over the~$n/2$ planes of the polygon~$\bigcap_sR_{s\theta}[-1,1]^2$, whose~$4M$ facets have their outer normals at the angles~$t\theta$,~$t\in\{0,\dots,4M-1\}$, and lie at distance one from the origin, so that it is a regular~$4M$-gon.}
+\end{proof}
+
+\noindent\jnew{On this family and at the rate~$\alpha$, memory thus replaces geometry exactly. The GLF of \cref{prop:rotation}(a) splits among its~$M$ nodes, with~$2n$ facets each, the~$2Mn$ facets that every polyhedral CLF needs in a single piece (\cref{prop:rotation}(b)). With~$M=n/2$ modes, each piece has a number of facets linear in the dimension,~$2n$, against~$n^2$ for every polyhedral CLF, at the price of~$n/2$ nodes. \Cref{alg:pclf-bisimulation} then works on~$M$ slice decompositions, bounded by hyperplanes in~$2n$ facet directions, instead of one bounded by hyperplanes in~$2Mn$ directions, and \cref{sec:apps-arbitrary} compares the two constructions with regions. The memory that removes the facets follows the rotations of the system, so that the best graph depends on this structure.}
 
 \subsection{\jnew{Memory and prediction}}\label{sec:memory-prediction}
 
-\jnew{The memory may also record past modes, as in the De Bruijn graph, or predict future ones, as in its dual~\cite{DRJ_2024}, and the structure of the graph decides how close the quotient is to the switched system and which of the following terminal sets is forward invariant. For the level~$\Gamma$ of~\eqref{Eq:DefnLiftedTerminalSet},} define
+\jnew{The memory may also record past modes, as in the De Bruijn graph, or predict future ones, as in its dual~\cite{DRJ_2024}. The structure of the graph then decides how close the quotient is to the switched system, and which of the following terminal sets is forward invariant. For the level~$\Gamma$ of~\eqref{Eq:DefnLiftedTerminalSet},} define
     \begin{equation} \label{Eq:Defn_D1_and_D2}
     \jnew{\mathcal D_1 ~:=~ \bigcap_{s\in S} \mathcal P_\Gamma^{(s)} ~\text{ and }~ \mathcal D_2 ~:=~ \bigcup_{s\in S} \mathcal P_\Gamma^{(s)}}.
     \end{equation}
-\jnew{The projection of~$\mathcal D^a$} onto \jnew{$\mathbb R^n$} coincides with~$\mathcal D_2$, while~$\mathcal D_1$ is recovered as the subset of states that belong to every augmented terminal region. Although~$\mathcal D_1$ and~$\mathcal D_2$ need not be forward invariant, stronger graph structures give stronger invariance.
+\jnew{The projection of~$\mathcal D^a$} onto \jnew{$\mathbb R^n$} coincides with~$\mathcal D_2$, while~$\mathcal D_1$ is recovered as the subset of states that belong to every augmented terminal region.
 
-\begin{proposition}[\jnew{Memory and prediction}] \label{prop:D1D2-invariance}
+\begin{proposition}[\jnew{Complete and co-complete graphs}] \label{prop:D1D2-invariance}
     \jnew{Let~$\mathcal L_c=\langle M\rangle^*$,~$S_0=S$, and~$\mathcal D_1$ and~$\mathcal D_2$ be as in~\eqref{Eq:Defn_D1_and_D2}.}
 
     \begin{enumerate}[label=(\alph*)]
@@ -56,4 +119,4 @@
     \jnew{Complete and co-complete graphs are path-complete, so that~$(\mathcal G,\{V_s\}_{s\in S})$ is then a PCLF.} By Theorem~\ref{th:induced_common}, complete graphs induce the CLF~$\min_{s\in S} V_s$, whose sublevel sets coincide with~$\mathcal D_2$ and are forward invariant. Likewise, co-complete graphs induce the CLF~$\max_{s\in S}V_s$, whose sublevel sets coincide with~$\mathcal D_1$. \jnew{In~(a), every node has an outgoing edge with every label, which is the additional condition of \cref{thm:relations}(c), and $\mathcal L(\mathcal G,S)=\langle M\rangle^*=\mathcal L_c$, so that \cref{cor:plant-bisimulation} gives the bisimulation.}
 \end{proof}
 
-\noindent\jnew{The additional condition of \cref{thm:relations}(c) fails when a node enables a single mode, as in the dual of the De Bruijn graph, for which \cref{cor:plant-bisimulation} gives only the equality of the behaviours from each state.}
+\noindent\jnew{Complete and co-complete graphs with~$S_0=S$ are both lifts of~$\mathcal G_0$, on which \cref{thm:main}(c) solves both problems exactly whenever they carry a GLF, but only the former satisfy the additional condition of \cref{thm:relations}(c) in general. In the dual of the De Bruijn graph, each node enables only the mode that it predicts next, so that the controller commits to its next~$k$ modes, and \cref{cor:plant-bisimulation} gives only the equality of the behaviours from each state.}

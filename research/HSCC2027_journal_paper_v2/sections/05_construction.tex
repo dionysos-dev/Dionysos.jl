@@ -134,7 +134,7 @@ We first establish the correctness of the refinement step before the termination
 \begin{proof}
     The proof is by induction on~$i$. For~$i=0$,~$\jnew{\mathcal P^a_{\tau_0}}=\mathcal D^{a}$, whose cells are the slice-$0$ cells~$\mathcal S_0^{(s)}\times\{s\}$,~$s\in S$, all observed~\jnew{$\pi_\emptyset$}. For every edge~$(s,m,d)\in E$, the~$m$-successors of~$\mathcal S_0^{(s)}\times\{s\}$ lie in~$\mathcal S_0^{(d)}\times\{d\}$ by Lemma~\ref{lem:augmented-sublevel}, which is the transition added at line~4\jnew{. Hence} the partition induces a bisimulation on~\jnew{$\mathcal T^a|_{\mathcal D^a}$}.
 
-    Assume the claim holds for~$i-1$. A cell of slice~$j$ is split only as a source, during iterations~$0,\dots,j-1$, so the cells of~$\jnew{\mathcal P^a_{\tau_{i-1}}}$ are final after iteration~$i-2$ and untouched afterwards: the induction hypothesis applies to them unchanged, and for every node~$d$ they partition~\jnew{$\mathcal P_{\tau_{i-1}}^{(d)}$}. By~\cref{lem:slice-decrease},~$A_m$ maps every cell of slice~$i$ at node~$s$ into~\jnew{$\mathcal P_{\tau_{i-1}}^{(d)}$} for each edge~$(s,m,d)$, and during iteration~$j\le i-1$ ~\cref{alg:pclf-bisimulation} splits it against the pre-images of all final cells of slice~$j$ at~$d$. By~\cref{lem:refine-validity}, every point of a final cell of slice~$i$ therefore has, for each edge, its successor in the same cell of~$\jnew{\mathcal P^a_{\tau_{i-1}}}$. With observation preservation, this is a bisimulation on~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_i}}$}.
+    Assume the claim holds for~$i-1$. A cell of slice~$j$ is split only as a source, during iterations~$0,\dots,j-1$, so the cells of~$\jnew{\mathcal P^a_{\tau_{i-1}}}$ are final after iteration~$i-2$ and untouched afterwards: the induction hypothesis applies to them unchanged, and for every node~$d$ they partition~\jnew{$\mathcal P_{\tau_{i-1}}^{(d)}$}. By~\cref{lem:slice-decrease},~$A_m$ maps every cell of slice~$i$ at node~$s$ into~\jnew{$\mathcal P_{\tau_{i-1}}^{(d)}$} for each edge~$(s,m,d)$, and during iteration~$j\le i-1$,~\cref{alg:pclf-bisimulation} splits it against the pre-images of all final cells of slice~$j$ at~$d$. By~\cref{lem:refine-validity}, every point of a final cell of slice~$i$ therefore has, for each edge, its successor in the same cell of~$\jnew{\mathcal P^a_{\tau_{i-1}}}$. With observation preservation, this is a bisimulation on~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_i}}$}.
 \end{proof}
 
 \begin{theorem}[Finite augmented bisimulation] \label{thm:bisimulation-construction}
@@ -167,4 +167,28 @@ A second optimisation uses two facts: the states at a node partition it, so dist
 
 \subsection{\jnew{Size of the quotient}}\label{sec:complexity}
 
-\towrite{the size of the quotient in terms of the dimension, the contraction rate, the facets of the pieces and the language of the graph.}
+\noindent\jnew{The quotient~$\mathcal Q$ has one state per cell of the final partition~$P_N^a$ of \cref{alg:pclf-bisimulation}, and these cells are characterised as follows.}
+
+\begin{lemma}[\jnew{Cells of the quotient}]\label{lem:cells}
+\jnew{Two states~$(x,s)$ and~$(x',s)$ of~$\mathcal X^a$ at the same node lie in the same cell of~$P_N^a$ if and only if they lie in the same cell of~$P_0^a$ and, for every edge~$(s,m,d)\in E$, the states~$(A_mx,d)$ and~$(A_mx',d)$ lie in the same cell of~$P_N^a$.}
+\end{lemma}
+
+\begin{proof}
+\jnew{Since the algorithm only refines, a cell of~$P_N^a$ lies in a single cell of~$P_0^a$. Let~$q$ be a cell of~$P_N^a$ at node~$s$, in slice~$i\ge1$, and let~$(s,m,d)\in E$. By \cref{lem:slice-decrease}, the successors of the states of~$q$ along this edge lie in~$\mathcal P^{(d)}_{\tau_{i-1}}$, which the final cells of slices~$0$ to~$i-1$ at~$d$ partition, and~$q$ was split against the pre-image of each of them, which was final when processed. By \cref{lem:refine-validity}, these successors therefore lie in a single cell. If~$q$ lies in slice~$0$, its successors lie in slice~$0$ at~$d$ by~\eqref{eq:sublevel-propagation}, which is a single cell, since it meets no region and the algorithm splits only cells of higher slices. This proves the direct implication. Conversely, \cref{alg:refine-edge} separates two states of a cell only when exactly one of them reaches its target~$q'$ through the edge, and~$q'$ is final when processed, so that two states that share their cell of~$P_0^a$ and, along every edge, the cell of their successors are never separated.}
+\end{proof}
+
+\begin{proposition}[\jnew{Number of cells, adapted from~\cite[Theorem~5.1]{gol2014finite}}]\label{prop:size}
+\jnew{Let~$r:=|P_R|$, let~$e\ge1$ be the largest number of edges leaving a node of~$\mathcal G$, and, for~$i=0,\dots,N$, let~$p_i$ be the largest number of cells of~$P_N^a$ at one node~$s$ contained in~$\mathcal P^{(s)}_{\tau_i}\times\{s\}$. Then~$p_0=1$,
+\[
+    p_i ~\le~ (r+1)^{\sum_{j=0}^{i-1}e^j},\qquad i=1,\dots,N,
+\]
+and~$\mathcal Q$ has at most~$|S|\,p_N$ states.}
+\end{proposition}
+
+\begin{proof}
+\jnew{The cell of slice~$0$ at a node is the only one in~$\mathcal P^{(s)}_{\tau_0}\times\{s\}$, so that~$p_0=1$. For~$i\ge1$, \cref{lem:cells} maps every cell of slice~$i$ at node~$s$ injectively to its cell of~$P_0^a$, among at most~$r$, and to the cells of its successors along the at most~$e$ edges leaving~$s$, each among the at most~$p_{i-1}$ cells contained in~$\mathcal P^{(d)}_{\tau_{i-1}}\times\{d\}$ (\cref{lem:slice-decrease}). Hence slice~$i$ has at most~$r\,p_{i-1}^e$ cells at each node, and $p_i\le p_{i-1}+r\,p_{i-1}^e\le(r+1)\,p_{i-1}^e$, since~$p_{i-1}\ge1$. Induction on~$i$ gives the bound, and~$\mathcal P^a_{\tau_N}=\mathcal X^a$ gives at most~$p_N$ cells per node.}
+\end{proof}
+
+\noindent\jnew{By \cref{lem:cells} and induction on the slices, every partition that refines~$P_0^a$ and sends, along every edge, all the states of a cell into a single cell refines~$P_N^a$, which is thus the coarsest such partition, as for a common Lyapunov function~\cite[Remark~5.1]{gol2014finite}. The bound of \cref{prop:size} is a worst case, doubly exponential in~$N$ when~$e\ge2$. Like~\cite[Theorem~5.1]{gol2014finite}, it counts every combination of an initial cell and of successor cells without using the dynamics, and it is therefore very conservative. For system~\eqref{Eq:AdditionalNumericalExp}, with~$N=8$ and no region, it allows more than~$10^{76}$ cells per node, whereas the quotients of \cref{Tab:exp3_results} have fewer than~$4000$ cells.}
+
+\jnew{The contraction rate enters through~$N$, which grows like~$1/\log(1/\gamma)$ as~$\gamma\to1$, by~\eqref{eq:N}. Memory enters through the number of nodes and through~$e$. A deterministic graph has~$e\le M$, like~$\mathcal G_0$, for which \cref{prop:size} is~\cite[Theorem~5.1]{gol2014finite}, whereas a nondeterministic graph may have~$e>M$. The number of facets of the pieces does not enter the bound, but it enters the complexity of the continuous projection of each cell, hence the cost of every operation (\cref{sec:polyhedral}).}
