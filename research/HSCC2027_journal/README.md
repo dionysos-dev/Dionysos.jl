@@ -29,3 +29,25 @@ code, and its figure to `results/fig_<script>.png`.
 the certificate search with the template of the conference experiments (`research/HSCC2027`), the
 construction and timing of a quotient, the solution of the specification, the projection of
 certified cells onto the plant at the points of a probe grid, and the figure helpers.
+
+## Figures of the paper
+
+`figures/` draws the generated figures of the paper in `../HSCC2027_journal_paper_v2`, into its
+`Figures/` and `Tikz/`, or into the folder given by `FIGURES_OUT`:
+
+```
+julia --project=. figures/run_figures.jl
+```
+
+| script | figure | writes |
+| :--- | :--- | :--- |
+| `figures/fig_running_sets.jl` | 3(a) | `Tikz/running_sets.tex` |
+| `figures/fig_running_3d.jl` | 3(b), 3(c) | `Figures/running_quotient_3d.png`, `Figures/running_won_3d.png` |
+| `figures/fig_running_solution.jl` | 4 | `Figures/running_synthesis.png`, `Figures/running_verification.png` |
+| `figures/fig_experiments.jl` | 6 to 9 | `Tikz/glb_sets.tex`, `Figures/glb_*`, `Figures/pd_*` |
+| `figures/fig_unstable.jl` | 10 | `Figures/running_unstable.png` |
+
+Figures 1, 2 and 5 are drawn by hand in the paper's `Tikz/`. The scripts read the quotients from
+`cache/` and build those missing (that of `fig_unstable.jl` takes about an hour), and
+`fig_experiments.jl` reads the conference quotients from `research/HSCC2027/cache`, which
+`research/HSCC2027/run_all.jl` writes. `figures/figure_utils.jl` holds their shared helpers.
