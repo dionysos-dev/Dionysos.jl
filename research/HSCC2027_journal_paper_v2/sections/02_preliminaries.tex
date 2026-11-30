@@ -43,7 +43,7 @@ In this section, we briefly recall standard notions on \jnew{\emph{languages}, \
 \noindent \jnew{Equivalently,} every finite sequence over~$\langle M\rangle$ appears as the sequence of edge labels along some path in~$\mathcal G$. The simplest path-complete graph consists of a single node with one self-loop per mode, as illustrated in~\cref{Fig:CLFgraph}\jnew{, and we denote it by~$\mathcal G_0$~\cite{VD_2024}}. More generally, many different graph structures (see~\cref{fig:common-vs-pclf-graph}) can be used. In particular, each of the following two graph properties implies path-completeness~\cite{philippe2018path}.
 
 \begin{definition}[Complete and co-complete graphs {\cite[Definition~III.2]{philippe2018path}}]
-    A \jnew{labelled graph}~$\mathcal G=(S,E)$ is \emph{complete} if, for every node~$s\in S$ and every mode~$m\in\langle M\rangle$, there exists~$d \in S$ such that~$(s,m,d)\in E$. It is \emph{co-complete} if, for every node~$d\in S$ and every mode~$m\in\langle M\rangle$, there exists~$s \in S$ such that~$(s,m,d)\in E$.
+    A \jnew{labelled graph}~$\mathcal G=(S,E)$ is \emph{complete} if \jnew{every node has an outgoing edge labelled~$m$ for every~$m\in\langle M\rangle$}. It is \emph{co-complete} if \jnew{every node has an incoming edge labelled~$m$ for every~$m\in\langle M\rangle$}.
 \end{definition}
 
 \noindent\jnew{The \emph{De Bruijn graph} of order~$k\ge1$~\cite{deBruijn_1946,VD_2024} has the words of length~$k$ as nodes, and an edge $(w_1\cdots w_k,\,m,\,w_2\cdots w_km)$ from every node~$w_1\cdots w_k$ for every mode~$m$. Its node records the last~$k$ modes, and it is complete and deterministic. Its \emph{dual}, obtained by reversing every edge, is co-complete, and its node records the next~$k$ modes. The graphs of \cref{Fig:CompleteGraph,Fig:CoCompleteGraph} are the De Bruijn graph of order~$1$ on~$\langle 2\rangle$ and its dual.}
@@ -60,10 +60,10 @@ We consider \emph{discrete-time linear switched systems} of the form
 where~$x(k)\in\mathbb R^n$ is the state, $\sigma:\mathbb N\to\langle M\rangle$ is \jnew{a} \emph{switching signal} selecting, at each time~$k \in \mathbb N$, the active dynamics~$A_{\sigma(k)}$ from the finite family of~$n$-dimensional matrices $\mathcal A=\{A_1,\dots,A_M\} \subseteq \mathbb R^{n\times n}$. \jnew{This family is fixed throughout the paper.} For an initial condition~$x_0$ and switching signal~$\sigma$, we denote the corresponding \emph{trajectory} starting at~$x_0$ following~$\sigma$ and evaluated at time~$k \in \mathbb N$ by~$x(k;x_0,\sigma)$. \jnew{Following~\cite{VD_2024}, a switching signal is an infinite word over~$\langle M\rangle$, and a constraint on the switching is a language. For a word~$w=w_1\cdots w_k$, we write~$A_w:=A_{w_k}\cdots A_{w_1}$, with~$A_\epsilon:=I_n$, so that $x(k;x_0,\sigma)=A_{\sigma(0)\cdots\sigma(k-1)}x_0$.}
 
 \begin{definition}[\jnew{Constrained switched linear system~\cite{PEDJ:16,VD_2024}}]\label{def:constrained-system}
-\jnew{A \emph{constrained switched linear system} is a pair~$(\mathcal A,\mathcal L_c)$ of the family~$\mathcal A$ and a language $\mathcal L_c\subseteq\langle M\rangle^*$. Its trajectories are those of~\eqref{eq:switched-system} under the switching signals admissible for~$\mathcal L_c$. We also call~$(\mathcal A,\mathcal L_c)$ a \emph{switched system}, and the case~$\mathcal L_c=\langle M\rangle^*$ is \emph{arbitrary switching}.}
+\jnew{A \emph{constrained switched linear system} is a pair~$(\mathcal A,\mathcal L_c)$ of the family~$\mathcal A$ and a language~$\mathcal L_c$. Its trajectories are those of~\eqref{eq:switched-system} under the switching signals admissible for~$\mathcal L_c$. We also call~$(\mathcal A,\mathcal L_c)$ a \emph{switched system}, and the case~$\mathcal L_c=\langle M\rangle^*$ is \emph{arbitrary switching}.}
 \end{definition}
 
-\noindent\jnew{A set~$\mathcal S\subseteq\mathbb R^n$ is \emph{forward invariant} for~$(\mathcal A,\mathcal L)$ if~$x(k;x_0,\sigma)\in\mathcal S$ for every~$x_0\in\mathcal S$, every~$\sigma$ admissible for~$\mathcal L$ and every~$k\in\mathbb N$. Under arbitrary switching, this means~$A_m\mathcal S\subseteq\mathcal S$ for every~$m\in\langle M\rangle$.}
+\noindent\jnew{A set~$\mathcal Y\subseteq\mathbb R^n$ is \emph{forward invariant} for~$(\mathcal A,\mathcal L)$ if~$x(k;x_0,\sigma)\in\mathcal Y$ for every~$x_0\in\mathcal Y$, every~$\sigma$ admissible for~$\mathcal L$ and every~$k\in\mathbb N$. Under arbitrary switching, this means~$A_m\mathcal Y\subseteq\mathcal Y$ for every~$m\in\langle M\rangle$.}
 
 \begin{definition}[\jnew{Stability over a language~\cite[Definition~1.8]{VD_2024}}]\label{def:stability}
 \jnew{The family~$\mathcal A$ is} \emph{stable \jnew{over a language~$\mathcal L$}} if there exists a constant~$K>0$ such that\jnew{~$\|x(k;x_0,\sigma)\|\le K\|x_0\|$ for every~$x_0\in\mathbb R^n$, every switching signal~$\sigma$ admissible for~$\mathcal L$ and every~$k\in\mathbb N$. It is \emph{asymptotically stable over~$\mathcal L$} if, moreover,~$x(k;x_0,\sigma)\to0$ as~$k\to\infty$ for every such~$x_0$ and~$\sigma$.}
@@ -83,13 +83,13 @@ and the \emph{joint spectral radius} is $\rho(\mathcal A):=\rho(\mathcal A,\lang
 
 Graph-based Lyapunov functions provide one of the most general Lyapunov frameworks for certifying stability of switched systems~\cite{AJPR:14}. They associate a Lyapunov function with each node of a \jnew{labelled graph~$\mathcal G=(S,E)$~\cite{DRJ_2024}}.
 
-\begin{definition}[\jnew{Graph-based Lyapunov function~\cite{DRJ_2024}}]
+\begin{definition}[\jnew{Graph-based Lyapunov function~\cite{DRJ_2024}, with the notation of~\cite[Definition~6.12]{VD_2024}}]
 \label{def:glf}
     Let~$\gamma\in(0,1)$ \jnew{and let~$\mathcal G=(S,E)$ be a labelled graph. A \emph{graph-based Lyapunov function (GLF) on~$\mathcal G$ for~$\mathcal A$} with contraction rate~$\gamma$ is a family} $\{V_s:\mathbb R^n\to\mathbb R_{\ge0}\}_{s \in S}$ \jnew{of} continuous\jnew{,} positive definite \jnew{and radially unbounded} functions satisfying the following Lyapunov inequalities:
     \begin{equation} \label{eq:pclf-decrease}
     \forall (s,m,d)\in E,~ \forall x\in\mathbb R^n:~V_d(A_mx)~\leq~\gamma \, V_s(x).
     \end{equation}
-    \jnew{We write $\mathrm{GLF}(\mathcal G,\mathcal A)$ for the set of GLFs on~$\mathcal G$ for~$\mathcal A$, of any contraction rate, after the notation of~\cite[Definition~6.12]{VD_2024}.}
+    \jnew{We write $\mathrm{GLF}(\mathcal G,\mathcal A)$ for the set of GLFs on~$\mathcal G$ for~$\mathcal A$, of any contraction rate.}
 \end{definition}
 
 \noindent Writing
@@ -102,28 +102,20 @@ each inequality~\eqref{eq:pclf-decrease} is equivalent to
 \end{equation}
 which provides a geometric interpretation in terms of propagation of sublevel sets.
 
-\begin{theorem}[\jnew{\cite{AJPR:14,Thesis:MPhilippe}}]\label{thm:glf-stability}
-\jnew{Let~$\mathcal G$ be a labelled graph. If $\mathrm{GLF}(\mathcal G,\mathcal A)\neq\emptyset$, then~$\mathcal A$ is asymptotically stable over~$\mathcal L(\mathcal G)$.}
+\begin{theorem}[\jnew{Stability from a GLF~\cite{AJPR:14,Thesis:MPhilippe,PEDJ:16,athanasopoulos2019polyhedral}}]\label{thm:glf-stability}
+\jnew{Let~$\mathcal G$ be a labelled graph. If $\mathrm{GLF}(\mathcal G,\mathcal A)\neq\emptyset$, then~$\mathcal A$ is asymptotically stable over~$\mathcal L(\mathcal G)$, hence over every language $\mathcal L_c\subseteq\mathcal L(\mathcal G)$.}
 \end{theorem}
 
 \begin{proof}
-\jnew{Let $\{V_s\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$,~$x_0\in\mathbb R^n$, and~$\sigma$ admissible for~$\mathcal L(\mathcal G)$. By \cref{lem:konig},~$\sigma$ labels an infinite path of~$\mathcal G$ whose node at time~$k$ is~$s_k$, and the Lyapunov inequalities~\eqref{eq:pclf-decrease} along it give $V_{s_k}(x(k;x_0,\sigma))\le\gamma^kV_{s_0}(x_0)$. Since~$S$ is finite, there are functions~$\alpha$ and~$\beta$ of class~$\mathcal K_\infty$ with $\alpha(\|x\|)\le V_s(x)\le\beta(\|x\|)$ for every~$s\in S$ and~$x\in\mathbb R^n$~\cite[Lemma~1.11]{VD_2024}, so that $\alpha(\|x(k;x_0,\sigma)\|)\le\gamma^k\beta(\|x_0\|)$. This gives convergence, and stability with~$K:=\alpha^{-1}(\beta(1))$, since trajectories are linear in~$x_0$.}
+\jnew{Let $\{V_s\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$,~$x_0\in\mathbb R^n$, and~$\sigma$ admissible for~$\mathcal L(\mathcal G)$. By \cref{lem:konig},~$\sigma$ labels an infinite path of~$\mathcal G$ whose node at time~$k$ is~$s_k$, and the Lyapunov inequalities~\eqref{eq:pclf-decrease} along it give $V_{s_k}(x(k;x_0,\sigma))\le\gamma^kV_{s_0}(x_0)$. Since~$S$ is finite, there are functions~$\alpha$ and~$\beta$ of class~$\mathcal K_\infty$ with $\alpha(\|x\|)\le V_s(x)\le\beta(\|x\|)$ for every~$s\in S$ and~$x\in\mathbb R^n$~\cite[Lemma~1.11]{VD_2024}, so that $\alpha(\|x(k;x_0,\sigma)\|)\le\gamma^k\beta(\|x_0\|)$. This gives convergence, and stability with~$K:=\alpha^{-1}(\beta(1))$, since trajectories are linear in~$x_0$. Every switching signal admissible for a language $\mathcal L_c\subseteq\mathcal L(\mathcal G)$ is admissible for~$\mathcal L(\mathcal G)$, which gives the last claim.}
 \end{proof}
 
-\begin{corollary}[\jnew{\cite{athanasopoulos2019polyhedral,PEDJ:16}}]\label{cor:glf-constrained}
-\jnew{Let~$\mathcal G$ be a labelled graph and~$\mathcal L_c$ a language. If $\mathrm{GLF}(\mathcal G,\mathcal A)\neq\emptyset$ and $\mathcal L_c\subseteq\mathcal L(\mathcal G)$, then~$\mathcal A$ is asymptotically stable over~$\mathcal L_c$.}
-\end{corollary}
-
-\begin{proof}
-\jnew{Every switching signal admissible for~$\mathcal L_c$ is admissible for~$\mathcal L(\mathcal G)$.}
-\end{proof}
-
-\begin{proposition}[\jnew{Existence}]\label{rem:glf-converse}
+\begin{proposition}[\jnew{Existence, adapted from~\cite[Proposition~2.2]{PEDJ:16}}]\label{rem:glf-converse}
 \jnew{Let~$\mathcal G=(S,E)$ be a labelled graph. If $\rho(\mathcal A,\mathcal L(\mathcal G))<\gamma<1$, then
 \[
     V_s(x)~:=~\sup\bigl\{\gamma^{-|w|}\|A_wx\| \bigm| w\in\mathcal L(\mathcal G,\{s\})\bigr\},\qquad s\in S,
 \]
-is a GLF on~$\mathcal G$ for~$\mathcal A$ with contraction rate~$\gamma$. For~$\|\cdot\|=\|\cdot\|_\infty$, it is of the form~$V_s(x)=\|L_sx\|_\infty$ for a matrix~$L_s$ that has the rows of~$I_n$ among its rows, hence full column rank.}
+is a GLF on~$\mathcal G$ for~$\mathcal A$ with contraction rate~$\gamma$. For~$\|\cdot\|=\|\cdot\|_\infty$, each~$V_s$ is of the form~$V_s(x)=\|L_sx\|_\infty$ for a matrix~$L_s$ that has the rows of~$I_n$ among its rows, hence full column rank.}
 \end{proposition}
 
 \begin{proof}
@@ -131,7 +123,7 @@ is a GLF on~$\mathcal G$ for~$\mathcal A$ with contraction rate~$\gamma$. For~$\
 \end{proof}
 
 \paragraph{\jnew{Path-complete Lyapunov functions.}}\label{sec:pclf}
-\jnew{Under arbitrary switching, \cref{cor:glf-constrained} with~$\mathcal L_c=\langle M\rangle^*$ requires $\mathcal L(\mathcal G)=\langle M\rangle^*$, that is, a path-complete graph, which is the setting of~\cite{AJPR:14}.}
+\jnew{Under arbitrary switching, \cref{thm:glf-stability} with~$\mathcal L_c=\langle M\rangle^*$ requires $\mathcal L(\mathcal G)=\langle M\rangle^*$, that is, a path-complete graph, which is the setting of~\cite{AJPR:14}.}
 
 \begin{definition}[Path-complete Lyapunov function {\cite[Definition~2.3]{AJPR:14}}]
 \label{def:pclf}
@@ -143,13 +135,13 @@ is a GLF on~$\mathcal G$ for~$\mathcal A$ with contraction rate~$\gamma$. For~$\
 \paragraph{Induced common Lyapunov function.}
 Although a PCLF consists of multiple Lyapunov pieces, it always induces a common Lyapunov function (iCLF). It can be obtained via the \emph{observer graph}~\cite[Definition III.5]{philippe2018path} of the underlying path-complete graph, leading to a deterministic graph whose nodes are subsets of~$S$ (hence at most~$2^{|S|}$) and whose transitions encode the evolution of sets of possible graph nodes under switching. The following theorem~\cite[Theorem III.8]{philippe2018path} explicitly characterises the CLF induced by a PCLF.
 
-\begin{theorem}[{\cite[Theorem~III.8 and Corollary~III.3]{philippe2018path}}]
+\begin{theorem}[\jnew{Induced common Lyapunov function}~{\cite[Theorem~III.8 and Corollary~III.3]{philippe2018path}}]
 \label{th:induced_common}
 Let $(\mathcal G=(S,E),\{V_s\}_{s\in S})$ be a PCLF for \jnew{$\mathcal A$} with contraction rate~$\gamma$. Then
 \[
-    V^\star(x)~=~\min_{O\in S_{\mathrm{obs}}}\;\max_{s\in O}V_s(x),
+    V^\star(x)~:=~\min_{O\in S_{\mathrm{obs}}}\;\max_{s\in O}V_s(x),
 \]
-where~$S_{\mathrm{obs}}$ is the node set of the observer graph of~$\mathcal G$, is a CLF with the same contraction rate~$\gamma$. In particular,~$\min_{s\in S}V_s$ is a CLF with rate~$\gamma$ whenever~$\mathcal G$ is complete, and~$\max_{s\in S}V_s$ whenever it is co-complete.
+where~$S_{\mathrm{obs}}$ is the node set of the observer graph of~$\mathcal G$, is a CLF with the same contraction rate~$\gamma$. In particular,~$\min_{s\in S}V_s$ is a CLF whenever~$\mathcal G$ is complete, and~$\max_{s\in S}V_s$ whenever it is co-complete.
 \end{theorem}
 
 \noindent The iCLF explains the expressive power of PCLFs. Even when each piece has a simple representation, the min-max construction may substantially increase the complexity of its sublevel sets. Indeed,
@@ -217,7 +209,7 @@ Evaluating on the cone generators yields condition~\textit{(c)}, completing the 
 
 We use \emph{transition systems} as a unified modelling formalism.
 
-\begin{definition}[Transition System]
+\begin{definition}[Transition system]
 A \emph{transition system} is a tuple
     \[
     \mathcal T~=~(Q,\Sigma,\to,Q_0,\Pi,h),
@@ -225,45 +217,34 @@ A \emph{transition system} is a tuple
 where~$Q$ is the set of \emph{states},~$\Sigma$ is the set of \emph{inputs}, $\to \subseteq Q\times\Sigma\times Q$ is the \emph{transition relation},~$Q_0\subseteq Q$ is the set of \emph{initial states},~$\Pi$ is the set of \emph{observations}, and~$h:Q\to\Pi$ is the \emph{observation map}. We write~$q\xrightarrow{\jnew{m}}q'$ whenever~$(q,\jnew{m},q')\in\to$.
 \end{definition}
 
-\noindent A transition system~$\mathcal T$ is said to be \emph{finite} if both~$Q$ and~$\Sigma$ are finite. \jnew{A set~$Q'\subseteq Q$ is \emph{forward invariant} for~$\mathcal T$ if~$q\in Q'$ and~$q\xrightarrow{m}\bar q$ imply~$\bar q\in Q'$.}
+\noindent A transition system~$\mathcal T$ is \emph{finite} if both~$Q$ and~$\Sigma$ are finite.
 
-An infinite trajectory of~$\mathcal T$ is a sequence $q_0\xrightarrow{\jnew{m_0}}q_1\xrightarrow{\jnew{m_1}}\cdots$ with~$q_0\in Q_0$. \jnew{Its} observation sequence~$h(q_0)h(q_1)\cdots$ is called a \jnew{\emph{behaviour}}. We denote the \jnew{set} of \jnew{behaviours} by~$B(\mathcal T)$, and write~$B(\mathcal T,q)$ for behaviours originating from~$q\in Q$. A \emph{specification} is a set~$\varphi\subseteq\Pi^\omega$ of \jnew{desired behaviours}.
+An infinite trajectory of~$\mathcal T$ \jnew{from~$q_0\in Q$} is a sequence $q_0\xrightarrow{\jnew{m_0}}q_1\xrightarrow{\jnew{m_1}}\cdots$\jnew{. Its} observation sequence~$h(q_0)h(q_1)\cdots$ is called a \jnew{\emph{behaviour} from~$q_0$, and~$B(\mathcal T,q_0)$ denotes the set of behaviours from~$q_0$}. A \emph{specification} is a set~$\varphi\subseteq\Pi^\omega$ of \jnew{desired behaviours}.
 
-\begin{definition}[Behavioural relations {\cite[Definitions~4.1--4.2]{tabuada2009verification}}]
-\label{def:behaviour-relations}
-
-Let $\mathcal T_i=(Q_i,\Sigma_i,\to_i,Q_{i,0},\Pi,h_i)$,~$i\in\{1,2\}$, be transition systems over the same observation alphabet~$\Pi$. We say that~$\mathcal T_1$ is \emph{behaviourally included} in~$\mathcal T_2$, denoted $\mathcal T_1\preceq_B\mathcal T_2$, if $ B(\mathcal T_1) \subseteq B(\mathcal T_2)$.
-
-They are \emph{behaviourally equivalent}, denoted~$\mathcal T_1\cong_B\mathcal T_2$, if $ B(\mathcal T_1) = B(\mathcal T_2)$, or equivalently, $\mathcal T_1\preceq_B\mathcal T_2$ and $\mathcal T_2\preceq_B\mathcal T_1$.
-\end{definition}
-
-\noindent Behavioural inclusion provides a general notion of \emph{abstraction}: $\mathcal T_1\preceq_B\mathcal T_2$ means that every behaviour of~$\mathcal T_1$ is reproduced by~$\mathcal T_2$, so that~$\mathcal T_2$ is a \emph{sound} abstraction of~$\mathcal T_1$, while the reverse inclusion is \emph{completeness}. Behavioural equivalence, combining both, is the relation we construct: if~$\mathcal T_1\cong_B\mathcal T_2$\jnew{, then~$B(\mathcal T_1)\subseteq\varphi$} if and only if~\jnew{$B(\mathcal T_2)\subseteq\varphi$}, for every specification~$\varphi\subseteq\Pi^\omega$.
-
-Behavioural relations are generally difficult to establish directly. Instead, one typically relies on \emph{simulation} and \emph{bisimulation}. We adopt the definitions below, which, following~\cite[Definition~2.5]{gol2014finite}, require matching input labels in contrast to~\cite{tabuada2009verification}.
+\jnew{Behaviours are compared through} \emph{simulation} and \emph{bisimulation} \jnew{relations}. We adopt the definitions below, which, following~\cite[Definition~2.5]{gol2014finite}, require matching input labels in contrast to~\cite{tabuada2009verification}.
 
 \begin{definition}[Simulation and bisimulation relations, adapted from {\cite[Definitions~4.7 and~4.12]{tabuada2009verification}}]\label{def:simulation}
-    Let~$\mathcal T_1$ and~$\mathcal T_2$ be transition systems over the same observation alphabet~$\Pi$. A relation $\mathcal R\subseteq Q_1\times Q_2$ is a \emph{simulation relation} from~$\mathcal T_1$ to~$\mathcal T_2$, denoted $\mathcal T_1\preceq_S^{\mathcal R}\mathcal T_2$, if
+    Let $\mathcal T_i=(Q_i,\Sigma_i,\to_i,Q_{i,0},\Pi,h_i)$,~$i\in\{1,2\}$, be transition systems over the same observation alphabet~$\Pi$. A relation $\mathcal R\subseteq Q_1\times Q_2$ is a \emph{simulation relation} from~$\mathcal T_1$ to~$\mathcal T_2$, denoted $\mathcal T_1\preceq_S^{\mathcal R}\mathcal T_2$, if
     \begin{enumerate}[label=(\alph*)]
-        \item every initial state of~$\mathcal T_1$ is related to an initial state of~$\mathcal T_2$, \textit{i.e.}, $\forall q_{1,0}\in Q_{1,0}, \exists q_{2,0}\in Q_{2,0}:~ (q_{1,0},q_{2,0})\in\mathcal R$;
+        \item every initial state of~$\mathcal T_1$ is related to an initial state of~$\mathcal T_2$;
 
-        \item related states have identical observations, \textit{i.e.}, $\forall (q_1,q_2)\in\mathcal R,~ h_1(q_1)=h_2(q_2)$;
+        \item related states have identical observations;
 
         \item whenever~$(q_1,q_2)\in\mathcal R$ and~$q_1\xrightarrow{\jnew{m}}_1q_1'$, there exists a transition~$q_2\xrightarrow{\jnew{m}}_2q_2'$ such that~$(q_1',q_2')\in\mathcal R$.
     \end{enumerate}
-    In that case,~$\mathcal T_2$ is said to \emph{simulate}~$\mathcal T_1$, denoted by $\mathcal T_1\preceq_S\mathcal T_2$.
+    In that case,~$\mathcal T_2$ \emph{simulates}~$\mathcal T_1$, denoted $\mathcal T_1\preceq_S\mathcal T_2$.
 
     A \emph{bisimulation relation} is a simulation relation whose inverse~$\mathcal{R}^{-1}$ is also a simulation relation. In that case, we write~$\mathcal T_1\cong_S\mathcal T_2$.
 \end{definition}
 
-While behavioural inclusion requires matching complete behaviours, simulation requires the more detailed matching of individual transitions. Since behaviours are generated by sequences of transitions, simulation implies behavioural inclusion.
+\noindent Since behaviours are generated by sequences of transitions, simulation \jnew{carries the behaviours of a state to every related state}.
 
-\begin{proposition}[{\cite[Proposition~4.9]{tabuada2009verification}}]
+\begin{proposition}[\jnew{Simulation and behaviours, adapted from}~{\cite[Proposition~4.9]{tabuada2009verification}}]
 \label{prop:simulation-behaviour}
-    Let~$\mathcal T_1$ and~$\mathcal T_2$ be transition systems over the same observation alphabet~$\Pi$.
-    Then $\mathcal T_1\preceq_S\mathcal T_2 \Rightarrow \mathcal T_1\preceq_B\mathcal T_2$.
+    \jnew{Let~$\mathcal R$ be a simulation relation from~$\mathcal T_1$ to~$\mathcal T_2$. If~$(q_1,q_2)\in\mathcal R$, then $B(\mathcal T_1,q_1)\subseteq B(\mathcal T_2,q_2)$.}
 \end{proposition}
 
-\noindent The converse does not hold in general~\cite[Example~4.10]{tabuada2009verification}.  Bisimulation preserves temporal-logic properties expressed over the observation alphabet. Consequently, a system may be replaced by a bisimilar finite system for verification or synthesis.
+\noindent The converse does not hold in general~\cite[Example~4.10]{tabuada2009verification}. \jnew{Under a bisimulation relation, related states therefore have the same behaviours, so that a bisimilar abstraction is both sound and complete.} Bisimulation preserves temporal-logic properties expressed over the observation alphabet. Consequently, a system may be replaced by a bisimilar finite system for verification or synthesis.
 
 
 \emph{Quotient constructions} provide a standard method for obtaining finite abstractions. Formally, let~$\sim\,\subseteq Q\times Q$ be an equivalence relation on the state space of a transition system $\mathcal T=(Q,\Sigma,\to,Q_0,\Pi,h)$. For convenience, we write~$q\sim q'$ whenever~$(q,q')\in\sim$. For~$q\in Q$, denote by $[q]_{\sim}:=\{q'\in Q\mid q'\sim q\}$ the equivalence class of~$q$, and $Q/_{\sim}:=\{[q]_{\sim}\mid q\in Q\}$ the corresponding quotient set.
@@ -271,13 +252,13 @@ While behavioural inclusion requires matching complete behaviours, simulation re
 \begin{definition}[Quotient transition system {\cite[Definition~4.17]{tabuada2009verification}}]\label{def:quotient}
     Let $\mathcal{T}=(Q,\Sigma,\to,Q_0,\Pi,h)$ be a transition system and~$\sim \, \subseteq Q \times Q $ be an equivalence relation such that~$q\sim q'$ implies~$h(q)=h(q')$. The \emph{quotient transition system} induced by~$\sim$ is
     \[
-        \mathcal T/_{\sim}~=~(Q/_{\sim},\Sigma,\to_{\sim},Q_{0,\sim},\Pi,h_{\sim}),
+        \mathcal T/_{\sim}~:=~(Q/_{\sim},\Sigma,\to_{\sim},Q_{0,\sim},\Pi,h_{\sim}),
     \]
     where $Q_{0,\sim}:=\{[q]_{\sim}\mid q\in Q_0\}$, and $[q]_{\sim}\xrightarrow{\jnew{m}}_{\sim}[q']_{\sim}$ if there exist representatives~$\bar q\in[q]_{\sim}$ and~$\bar q'\in[q']_{\sim}$ such that $\bar q\xrightarrow{\jnew{m}}\bar q'$, and~$h_{\sim}([q]_{\sim}):=h(q)$.
 \end{definition}
 
 
-\begin{proposition}[{\cite[Theorem~4.18]{tabuada2009verification}}]
+\begin{proposition}[\jnew{Quotient by a bisimulation}~{\cite[Theorem~4.18]{tabuada2009verification}}]
 \label{prop:quotient-bisimulation}
     \jnew{Let~$\mathcal T$ and~$\sim$ be as in \cref{def:quotient}.} Then $\mathcal R:=\{(q,[q]_{\sim})\mid q\in Q\}$ is a simulation relation from~$\mathcal T$ to~$\mathcal T/_{\sim}$. Moreover,~$\mathcal R$ is a bisimulation relation between~$\mathcal T$ and~$\mathcal T/_{\sim}$ if and only if~$\sim$ is itself a bisimulation relation on~$\mathcal T$, that is, whenever~$q\sim q'$ and~$q\xrightarrow{\jnew{m}}q_1$, there exists~$q'\xrightarrow{\jnew{m}}q_1'$ with~$q_1\sim q_1'$.
 \end{proposition}

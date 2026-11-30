@@ -661,6 +661,71 @@ under equality and the enabling condition, as in [gol2014finite, Theorem 4.1]); 
 became prose in 7.1, where it is used; the graph simulation is identified with `def:simulation` (new
 label); 7.2 says that the enabling condition holds for complete graphs and fails for the dual De Bruijn
 graph; the introduction says when the quotient is bisimilar to the switched system.
+Relations first (2026-11-29, after commit c6f37f3e0, the user's proposal): Section 4.2 is one statement,
+`thm:relations`, merging the former `thm:graph-language` and `prop:relations`, stated for the behaviours
+from each initial state, $B(\mathcal T^a,x):=\bigcup_{s\in S_0}B(\mathcal T^a,(x,s))$, since the problems
+are posed per state (system-level $\preceq_B$ would not give the sets): the identity with
+$\mathcal L(\mathcal G,S_0)$, the three language cases, the simulation $\mathcal R$ (no hats needed) and
+the bisimulation under the enabling condition (hats). `cor:plant-bisimulation` carries it to the
+quotient (per-state behaviours, $\mathcal Q\preceq_S\mathcal T^c$, bisimulation), and the proof of
+`prop:exact` cites it. The sets (10), the inner/outer definitions and `rem:unstable` moved to Section 6;
+`cor:approximations` is absorbed by `thm:main`, which now gives both inclusions under (a) and (b).
+Removed labels: `thm:graph-language`, `prop:relations`, `cor:approximations`, `sec:answered-sets`.
+Clean pass (2026-11-29): `thm:main`(a) names the map $\Omega$ of Problem 1; the hatted systems restrict
+the initial states to $\mathcal X$ (one domain for every relation); the generic set is $\mathcal Y$ ($\mathcal S$ is
+the slices); the controller of `prop:exact` is admissible by the labels of the paths; the opening of
+Section 5 no longer mentions $\mathcal D_1\subseteq\mathcal D_2$; the paragraph of 5.4 on the induced CLF is
+removed, since it repeated 2.3 (reverses the earlier choice to keep it in 5.4); `prop:D1D2-invariance` is
+"Memory and prediction", with the bisimulation for complete graphs; 8.1 cites `def:graph-simulation`.
+Kept: the enabling condition of `thm:relations`(c) stays unnamed (no new term). Next: the front matter
+(title, abstract, contributions as a list, conclusion), after the empty parts are written.
+Pass 2 (2026-11-29): done as if the empty parts were written, at the user's request; the sentences
+that rely on them (5.5, rotation family, dwell time, unstable example) carry a `%` comment in the
+source. "Lift" kept: it is the term of the graph literature [PEDJ:16, VD_2024].
+Structure pass (2026-11-29, items 1 to 7 approved): 4.1 keeps only $\Gamma$, $\mathcal D^a$ (terminal states) and
+`lem:terminal`; $\mathcal D_1,\mathcal D_2$ (`Eq:Defn_D1_and_D2`) moved to the new 7.3 "Memory and prediction"
+with `prop:D1D2-invariance`; (9) removed. The relation with [gol2014finite] is one remark, `rem:gol`,
+after `thm:main` (algorithm, bisimulation via `cor:plant-bisimulation`, $\pi_D$, formula translation),
+replacing `rem:terminal-observation`, the translation in Section 3, the closing sentence of 5.3 and half a
+paragraph of Section 6. Section 2.5: no behavioural relations between systems, `prop:simulation-behaviour`
+stated for related states, no forward invariance for transition systems. Section 3 roadmap removed. 7.2 =
+trade-off + rotation family. 8.2 lead shortened. 5.3 retitled "Correctness, termination and transfer". The
+sets (13) use $B(\mathcal T^a,x)$. Figure `fig:construction-overview` moved to the introduction as the
+overview (GLF, switched system, labels Cor 5.5 and Thm 6.2).
+Layout (2026-11-30): `\FloatBarrier` before the conclusion in `main.tex` (placeins was already loaded), so
+the figures of Section 8 no longer land after it; Figure 1 boxes spaced (middle columns shifted right,
+narrower output box and iCLF box) so that the arrow labels clear the boxes. 21 pages with the changes page.
+Leftovers (2026-11-30): the 5.3 sentence on $\mathcal G_0$ removed (in `rem:gol`; the introduction cites both);
+behaviours are defined from a state only ($B(\mathcal T)$ was unused); the Section 4 lead no longer repeats
+the introduction on the language of the switched system. The structure is considered done; next: the
+empty parts (5.5, rotation family, dwell time, unstable example, reading of 8.1.1).
+Notation (2026-11-30): $x_0$ for the initial state wherever a trajectory is written (Section 3, Problem 1,
+proof of `thm:relations`, `prop:exact`), as the changes page already stated; $(x,s)$ instead of $q$ in
+`cor:plant-bisimulation`; $R\in P_R$ in the initial partition; $\mathcal Q:=\mathcal Q_N$ after Thm 5.4;
+Section 6 refers to the definition of $B(\mathcal T^a,x)$ in 4.2 instead of repeating it.
+Statements (2026-11-30): `cor:glf-constrained` merged into `thm:glf-stability` ("Stability from a GLF",
+four sources); `thm:relations` stated for one $x_0$; shorter `lem:terminal`, `def:constrained-system`,
+complete/co-complete graphs, simulation relations (words only); descriptive titles for Thm 2.9, Thm 2.13,
+Prop 2.19, Prop 2.21; GLF notation citation in the title. Kept: the PCLF definition (user).
+Statement repass (2026-11-30): `cor:plant-bisimulation` uses $x_0$ like `thm:relations`; $:=$ for $V^\star$,
+$\mathcal T(\mathcal L)$, $\mathcal T^a$, $\mathcal T/_\sim$; "simulates" and "is finite" instead of "is said to"; "each $V_s$"
+in `rem:glf-converse`; comma in `thm:main`; wording in `rem:gol`; $\mathcal T^a$ associated with $(\mathcal G,S_0)$
+and the GLF.
+Correctness check (2026-11-30): proofs re-verified. Fixed: abstract and conclusion said "under stability"
+the constraint graph and its lifts are exact; false in general (A_1 = 0, A_2 = 2I, constraint a-1->b, b-2->b:
+stable over L_c, no graph with language L_c carries a GLF), now "whenever they carry a GLF"; Section 3 said
+inner approximations of both solutions for unstable systems (only Problem 1); 7.1 order of the GLF hypothesis
+and "never needed" (now "solves no more"); `lem:graph-simulation` "adapted from" [PJ:19]; 5.4 exact in exact
+arithmetic. Source of `rem:glf-converse`: [PEDJ:16, Proposition 2.2] (arXiv 1503.06984 numbering; check the
+Automatica numbering), whose proof builds |x|_v = sup over paths from v of |A'_p x| with A' = A/(rho+eps).
+Conference citation (2026-11-30): placeholder entry `ACDGJR:27` (all six conference authors, HSCC '27,
+no pages or DOI yet; complete after the decision). The introduction has a "preliminary version" paragraph
+after the contributions; `rem:gol` is "Relation with [gol2014finite, ACDGJR:27]" and states that the
+translation of psi U pi_D covers the conference formulas for every path-complete graph with S_0 = S;
+Section 3 and 7.1 cite it. Fig. 5 legends regenerated 2026-11-30 (`julia -g0` avoided the LLVM OOM; cached
+quotients, output in the scratchpad, copied to Figures/; capsule untouched); caption and 8.1.1 say "words".
+Abstract trimmed to about 240 words, without the sentences on the empty parts. Still for the empty-parts phase: the graph version of GLB Theorem 5.1 (bound on
+the cells per sublevel set) and of their Remark 5.1 (coarsest refinement) in 5.5.
 
 1. Class and macros: the format of D7, `\jnew`, `jnewblock` and `\ifshowdiff`, a changes page for the
    authors, and `main.tex` split into `sections/`.
@@ -695,7 +760,11 @@ Points to improve once the restructured paper exists, noted on 2026-11-27.
    constrained switching in the motivation, the second limitation of [gol2014finite] (stability under
    arbitrary switching), graph-based certificates beyond path-completeness, the two inclusions, and
    the contributions in the order of the paper. The abstract still has the conference text plus one
-   blue sentence; revisit it with the final results (complexity, applications).
+   blue sentence; revisit it with the final results (complexity, applications). **Pass 2 (2026-11-29):**
+   title "Graph-Based Lyapunov Abstractions of Constrained Switched Systems" (chosen by the user over
+   "Abstractions of ... from Graph-Based Lyapunov Functions": it keeps the conference pattern), abstract, introduction and conclusion
+   centred on the chain of symbolic control; contributions as an itemised list in the order of the paper,
+   which serves as the outline. Sentences relying on the empty parts carry a `%` comment.
 5. **This plan.** Section 3 (challenges) is history now; compress it into a short list of decisions
    and reasons, so that the plan stays readable for the co-authors.
 6. **Fig. 5 legends (future work, noted 2026-11-28; Fig. 4 before the structure pass).** The panels of Fig. 5 label finite switching

@@ -22,29 +22,30 @@
 
 % Common input: the system, its regions and the PCLF
 \node[box, text width=1.45cm, minimum height=2.3cm] (in) at (-0.15,0)
-    {System~\eqref{eq:switched-system},\\ regions $R_i$,\\[3pt] PCLF\\ $(\mathcal G,\{V_s\})$\\ (Cor.~\ref{cor:generalized-pclf})};
+    {\jnew{Switched system $(\mathcal A,\mathcal L_c)$},\\ regions $R_i$,\\[3pt] \jnew{GLF}\\ $(\mathcal G,\{V_s\})$\\ (Cor.~\ref{cor:generalized-pclf})};
 
 % Our construction (top row)
-\node[ours] (Ta) at (2.25,0.7)
+\node[ours] (Ta) at (2.35,0.7)
     {augmented\\ system $\mathcal T^a$\\ (Def.~\ref{def:lifted-embedding-ts})};
-\node[quot] (Q) at (4.7,0.7)
+\node[quot] (Q) at (4.78,0.7)
     {quotient $\mathcal Q$,\\ one partition\\ per node};
 
 % Comparison (bottom row): the iCLF is a PCLF on the one-node graph, on which Algorithm 2 is the
 % construction of Gol et al.
-\node[comp] (V) at (2.25,-0.7)
+\node[comp, text width=1.0cm] (V) at (2.35,-0.7)
     {iCLF $V^\star$};
-\node[comp] (Qi) at (4.7,-0.7)
+\node[comp] (Qi) at (4.78,-0.7)
     {quotient $\mathcal Q_{\mathrm{iCLF}}$,\\ single\\ partition};
 
 % Common output: synthesis and verification on a quotient
-\node[box, text width=1.3cm, minimum height=2.3cm] (out) at (6.95,0)
+\node[box, text width=1.15cm, minimum height=2.3cm] (out) at (7.03,0)
     {\jnew{LTL}\\ on the quotient:\\[3pt] $\mathcal X^\exists$, $\mathcal X^\forall$,\\ controller};
 
-\draw[arr] (in.east |- Ta) -- node[above, lab] {\jnew{Thm.~\ref{thm:graph-language}}} (Ta);
+\draw[arr] (in.east |- Ta) -- node[above, lab] {\jnew{Thm.~\ref{thm:relations}}} (Ta);
 \draw[arr] (Ta) -- node[above, lab] {Alg.~\ref{alg:pclf-bisimulation}}
-                   node[below, lab] {Thm.~\ref{thm:bisimulation-construction}} (Q);
-\draw[arr] (Q) -- node[above, lab] {Prop.~\ref{prop:exact}} (out.west |- Q);
+                   node[below, lab] {Thm.~\ref{thm:bisimulation-construction}\\ \jnew{Cor.~\ref{cor:plant-bisimulation}}} (Q);
+\draw[arr] (Q) -- node[above, lab] {Prop.~\ref{prop:exact}}
+                  node[below, lab] {\jnew{Thm.~\ref{thm:main}}} (out.west |- Q);
 
 \draw[carr] (in.east |- V) -- node[above, lab] {Thm.~\ref{th:induced_common}} (V);
 \draw[carr] (V) -- node[above, lab] {Alg.~\ref{alg:pclf-bisimulation}}
@@ -54,7 +55,7 @@
 
 \end{tikzpicture}
 
-\caption{The two constructions compared in this paper. Starting from the same PCLF, the proposed approach (top) uses one slice decomposition per graph node, while the comparison (bottom, dashed) applies~\cite{gol2014finite} to the induced CLF.}
+\caption{\jnew{Overview of the paper. From a GLF on a graph, the augmented system is related to the switched system (\cref{thm:relations}) and refined into a finite bisimulation that inherits these relations (\cref{alg:pclf-bisimulation}, \cref{thm:bisimulation-construction}, \cref{cor:plant-bisimulation}), on which both problems are solved (\cref{prop:exact}, \cref{thm:main}).} The proposed approach (top) uses one slice decomposition per graph node, while the comparison (bottom, dashed) applies~\cite{gol2014finite} to the induced CLF \jnew{of a PCLF (\cref{sec:apps-arbitrary})}.}
 
 \label{fig:construction-overview}
 \end{figure}

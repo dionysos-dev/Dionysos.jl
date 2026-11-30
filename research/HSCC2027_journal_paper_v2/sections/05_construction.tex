@@ -3,7 +3,7 @@
 
 We now develop a finite bisimulation algorithm for the augmented system, extending the slice refinement procedure of~\cite{gol2014finite} to \jnew{graphs. The algorithm and its correctness hold for any GLF, and its steps are exact computations when the GLF is polyhedral (\cref{sec:polyhedral}).}
 
-The contraction rate of the \jnew{GLF} induces nested node-dependent sublevel sets, from which \jnew{\eqref{Eq:Defn_D1_and_D2} defines the terminal sets~$\mathcal D_1\subseteq\mathcal D_2$} and \jnew{we now define} a finite slice decomposition of the augmented state space. The slices are intersected with the regions of interest to obtain an initial observation-preserving partition, which is then refined from the innermost slice outward using pre-image computations to distinguish states according to their successor behaviour. The resulting quotient is a finite bisimulation of the augmented system.~\cref{alg:pclf-bisimulation} summarises the procedure, whose components and correctness are developed in the following subsections.
+The contraction rate of the \jnew{GLF} induces nested node-dependent sublevel sets, from which \jnew{we now define} a finite slice decomposition of the augmented state space\jnew{, whose innermost slices form the terminal states~$\mathcal D^a$}. The slices are intersected with the regions of interest to obtain an initial observation-preserving partition, which is then refined from the innermost slice outward using pre-image computations to distinguish states according to their successor behaviour. The resulting quotient is a finite bisimulation of the augmented system.~\cref{alg:pclf-bisimulation} summarises the procedure, whose components and correctness are developed in the following subsections.
 
 \subsection{Slice decomposition}
 
@@ -11,7 +11,7 @@ Starting from \jnew{the} outer level \jnew{$\tau_{\mathcal X}$ of \cref{sec:augm
 \begin{equation}\label{eq:N}
     N ~:=~ \min \left\{ k\in\mathbb N_{>0} \;\middle|\; \mathcal P_{\gamma^k\tau_{\mathcal X}}^{(s)} \cap R_i = \emptyset, \: \forall s\in S,\ \forall i\in I \right\},
 \end{equation}
-and \jnew{take the level} $\Gamma = \gamma^N\tau_{\mathcal X}$ \jnew{in~\eqref{Eq:Defn_D1_and_D2} and~\eqref{Eq:DefnLiftedTerminalSet}}. By construction,~$\Gamma$ is the largest level of the form~$\gamma^k\tau_{\mathcal X}$\jnew{, with~$k\ge1$, whose sublevel sets meet no region, and the results of \cref{sec:graph_augmented_TS} hold for every such level}.
+and \jnew{take the level} $\Gamma = \gamma^N\tau_{\mathcal X}$ \jnew{in~\eqref{Eq:DefnLiftedTerminalSet}}. By construction,~$\Gamma$ is the largest level of the form~$\gamma^k\tau_{\mathcal X}$\jnew{, with~$k\ge1$, whose sublevel sets meet no region, and the results of \cref{sec:graph_augmented_TS} hold for every such level}.
 
 For~$i=0,\ldots,N$, define the sequence of levels $\tau_i:=\gamma^{N-i}\tau_{\mathcal X}$\jnew{, so} that~$\tau_0=\Gamma$,~$\tau_N=\tau_{\mathcal X}$, and~$\tau_{i-1}=\gamma\tau_i$ \jnew{for~$i=1,\dots,N$}. The \emph{slice decomposition} associated with node~$s$ is
 \[
@@ -32,7 +32,7 @@ with $\mathcal S_0^{(s)}:=\jnew{\mathcal P_{\tau_0}^{(s)}}$. For each fixed node
 
 The refinement starts from a partition preserving observations and the slice decomposition. Let $\jnew{P_R}:=\{R_i\}_{i\in I}\cup\bigl\{\jnew{\mathbb R^n}\setminus\textstyle\bigcup_{i\in I}R_i\bigr\}$ and, for each node~$s\in S$,
 \[
-    P_0^{(s)} := \left\{ P\cap\mathcal S_i^{(s)} \;\middle|\; P\in \jnew{P_R},\ i=0,\ldots,N,\ P\cap\mathcal S_i^{(s)}\neq\emptyset \right\}.
+    P_0^{(s)} := \left\{ \jnew{R}\cap\mathcal S_i^{(s)} \;\middle|\; \jnew{R}\in \jnew{P_R},\ i=0,\ldots,N,\ \jnew{R}\cap\mathcal S_i^{(s)}\neq\emptyset \right\}.
 \]
 The augmented partition $P_0^a:=\bigcup_{s\in S}\{C\times\{s\}\mid C\in P_0^{(s)}\}$ is a finite partition of~\jnew{$\mathcal X^a$} whose elements are observation preserving and contained in a single slice of a single node. Since~$\mathcal P^{(s)}_\Gamma$ meets no region, slice~$0$ of every node is the single cell $\mathcal S^{(s)}_0\times\{s\}\subseteq\mathcal D^a$\jnew{, of terminal states}.
 
@@ -112,7 +112,7 @@ Given an edge~$(s,m,d)\in E$ and a quotient state~$q$ with~$\mathrm{node}(q)=d$,
 
 The algorithm processes the slices from the innermost to the outermost. By~\cref{lem:slice-decrease}, every transition from a slice~$\mathcal S_i^{(s)}$ reaches a lower-index slice. Consequently, when processing slice~$i$, all successor cells have already been constructed and refined. The algorithm therefore computes their pre-images and recursively splits the source partition until all quotient states are homogeneous with respect to their observable successor behaviour.
 
-\subsection{\jnew{Correctness and termination}}
+\subsection{\jnew{Correctness, termination and transfer}}
 
 We first establish the correctness of the refinement step before the termination of the abstraction procedure.
 
@@ -145,22 +145,15 @@ We first establish the correctness of the refinement step before the termination
      \cref{lem:slice-wise-bisimulation} with~$i=N$ gives a bisimulation relation on~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_N}}$, which is~$\mathcal T^a$ since~$\tau_N=\tau_{\mathcal X}$, so that~$\mathcal P^a_{\tau_N}=\mathcal X^a$}. The final partition therefore induces a bisimulation relation~$\sim$ on~$\mathcal T^a$ with finitely many classes. The transitions of~$\mathcal Q_N$, added at line~4 of~\cref{alg:pclf-bisimulation} and line~6 of~\cref{alg:refine-edge}, are exactly those of~\cref{def:quotient}, so $\mathcal Q_N=\mathcal T^a/_{\sim}$ and~$\mathcal T^a\cong_S\mathcal Q_N$ by~\cref{prop:quotient-bisimulation}.
 \end{proof}
 
-\noindent For~\jnew{$\mathcal G=\mathcal G_0$}, \cref{alg:pclf-bisimulation} recovers~\cite[Algorithm~2]{gol2014finite}. \jnew{With \cref{prop:relations}, the quotient is related to the switched system itself.}
+\noindent\jnew{We write~$\mathcal Q:=\mathcal Q_N$ for the returned quotient. With \cref{thm:relations}, it is related to the switched system itself.}
 
 \begin{corollary}[\jnew{Finite bisimulation of the switched system}]\label{cor:plant-bisimulation}
-\jnew{Let~$\widehat{\mathcal T}^c$ and~$\widehat{\mathcal T}^a$ be as in \cref{prop:relations}, and let~$\widehat{\mathcal Q}$ be the quotient of~$\widehat{\mathcal T}^a$ by the bisimulation relation of \cref{thm:bisimulation-construction}.}
-    \begin{enumerate}
-        \item[(a)] \jnew{If $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L_c$, then $\widehat{\mathcal Q}\preceq_S\widehat{\mathcal T}^c$.}
-        \item[(b)] \jnew{If $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$, then $\widehat{\mathcal T}^c\preceq_B\widehat{\mathcal Q}$.}
-        \item[(c)] \jnew{If $\mathcal L(\mathcal G,S_0)=\mathcal L_c$, then $\widehat{\mathcal T}^c\cong_B\widehat{\mathcal Q}$, and $\widehat{\mathcal T}^c\cong_S\widehat{\mathcal Q}$ under the additional condition of \cref{prop:relations}(c).}
-    \end{enumerate}
+\jnew{Let~$\sim$ be the bisimulation relation of \cref{thm:bisimulation-construction}. For every~$(x,s)\in\mathcal X^a$, $B(\mathcal Q,[(x,s)]_\sim)=B(\mathcal T^a,(x,s))$, so that \cref{thm:relations} holds with the behaviours of~$\mathcal Q$ from the cells~$[(x_0,s)]_\sim$,~$s\in S_0$, in place of~$B(\mathcal T^a,x_0)$. Moreover, if $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L_c$, then~$\mathcal Q\preceq_S\mathcal T^c$, and if $\mathcal L(\mathcal G,S_0)=\mathcal L_c$ and the additional condition of \cref{thm:relations}(c) holds, then~$\widehat{\mathcal T}^a/_\sim$ is a finite transition system bisimilar to~$\widehat{\mathcal T}^c$.}
 \end{corollary}
 
 \begin{proof}
-\jnew{Since~$\widehat{\mathcal T}^a$ differs from~$\mathcal T^a$ only by fewer initial states, the bisimulation relation of \cref{thm:bisimulation-construction} is one on~$\widehat{\mathcal T}^a$ as well, and $\widehat{\mathcal T}^a\cong_S\widehat{\mathcal Q}$ by \cref{prop:quotient-bisimulation}. Simulation and bisimulation relations compose, and behavioural inclusion is transitive, so that (a) to (c) follow from \cref{prop:relations} and \cref{prop:simulation-behaviour}.}
+\jnew{By \cref{thm:bisimulation-construction}, the relation $\{((x,s),[(x,s)]_\sim)\mid (x,s)\in\mathcal X^a\}$ of \cref{prop:quotient-bisimulation} is a bisimulation relation between~$\mathcal T^a$ and~$\mathcal Q$, and \cref{prop:simulation-behaviour}, applied in both directions, gives the first claim. It remains a bisimulation relation between~$\widehat{\mathcal T}^a$ and~$\widehat{\mathcal T}^a/_\sim$, which differ from~$\mathcal T^a$ and~$\mathcal Q$ only by fewer initial states. Simulation and bisimulation relations compose, which gives the last two claims with \cref{thm:relations}(a) and~(c).}
 \end{proof}
-
-\noindent\jnew{Under arbitrary switching with~$\mathcal G=\mathcal G_0$, the additional condition of \cref{prop:relations}(c) holds, and \cref{cor:plant-bisimulation}(c) gives a finite transition system bisimilar to~$\widehat{\mathcal T}^c$, as in~\cite[Theorem~4.1]{gol2014finite}.}
 
 \subsection{Implementation}\label{sec:polyhedral}
 
@@ -170,9 +163,7 @@ First, the pre-image~\jnew{$\mathrm{Pre}_m(\mathrm{cont}(q))$ depends on the edg
 
 A second optimisation uses two facts: the states at a node partition it, so distinct~$q_1,q_2$ have disjoint continuous projections, and each~$A_m$ is a map, so their pre-images under~$A_m$ are disjoint as well. A source state that already has an~$m$-successor at node~$d$ therefore meets no other pre-image for the pair~$(m,d)$ and is skipped in the remaining refinements for that pair.
 
-\jnew{When the GLF is polyhedral (\cref{def:polyhedral}), its sublevel sets are polytopes, and} the abstraction algorithm manipulates these sets through unions, intersections, set differences, and pre-images, which may produce non-convex sets. We therefore work with \emph{semilinear sets}, \textit{i.e.}, finite unions of polyhedra. This class is closed under all required operations: differences are represented using standard polyhedral decompositions~\cite[Algorithm~2]{Baotic_2009}, and the pre-image under mode~$m$ \jnew{of a polyhedron~$\{x\mid Hx\le b\}$ is the polyhedron~$\{x\mid HA_mx\le b\}$}, so that the pre-image of a semilinear set is the union of the pre-images of its polyhedra. \jnew{If the regions are semilinear as well, every set built by \cref{alg:pclf-bisimulation} is semilinear, and every step, emptiness tests included, is an exact computation with linear programs.} We define the \emph{complexity} of a semilinear set as the total number of facets of its constituent polyhedra\jnew{, and the cost of these operations grows with it. With other pieces, such as quadratic ones, the sets are semialgebraic, and the same operations are computable by quantifier elimination~\cite{BPR_2006}, at a much higher cost}.
-
-Although every PCLF induces a CLF, its explicit construction is generally undesirable in the polyhedral setting. Indeed, the min-max representation of~\cref{th:induced_common} translates into unions and intersections of polyhedral sublevel sets, potentially increasing their geometric complexity. The proposed abstraction therefore operates directly on the sublevel sets of the pieces, retaining their simple representation while implicitly capturing the induced common Lyapunov geometry.
+\jnew{When the GLF is polyhedral (\cref{def:polyhedral}), its sublevel sets are polytopes, and} the abstraction algorithm manipulates these sets through unions, intersections, set differences, and pre-images, which may produce non-convex sets. We therefore work with \emph{semilinear sets}, \textit{i.e.}, finite unions of polyhedra. This class is closed under all required operations: differences are represented using standard polyhedral decompositions~\cite[Algorithm~2]{Baotic_2009}, and the pre-image under mode~$m$ \jnew{of a polyhedron~$\{x\mid Hx\le b\}$ is the polyhedron~$\{x\mid HA_mx\le b\}$}, so that the pre-image of a semilinear set is the union of the pre-images of its polyhedra. \jnew{If the regions are semilinear as well, every set built by \cref{alg:pclf-bisimulation} is semilinear, and every step, emptiness tests included, reduces to linear programs, which are solved exactly in exact arithmetic.} We define the \emph{complexity} of a semilinear set as the total number of facets of its constituent polyhedra\jnew{, and the cost of these operations grows with it. With other pieces, such as quadratic ones, the sets are semialgebraic, and the same operations are computable by quantifier elimination~\cite{BPR_2006}, at a much higher cost}.
 
 \subsection{\jnew{Size of the quotient}}\label{sec:complexity}
 

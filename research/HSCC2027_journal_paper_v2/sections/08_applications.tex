@@ -7,13 +7,11 @@ All experiments are run in Julia~1.12 on a laptop with an Intel Core Ultra~5~235
 
 \subsection{\jnew{Stable switched systems}}\label{sec:apps-stable}
 
-\jnew{For a graph~$\mathcal G$ with $\mathcal L(\mathcal G,S_0)=\mathcal L_c$ that carries a polyhedral GLF, such as the constraint graph or one of its lifts (\cref{sec:graph-constraint}), \cref{thm:main}(c) solves both problems exactly, which requires~$\mathcal A$ to be asymptotically stable over~$\mathcal L_c$ (\cref{cor:glf-constrained}). We compare the construction with the one of~\cite{gol2014finite} under arbitrary switching (\cref{sec:apps-arbitrary}) and treat a dwell-time constraint (\cref{sec:apps-dwell}).}
+\jnew{For a graph~$\mathcal G$ with $\mathcal L(\mathcal G,S_0)=\mathcal L_c$ that carries a polyhedral GLF, such as the constraint graph or one of its lifts (\cref{def:graph-simulation}), \cref{thm:main}(c) solves both problems exactly, which requires~$\mathcal A$ to be asymptotically stable over~$\mathcal L_c$ (\cref{thm:glf-stability}). We compare the construction with the one of~\cite{gol2014finite} under arbitrary switching (\cref{sec:apps-arbitrary}) and treat a dwell-time constraint (\cref{sec:apps-dwell}).}
 
 \subsubsection{\jnew{Comparison with a common Lyapunov function}}\label{sec:apps-arbitrary}
 
 \jnew{Under arbitrary switching, we take path-complete graphs with~$S_0=S$, which are lifts of~$\mathcal G_0$ (\cref{sec:graph-constraint}), and write~$\mathcal X^\exists$ and~$\mathcal X^\forall$ for $\mathcal X^\exists(\langle M\rangle^*)$ and $\mathcal X^\forall(\langle M\rangle^*)$. The construction of~\cite{gol2014finite} applies only in this setting, since it needs a common Lyapunov function. We compare with it through the iCLF of \cref{th:induced_common}, as illustrated in \cref{fig:construction-overview}.}
-
-\input{Tikz/general_architecture}
 
 \paragraph{\jnew{The example of Gol et al.}}
 \jnew{We} use the switched linear system of~\cite[Example~3.1]{gol2014finite},
@@ -98,7 +96,7 @@ We consider the \jnew{specification} of~\cite[eq.~(17)]{gol2014finite}, \jnew{wr
     \begin{equation} \label{Eq:SpecRunningExample}
     \jnew{\varphi ~:=~ \mathsf G\neg\pi_2 \wedge \mathsf F \pi_1 \wedge \mathsf G(\pi_3 \rightarrow \mathsf X\neg \pi_1),}
     \end{equation}
-    requiring trajectories to eventually reach~$R_1$\jnew{, never to visit~$R_2$, and never to visit~$R_1$ right after~$R_3$. In~\cite{gol2014finite}, the first and last conjuncts are written~$\neg\pi_2\,\mathsf U\,\pi_D$ and~$(\pi_3\rightarrow\mathsf X\neg\pi_1)\,\mathsf U\,\pi_D$, which give the same sets here, since a trajectory visits no region after reaching the terminal set}. Using the quotient obtained from~\cref{alg:pclf-bisimulation} with the PCLF~\eqref{Eq:PCLFRunningExample}, we compute~$\mathcal X^{\exists}$ and~$\mathcal X^{\forall}$, shown in~\cref{Fig:RunningExampleSynthesis,Fig:RunningExampleVerification} respectively, together with the closed-loop trajectory of the synthesised controller from~$x_0=(-3.8,-7.25)$ and, under arbitrary switching, the shortest and the longest of the~$14$ switching sequences along which the trajectory from~$x_0$ satisfies~$\varphi$ \jnew{whatever the continuation}. \jnew{The quotient built on the iCLF gives the same sets, since both constructions are exact (\cref{thm:main}(c)), and they} differ from those of~\cite{gol2014finite} only through the working sets, which are induced here by the PCLF rather than by their CLF.
+    requiring trajectories to eventually reach~$R_1$\jnew{, never to visit~$R_2$, and never to visit~$R_1$ right after~$R_3$. In~\cite{gol2014finite}, the first and last conjuncts are written~$\neg\pi_2\,\mathsf U\,\pi_D$ and~$(\pi_3\rightarrow\mathsf X\neg\pi_1)\,\mathsf U\,\pi_D$, which give the same sets here (\cref{rem:gol})}. Using the quotient obtained from~\cref{alg:pclf-bisimulation} with the PCLF~\eqref{Eq:PCLFRunningExample}, we compute~$\mathcal X^{\exists}$ and~$\mathcal X^{\forall}$, shown in~\cref{Fig:RunningExampleSynthesis,Fig:RunningExampleVerification} respectively, together with the closed-loop trajectory of the synthesised controller from~$x_0=(-3.8,-7.25)$ and, under arbitrary switching, the shortest and the longest of the~$14$ \jnew{words} along which the trajectory from~$x_0$ satisfies~$\varphi$ \jnew{whatever the continuation}. \jnew{The quotient built on the iCLF gives the same sets, since both constructions are exact (\cref{thm:main}(c)), and they} differ from those of~\cite{gol2014finite} only through the working sets, which are induced here by the PCLF rather than by their CLF.
 
 \begin{figure}[b!]
     \centering
@@ -117,7 +115,7 @@ We consider the \jnew{specification} of~\cite[eq.~(17)]{gol2014finite}, \jnew{wr
 
     \vspace{-0.1cm}
 
-    \caption{\jnew{The example of~\cite{gol2014finite}} under~$\varphi$ in~\eqref{Eq:SpecRunningExample}: computed sets (green), complements (red), regions~$R_i$ (outlined), terminal sublevel sets (dashed), and~$x_0=(-3.8,-7.25)$ (white dot). (a) Synthesised trajectory ($\sigma=221$). (b) \jnew{Shortest} ($\sigma_1=212$) and longest ($\sigma_2=12112$) of the~$14$ satisfying switching sequences from~$x_0$.}
+    \caption{\jnew{The example of~\cite{gol2014finite}} under~$\varphi$ in~\eqref{Eq:SpecRunningExample}: computed sets (green), complements (red), regions~$R_i$ (outlined), terminal sublevel sets (dashed), and~$x_0=(-3.8,-7.25)$ (white dot). (a) Synthesised trajectory\jnew{, with the word~$221$}. (b) \jnew{Shortest} (\jnew{$212$}) and longest (\jnew{$12112$}) of the~$14$ satisfying \jnew{words} from~$x_0$.}
 \label{Fig:RunningExampleSynthesisandVerification}
 \end{figure}
 
@@ -202,7 +200,7 @@ For each certificate, we compare the PCLF-based construction with the iCLF appro
 \subsection{\jnew{Unstable switched systems}}\label{sec:apps-unstable}
 
 \begin{jnewblock}
-Suppose that~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$, for instance under arbitrary switching with~$\rho(\mathcal A)\ge1$. By \cref{rem:unstable}, no graph with $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$ carries a GLF, so that neither our construction for \cref{prob:verification} nor that of~\cite{gol2014finite}, which needs a common Lyapunov function, applies. \Cref{prob:synthesis} remains within reach. A graph~$\mathcal G$ with initial nodes~$S_0$ such that $\mathcal L(\mathcal G,S_0)\subsetneq\mathcal L_c$ and $\rho(\mathcal A,\mathcal L(\mathcal G))<1$ carries a polyhedral GLF (\cref{rem:glf-converse}), and \cref{thm:main}(a) then yields $\mathcal X^\exists_{\mathcal G}\subseteq\mathcal X^\exists(\mathcal L_c)$, with a controller whose switching signals are admissible for~$\mathcal L_c$. The controller thus restricts the switching to a sublanguage of~$\mathcal L_c$ over which~$\mathcal A$ is asymptotically stable. The choice of~$\mathcal G$ decides how much of~$\mathcal X^\exists(\mathcal L_c)$ is recovered, and we leave it to future work (\cref{sec:conclusion}).
+Suppose that~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$, for instance under arbitrary switching with~$\rho(\mathcal A)\ge1$. Then neither our construction for \cref{prob:verification} nor that of~\cite{gol2014finite}, which needs a common Lyapunov function, applies, and \cref{thm:main}(a) gives an inner approximation of the solution of \cref{prob:synthesis} with a graph whose language is a sublanguage of~$\mathcal L_c$ over which~$\mathcal A$ is asymptotically stable (\cref{rem:unstable}), for instance a graph that a constraint graph simulates (\cref{lem:graph-simulation}). Such a graph carries a polyhedral GLF when~$\rho(\mathcal A,\mathcal L(\mathcal G))<1$ (\cref{rem:glf-converse}). Its choice decides how much of~$\mathcal X^\exists(\mathcal L_c)$ is recovered, and we leave it to future work (\cref{sec:conclusion}).
 \end{jnewblock}
 
 \towrite{an example.}

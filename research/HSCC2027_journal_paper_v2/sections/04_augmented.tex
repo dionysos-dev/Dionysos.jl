@@ -1,6 +1,6 @@
 \section{Graph-Augmented Transition Systems} \label{sec:graph_augmented_TS}
 
-The proposed abstraction augments the embedding transition system with the finite memory encoded by \jnew{a} graph \jnew{carrying a GLF. It takes~$\mathcal A$, the graph with its initial nodes, the GLF,~$\mathcal X$ and the regions as input, and never uses the language~$\mathcal L_c$ of the switched system, which enters only through its inclusions with the language of the graph (\cref{cor:approximations,prop:relations}).}
+The proposed abstraction augments the embedding transition system with the finite memory encoded by \jnew{a} graph \jnew{carrying a GLF. It takes~$\mathcal A$, the graph with its initial nodes, the GLF,~$\mathcal X$ and the regions as input, and \cref{thm:relations} relates it to the switched system.}
 
 \subsection{\jnew{Augmented system and terminal states}}\label{sec:augmented}
 
@@ -22,9 +22,9 @@ The proposed abstraction augments the embedding transition system with the finit
 \noindent\jnew{For every~$\tau>0$, each edge~$(s,m,d)$ thus maps the states of~$\mathcal P^a_\tau$ at node~$s$ into~$\mathcal P^a_\tau$, through~$(x,s)\mapsto(A_mx,d)$. We say that~$\mathcal P^a_\tau$ is \emph{forward invariant along the edges} of~$\mathcal G$, and so is~$\mathcal X^a$.}
 
 \begin{definition}[Augmented embedding transition system] \label{def:lifted-embedding-ts}
-    The \emph{augmented embedding transition system associated with $(\mathcal G,\jnew{S_0})$} is
+    The \emph{augmented embedding transition system associated with $(\mathcal G,\jnew{S_0})$} \jnew{and the GLF} is
     \[
-        \mathcal T^a ~=~ (\jnew{\mathcal X^a},\langle M\rangle,\jnew{\to_a},\jnew{\mathcal X^a_0},\Pi,h^a),
+        \mathcal T^a ~:=~ (\jnew{\mathcal X^a},\langle M\rangle,\jnew{\to_a},\jnew{\mathcal X^a_0},\Pi,h^a),
     \]
     where~\jnew{$\mathcal X^a_0:=\mathcal X^a\cap(\mathbb R^n\times S_0)$,}
     \[
@@ -33,100 +33,39 @@ The proposed abstraction augments the embedding transition system with the finit
     and~\jnew{$h^a(x,s):=h(x)$}. \jnew{We call~$\mathcal T^a$ the \emph{augmented system} for short.}
 \end{definition}
 
-The \jnew{GLF} naturally induces the terminal structure required by the abstraction framework. We first construct \jnew{two terminal sets} in the continuous state space, and then introduce \jnew{their} augmented counterpart. We select a level \jnew{$\Gamma\in(0,\tau_{\mathcal X}]$} such that~$\mathcal P_\Gamma^{(s)}\cap R_i=\emptyset$ for all~$s\in S$ and~$i\in I$\jnew{, which exists by \cref{ass:regions}, since the sublevel sets of the pieces shrink to the origin as their level decreases}. Define
-    \begin{equation} \label{Eq:Defn_D1_and_D2}
-    \jnew{\mathcal D_1 ~:=~ \bigcap_{s\in S} \mathcal P_\Gamma^{(s)} ~\text{ and }~ \mathcal D_2 ~:=~ \bigcup_{s\in S} \mathcal P_\Gamma^{(s)}}.
-    \end{equation}
-The \emph{augmented terminal set} associated with~$\Gamma$ is defined as
+We select a level \jnew{$\Gamma\in(0,\tau_{\mathcal X}]$} such that~$\mathcal P_\Gamma^{(s)}\cap R_i=\emptyset$ for all~$s\in S$ and~$i\in I$\jnew{, which exists by \cref{ass:regions}, since the sublevel sets of the pieces shrink to the origin as their level decreases}. The \emph{augmented terminal set} associated with~$\Gamma$ is defined as
     \begin{equation} \label{Eq:DefnLiftedTerminalSet}
     \jnew{\mathcal D^a ~:=~ \mathcal P^a_\Gamma ~=~ \bigcup_{s\in S} \mathcal P_\Gamma^{(s)} \times\{s\}}.
     \end{equation}
-This set provides a refinement of the terminal structure in the original state space. Its projection onto \jnew{$\mathbb R^n$} coincides with~$\mathcal D_2$, while~$\mathcal D_1$ is recovered as the subset of states that belong to every augmented terminal region, \textit{i.e.},
-    \begin{equation}\label{eq:terminal-equivalences}
-    \begin{aligned}
-    x\in\mathcal D_1 &\iff \forall s\in S:~(x,s)\in\mathcal D^a,\\
-    x\in\mathcal D_2 &\iff \exists s\in S:~(x,s)\in\mathcal D^a.
-    \end{aligned}
-    \end{equation}
-The graph-node component explicitly records the active Lyapunov piece associated with a trajectory. \jnew{By the choice of~$\Gamma$,~$\mathcal D_2$ meets no region, and~$\mathcal D^a=\mathcal P^a_\Gamma$ is forward invariant along the edges.}
-
-\noindent \jnew{We call the states of~$\mathcal D^a$ \emph{terminal}. By~\eqref{eq:terminal-equivalences},~$\mathcal D_1\times S\subseteq\mathcal D^a\subseteq\mathcal D_2\times S$.}
+The graph-node component explicitly records the active Lyapunov piece associated with a trajectory. \jnew{By the choice of~$\Gamma$, every state of~$\mathcal D^a$ is observed~$\pi_\emptyset$, and~$\mathcal D^a$ is forward invariant along the edges. We call these states \emph{terminal}.}
 
 \begin{lemma}[\jnew{Reaching the terminal states}]\label{lem:terminal}
-\jnew{Let~$k\in\mathbb N$ be such that~$\gamma^k\tau_{\mathcal X}\le\Gamma$. Every sequence of transitions $(x_0,s_0)\xrightarrow{m_0}_a(x_1,s_1)\xrightarrow{m_1}_a\cdots$ of~$\mathcal T^a$ from a state of~$\mathcal X^a$ satisfies~$(x_j,s_j)\in\mathcal D^a$ and~$h^a(x_j,s_j)=\pi_\emptyset$ for every~$j\ge k$.}
+\jnew{Let~$k\in\mathbb N$ be such that~$\gamma^k\tau_{\mathcal X}\le\Gamma$. Every sequence of transitions $(x_0,s_0)\xrightarrow{m_0}_a(x_1,s_1)\xrightarrow{m_1}_a\cdots$ of~$\mathcal T^a$ satisfies~$(x_j,s_j)\in\mathcal D^a$ and~$h^a(x_j,s_j)=\pi_\emptyset$ for every~$j\ge k$.}
 \end{lemma}
 
 \begin{proof}
-\jnew{Since~$(x_0,s_0)\in\mathcal X^a=\mathcal P^a_{\tau_{\mathcal X}}$, \cref{lem:augmented-sublevel} gives~$(x_j,s_j)\in\mathcal P^a_{\gamma^j\tau_{\mathcal X}}$, which is contained in~$\mathcal P^a_\Gamma=\mathcal D^a$ for~$j\ge k$. Then~$x_j\in\mathcal D_2$, which meets no region, so that~$h^a(x_j,s_j)=h(x_j)=\pi_\emptyset$.}
+\jnew{Since~$(x_0,s_0)\in\mathcal X^a=\mathcal P^a_{\tau_{\mathcal X}}$, \cref{lem:augmented-sublevel} gives~$(x_j,s_j)\in\mathcal P^a_{\gamma^j\tau_{\mathcal X}}$, which is contained in~$\mathcal P^a_\Gamma=\mathcal D^a$ for~$j\ge k$, whose states are observed~$\pi_\emptyset$.}
 \end{proof}
 
 \noindent\jnew{Every behaviour of~$\mathcal T^a$ thus has the form~$u\pi_\emptyset^\omega$ with~$|u|\le k$, as in~\cite{gol2014finite}, where trajectories end in an absorbing terminal set. \Cref{sec:control_verif} uses this form to decide every LTL formula on the quotient.}
 
-\subsection{\jnew{Exactness and approximations}}\label{sec:answered-sets}
+\subsection{\jnew{Relations between \texorpdfstring{$\mathcal T^c$}{Tc} and \texorpdfstring{$\mathcal T^a$}{Ta}}}\label{sec:relations}
 
-\noindent\jnew{The counterparts on~$\mathcal T^a$ of the sets of \cref{prob:synthesis,prob:verification} are}
-\begin{jnewblock}
-\begin{equation}\label{eq:augmented-sets}
-    \begin{aligned}
-    \mathcal X^\exists_{\mathcal G}&~:=~\{x\in\mathcal X\mid\exists s\in S_0:\ B(\mathcal T^a,(x,s))\cap\varphi\neq\emptyset\},\\
-    \mathcal X^\forall_{\mathcal G}&~:=~\{x\in\mathcal X\mid\forall s\in S_0:\ B(\mathcal T^a,(x,s))\subseteq\varphi\}.
-    \end{aligned}
-\end{equation}
-\end{jnewblock}
+\noindent\jnew{The problems are posed for each initial state, and so are the relations below. For~$x\in\mathcal X$, every~$(x,s)$ lies in~$\mathcal X^a$, since~$\mathcal X\subseteq\mathcal X_1$, and we write $B(\mathcal T^a,x):=\bigcup_{s\in S_0}B(\mathcal T^a,(x,s))$ for the behaviours of~$\mathcal T^a$ from~$x$, as~$B(\mathcal T(\mathcal L),x)$ denotes those of~$\mathcal T(\mathcal L)$. Let~$\widehat{\mathcal T}^c$ and~$\widehat{\mathcal T}^a$ denote~$\mathcal T^c$ and~$\mathcal T^a$ with their initial states restricted to those whose continuous component lies in~$\mathcal X$, and let~$\mathcal R$ relate every~$(x,s)\in\mathcal X^a$ to every~$(x,w)$ such that~$w$ labels a path of~$\mathcal G$ from~$S_0$ to~$s$.}
 
-\begin{theorem}[\jnew{Exactness for the language of the graph}]\label{thm:graph-language}
-\jnew{For every specification~$\varphi\subseteq\Pi^\omega$,}
-\[
-    \jnew{\mathcal X^\exists_{\mathcal G}~=~\mathcal X^\exists(\mathcal L(\mathcal G,S_0)) \quad\text{and}\quad \mathcal X^\forall_{\mathcal G}~=~\mathcal X^\forall(\mathcal L(\mathcal G,S_0)).}
-\]
+\begin{theorem}[\jnew{Relations between~$\mathcal T^c$ and}~$\mathcal T^a$]\label{thm:relations}
+\jnew{Let~$x_0\in\mathcal X$. Then $B(\mathcal T^a,x_0)=B(\mathcal T(\mathcal L(\mathcal G,S_0)),x_0)$, and the following holds.}
+    \begin{enumerate}
+        \item[(a)] \jnew{If $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L_c$, then $B(\mathcal T^a,x_0)\subseteq B(\mathcal T^c,x_0)$ and $\mathcal T^a\preceq_S^{\mathcal R}\mathcal T^c$.}
+        \item[(b)] \jnew{If $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$, then $B(\mathcal T^c,x_0)\subseteq B(\mathcal T^a,x_0)$.}
+        \item[(c)] \jnew{If $\mathcal L(\mathcal G,S_0)=\mathcal L_c$, then $B(\mathcal T^c,x_0)=B(\mathcal T^a,x_0)$. If moreover every node reached from~$S_0$ by a word~$w$ has an outgoing edge labelled~$m$ for every~$m$ with~$wm\in\mathcal L_c$, then~$\mathcal R$ is a bisimulation relation between~$\widehat{\mathcal T}^a$ and~$\widehat{\mathcal T}^c$.}
+    \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-    \jnew{Let~$x\in\mathcal X$, so that~$(x,s)\in\mathcal X^a$ for every~$s\in S$. By \cref{lem:konig}, the switching signals admissible for~$\mathcal L(\mathcal G,S_0)$ are the labels of the infinite paths of~$\mathcal G$ from~$S_0$. Along such a path from~$s_0\in S_0$, labelled by~$\sigma$,~$\mathcal T^a$ has a trajectory from~$(x,s_0)$, since~$\mathcal X^a$ is forward invariant along the edges, and its behaviour is~$h(x(\cdot;x,\sigma))$, since~$h^a(x,s)=h(x)$. Conversely, every trajectory of~$\mathcal T^a$ from~$(x,s_0)$ follows such a path. The union over~$s\in S_0$ of the sets~$B(\mathcal T^a,(x,s))$ is therefore~$B(\mathcal T(\mathcal L(\mathcal G,S_0)),x)$, which gives both identities.}
+    \jnew{By \cref{lem:konig}, the switching signals admissible for~$\mathcal L(\mathcal G,S_0)$ are the labels of the infinite paths of~$\mathcal G$ from~$S_0$. Along such a path from~$s_0\in S_0$, labelled by~$\sigma$,~$\mathcal T^a$ has a trajectory from~$(x_0,s_0)$, since~$\mathcal X^a$ is forward invariant along the edges, and its behaviour is~$h(x(\cdot;x_0,\sigma))$, since~$h^a(x,s)=h(x)$. Conversely, every trajectory of~$\mathcal T^a$ from~$(x_0,s_0)$ follows such a path, which gives the identity. If~$\mathcal L\subseteq\mathcal L'$ are languages, every switching signal admissible for~$\mathcal L$ is admissible for~$\mathcal L'$, so that $B(\mathcal T(\mathcal L),x_0)\subseteq B(\mathcal T(\mathcal L'),x_0)$, and the identity gives the inclusions and the equality of~(a) to~(c).}
+
+    The observation maps of \jnew{$\mathcal T^c$} and~$\mathcal T^a$ both read the region containing~$x$. \jnew{(a) Every initial state~$(x,s)$ of~$\mathcal T^a$ is related to the initial state~$(x,\epsilon)$ of~$\mathcal T^c$, since~$\epsilon$ labels the empty path at~$s\in S_0$. If~$((x,s),(x,w))\in\mathcal R$ and~$(x,s)\xrightarrow{m}_a(A_mx,d)$, then~$wm$ labels a path from~$S_0$ to~$d$, so that $wm\in\mathcal L(\mathcal G,S_0)\subseteq\mathcal L_c$, and $(x,w)\xrightarrow{m}_{\mathcal L_c}(A_mx,wm)$ with $((A_mx,d),(A_mx,wm))\in\mathcal R$. Hence~$\mathcal R$ is a simulation relation, from~$\widehat{\mathcal T}^a$ to~$\widehat{\mathcal T}^c$ as well. (c) Under the additional condition, let~$((x,s),(x,w))\in\mathcal R$ and $(x,w)\xrightarrow{m}_{\mathcal L_c}(A_mx,wm)$. Then~$wm\in\mathcal L_c$, and the node~$s$, reached from~$S_0$ by~$w$, has an edge~$(s,m,d)\in E$, so that~$(x,s)\xrightarrow{m}_a(A_mx,d)$ with $((A_mx,d),(A_mx,wm))\in\mathcal R$. Every initial state~$(x,\epsilon)$ of~$\widehat{\mathcal T}^c$ is related to~$(x,s)$ for every~$s\in S_0$, which is initial in~$\widehat{\mathcal T}^a$ since~$x\in\mathcal X\subseteq\mathcal X_1$, so that~$\mathcal R^{-1}$ is a simulation relation as well. Under arbitrary switching, the additional condition holds when~$\mathcal G$ is complete.}
 \end{proof}
 
-\noindent \jnew{\Cref{thm:graph-language}} is the form of behavioural equivalence that \jnew{\cref{prob:synthesis,prob:verification} need, and the augmented system solves them exactly for the language of the graph. Its proof uses the GLF only to keep the paths in~$\mathcal X^a$, so that it holds whether or not~$\mathcal A$ is stable over~$\mathcal L_c$.}
-
-\begin{remark}[\jnew{The terminal observation of~\cite{gol2014finite}}]\label{rem:terminal-observation}
-\jnew{If~$\mathcal D_1=\mathcal D_2$, in particular if~$\mathcal G$ has a single node, then~$\mathcal D^a=\mathcal D_1\times S$ by~\eqref{eq:terminal-equivalences}, so that~$(x,s)$ is terminal if and only if~$x\in\mathcal D_1$. Both~$\mathcal T(\mathcal L)$ and~$\mathcal T^a$ may then also observe~$\pi_D$ on~$\mathcal D_1$, as in~\cite{gol2014finite}, and \cref{thm:graph-language} holds with the same proof for every specification over~$\Pi\cup\{\pi_D\}$. \Cref{alg:pclf-bisimulation} and the procedure of \cref{sec:control_verif} apply unchanged, with~$\pi_D$ observed on the terminal cells.}
-\end{remark}
-
-\noindent\jnew{When~$\mathcal L(\mathcal G,S_0)$ differs from~$\mathcal L_c$, an inclusion between the two languages still orders the sets. We call~$\mathcal X^\exists_{\mathcal G}$ an \emph{inner approximation} of~$\mathcal X^\exists(\mathcal L_c)$ if it is contained in it, and an \emph{outer approximation} if it contains it, and likewise for~$\mathcal X^\forall_{\mathcal G}$.}
-
-\begin{corollary}[\jnew{Inner and outer approximations}]\label{cor:approximations}
-\begin{jnewblock}
-The sets~$\mathcal X^\exists_{\mathcal G}$ and~$\mathcal X^\forall_{\mathcal G}$ approximate the solutions of \cref{prob:synthesis,prob:verification} as follows:
-\begin{alignat*}{3}
-    &\text{(a)}\quad & \mathcal L(\mathcal G,S_0) &\subseteq \mathcal L_c &&\implies \mathcal X^\exists_{\mathcal G}\subseteq\mathcal X^\exists(\mathcal L_c) \text{ and } \mathcal X^\forall_{\mathcal G}\supseteq\mathcal X^\forall(\mathcal L_c),\\
-    &\text{(b)}\quad & \mathcal L(\mathcal G,S_0) &\supseteq \mathcal L_c &&\implies \mathcal X^\exists_{\mathcal G}\supseteq\mathcal X^\exists(\mathcal L_c) \text{ and } \mathcal X^\forall_{\mathcal G}\subseteq\mathcal X^\forall(\mathcal L_c),\\
-    &\text{(c)}\quad & \mathcal L(\mathcal G,S_0) &= \mathcal L_c &&\implies \mathcal X^\exists_{\mathcal G}=\mathcal X^\exists(\mathcal L_c) \text{ and } \mathcal X^\forall_{\mathcal G}=\mathcal X^\forall(\mathcal L_c).
-\end{alignat*}
-\end{jnewblock}
-\end{corollary}
-
-\begin{proof}
-\jnew{If~$\mathcal L\subseteq\mathcal L'$ are languages, every switching signal admissible for~$\mathcal L$ is admissible for~$\mathcal L'$, so that $B(\mathcal T(\mathcal L),x)\subseteq B(\mathcal T(\mathcal L'),x)$ for every~$x$, hence $\mathcal X^\exists(\mathcal L)\subseteq\mathcal X^\exists(\mathcal L')$ and $\mathcal X^\forall(\mathcal L')\subseteq\mathcal X^\forall(\mathcal L)$. With \cref{thm:graph-language}, this gives (a) and (b), and (c) combines them.}
-\end{proof}
-
-\noindent\jnew{An inner approximation certifies its problem on the computed set, and the complement of an outer approximation certifies that the problem fails there. If neither language contains the other, no inclusion holds in general.}
-
-\begin{remark}[\jnew{Unstable switched systems}]\label{rem:unstable}
-\jnew{If~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$, no graph with $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$ carries a GLF, by \cref{cor:glf-constrained}, since $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L(\mathcal G)$. Only \cref{cor:approximations}(a) can then apply, with a graph whose language is a sublanguage of~$\mathcal L_c$ over which~$\mathcal A$ is asymptotically stable.}
-\end{remark}
-
-\subsection{\jnew{Relations between \texorpdfstring{$\mathcal T^c$}{Tc} and \texorpdfstring{$\mathcal T^a$}{Ta}}}\label{sec:relations}
-
-\noindent\jnew{The relations between~$\mathcal T^c$ and~$\mathcal T^a$ are decided by the two inclusions between~$\mathcal L_c$ and~$\mathcal L(\mathcal G,S_0)$. The simulation relation of item~(a) below makes the controller of \cref{prop:exact} admissible, and \cref{cor:plant-bisimulation} carries the three items to the quotient.}
-
-\begin{proposition}[\jnew{Relations between~$\mathcal T^c$ and}~$\mathcal T^a$] \label{prop:relations}
-    Let \jnew{$\widehat{\mathcal T}^c$} and~$\widehat{\mathcal T}^a$ denote \jnew{$\mathcal T^c$} and~$\mathcal T^a$ \jnew{with their initial states restricted to those whose continuous component lies in~$\mathcal X_1$, and let~$\mathcal R$ relate every~$(x,s)\in\mathcal X^a$ to every~$(x,w)$ such that~$w$ labels a path of~$\mathcal G$ from~$S_0$ to~$s$.}
-    \begin{enumerate}
-        \item[(a)] \jnew{If $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L_c$, then $\widehat{\mathcal T}^a\preceq_S^{\mathcal R}\widehat{\mathcal T}^c$, hence $\widehat{\mathcal T}^a\preceq_B\widehat{\mathcal T}^c$.}
-        \item[(b)] \jnew{If $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$, then $\widehat{\mathcal T}^c\preceq_B\widehat{\mathcal T}^a$.}
-        \item[(c)] \jnew{If $\mathcal L(\mathcal G,S_0)=\mathcal L_c$, then $\widehat{\mathcal T}^c\cong_B\widehat{\mathcal T}^a$. If moreover every node reached from~$S_0$ by a word~$w$ has an outgoing edge labelled~$m$ for every~$m$ with~$wm\in\mathcal L_c$, then~$\mathcal R$ is a bisimulation relation, and $\widehat{\mathcal T}^c\cong_S\widehat{\mathcal T}^a$.}
-    \end{enumerate}
-\end{proposition}
-
-\begin{proof}
-    The observation maps of \jnew{$\widehat{\mathcal T}^c$} and~$\widehat{\mathcal T}^a$ both read the region containing~$x$. \jnew{(a) Every initial state~$(x,s)$ of~$\widehat{\mathcal T}^a$ is related to the initial state~$(x,\epsilon)$ of~$\widehat{\mathcal T}^c$, since~$\epsilon$ labels the empty path at~$s\in S_0$. If~$((x,s),(x,w))\in\mathcal R$ and~$(x,s)\xrightarrow{m}_a(A_mx,d)$, then~$wm$ labels a path from~$S_0$ to~$d$, so that $wm\in\mathcal L(\mathcal G,S_0)\subseteq\mathcal L_c$, and $(x,w)\xrightarrow{m}_{\mathcal L_c}(A_mx,wm)$ with $((A_mx,d),(A_mx,wm))\in\mathcal R$. Hence~$\mathcal R$ is a simulation relation, and \cref{prop:simulation-behaviour} gives the behavioural inclusion. (b) Let~$x\in\mathcal X_1$ and~$\sigma$ be admissible for~$\mathcal L_c$, hence for~$\mathcal L(\mathcal G,S_0)$. By \cref{lem:konig},~$\sigma$ labels an infinite path of~$\mathcal G$ from some~$s_0\in S_0$. Since~$\mathcal X^a$ contains~$(x,s_0)$ and is forward invariant along the edges,~$\widehat{\mathcal T}^a$ follows this path from~$(x,s_0)$ with the same observations as~$\widehat{\mathcal T}^c$ under~$\sigma$, which gives the reverse inclusion. (c) The first claim combines (a) and (b). Under the additional condition, let~$((x,s),(x,w))\in\mathcal R$ and $(x,w)\xrightarrow{m}_{\mathcal L_c}(A_mx,wm)$. Then~$wm\in\mathcal L_c$, and the node~$s$, reached from~$S_0$ by~$w$, has an edge~$(s,m,d)\in E$, so that~$(x,s)\xrightarrow{m}_a(A_mx,d)$ with $((A_mx,d),(A_mx,wm))\in\mathcal R$. Every initial state~$(x,\epsilon)$ is related to~$(x,s)$ for every~$s\in S_0$, so~$\mathcal R^{-1}$ is a simulation relation as well. Under arbitrary switching, the additional condition holds when~$\mathcal G$ is complete.}
-\end{proof}
+\noindent\jnew{The proof uses the GLF only to keep the paths in~$\mathcal X^a$, so that \cref{thm:relations} holds whether or not~$\mathcal A$ is stable over~$\mathcal L_c$. Its behavioural claims are what \cref{prob:synthesis,prob:verification} need, and the augmented system solves them exactly for the language of the graph. The simulation relation of~(a) makes the controller of \cref{prop:exact} admissible, and \cref{cor:plant-bisimulation} carries the theorem to the quotient.}
