@@ -1022,3 +1022,4 @@ Section 7 opening reduced to a roadmap (the 2n vs n^2 and bisimulation statement
 Section 3 gathers the comparison with the terminal observation of [19] in its last paragraph; the graph-node sentence follows Def 4.2; intro avoids two 'In many'.
 **Notation (5):** after (13), the sets are X^E(L(G,S0)) and X^A(L(G,S0)) by Thm 4.4; varrho_theta dropped from 7.2 (read as rho).
 Trajectories of Figs 4 and 10 at 2 pt (capsule fig_running_solution.jl, fig_unstable.jl).
+**Section 8 roadmap:** 8.1 compares with [19] on the iCLF, as its title says.
