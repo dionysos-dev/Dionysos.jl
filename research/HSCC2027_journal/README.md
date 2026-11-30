@@ -22,7 +22,7 @@ code, and its figure to `results/fig_<script>.png`.
 | `experiments/E4_unstable_plant.jl` | Section 10.4 | the running example with mode 1 scaled by 1.2: no common Lyapunov function exists, and a controller that never plays mode 1 twice in a row obtains a certificate, a quotient and a sound synthesis answer |
 | `experiments/cells_per_slice.jl` | Section 10.5 | the cells of each slice of the quotients of E3 and E4, read from `cache/`: geometric growth, slower under the constraint |
 | `experiments/E5_dwell_time.jl` | Section 10.6 | two contracting modes whose alternation diverges: the certified rate against the minimum dwell time, and the cycle lower bound that makes the threshold a property of the system |
-| `experiments/E6_coset_family.jl` | Sections 9, 10.7 | the rotation family in closed form: the quotients without regions match Proposition 9.3, and with regions the two constructions are compared in dimensions 2 and 4 |
+| `experiments/E6_coset_family.jl` | Sections 7.2, 8.1 | the rotation family in closed form, without regions: no cell is split, the quotients have N + 1 and M (N + 1) cells, and the two constructions are compared in facets per cell and build time for n = 2, 4 and M = 2, 3, 4 (about fifteen minutes, mostly the induced function for n = M = 4) |
 | `experiments/fig_coset_family.jl` | Section 10.7 | the planar case of the family: square and diamond pieces, and the octagon they induce |
 
 `common.jl` holds what the experiments share: the running example of Gol, Ding, Lazar and Belta,

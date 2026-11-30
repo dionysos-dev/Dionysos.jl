@@ -1,22 +1,28 @@
-# E6: the rotation family of Corollary 9.2 (paper, Sections 9 and 10.7).
+# E6: the rotation family of Proposition 7.3 (paper, Sections 7.2 and 8.1).
 #
 #     julia --project=. experiments/E6_coset_family.jl   [TIMING=0] [SAMPLES=n]
 #
-# A_m = α U^(m-1), with U the rotation by π/(2M) in each of the n/2 planes. The coset certificate
-# has M nodes and square pieces, rotated by s π/(2M) at node s, with rate α attained exactly; the
-# induced common Lyapunov function is the product of regular 4M-gons. Both are written in closed form,
-# without any LP. Without regions, Proposition 9.3 predicts M (N + 1) and N + 1 cells, the levels
-# τ_0, …, τ_N that `N_FREE` counts; with regions, the two constructions are compared in cells,
-# polytopes, facets and time, in dimensions 2 and 4.
+# A_m = α U^(m-1), with U the rotation by π/(2M) in each of the n/2 planes. The certificate on the
+# graph G_M has M nodes and cube pieces with 2n facets, rotated by U^s at node s, with rate α attained
+# exactly; its induced common Lyapunov function max_s V_s has 2Mn facets, its unit ball being a
+# product of regular 4M-gons. Both are written in closed form, without any LP.
+#
+# Without regions, every ring between two consecutive levels is mapped onto a ring, so that no cell is
+# split: the quotients have exactly M (N + 1) and N + 1 cells, and the comparison measures the geometry
+# of the cells alone. After a warm-up in each dimension, each quotient is timed as the median of
+# SAMPLES builds, or by a single build above SINGLE_ABOVE seconds, since the slowest one (n = 4,
+# M = 4, induced function) takes about twenty minutes.
 include(joinpath(dirname(@__DIR__), "common.jl"))
 
 const ALPHA = 0.8
 const N_FREE = 5
+const SINGLE_ABOVE = 10.0
+const CASES = ((2, 2), (2, 3), (2, 4), (4, 2), (4, 3), (4, 4))
 
 rotation(θ) = [cos(θ) -sin(θ); sin(θ) cos(θ)]
 
-"The rotation family in dimension `n` with `M` modes and rate `α`, its coset certificate and its
-common function."
+"The rotation family in dimension `n` with `M` modes and rate `α`, its certificate on `G_M` and its
+induced common function."
 function family(n, M; α = ALPHA)
     U = kron(Matrix(1.0LinearAlgebra.I, n ÷ 2, n ÷ 2), rotation(π / (2M)))
     As = [α * U^(m - 1) for m in 1:M]
@@ -31,148 +37,113 @@ function family(n, M; α = ALPHA)
 end
 
 box(low, high) = UT._as_hpolytope(LazySets.Hyperrectangle(; low, high))
-"Two box regions away from the origin, padded with a slab in the extra coordinates."
-function regions(n)
-    pad(v, w) = [v; fill(w, n - 2)]
-    return [
-        box(pad([0.35, 0.10], -0.15), pad([0.65, 0.30], 0.15)),
-        box(pad([-0.60, -0.55], -0.15), pad([-0.30, -0.25], 0.15)),
-    ]
-end
 
-"The first level clearing every region, for both certificates, as in the other experiments."
-function slices(fam, regs)
-    clears(j) = all(
-        c -> PCQ.all_nodes_clear_regions(c, fam.α^(j - 1), regs; tol = 1e-2),
-        (fam.pclf, fam.common),
-    )
-    return something(findfirst(clears, 1:80), -1)
-end
-
-println("="^84, "\nE6 — the rotation family\n", "="^84)
-
-# ── Proposition 9.3: no region, no split ────────────────────────────────────────────────────────────
-closed_form = true
-for M in (2, 3, 4)
-    fam = family(2, M)
-    f = switched(fam.As; controlled = true)
-    problem = PR.BisimulationQuotientProblem(
-        f,
-        box(-ones(2), ones(2)),
+"The problem without regions on the working set `[-1, 1]^n`."
+function free_problem(fam, n)
+    return PR.BisimulationQuotientProblem(
+        switched(fam.As; controlled = true),
+        box(-ones(n), ones(n)),
         LazySets.HPolytope{Float64}[],
     )
-    cert = (; N = N_FREE, ΓX = 1.0)
-    ours = cell_stats(build("E6_free_M$(M)_pclf", problem, cert, fam.pclf).quotient)
-    theirs = cell_stats(build("E6_free_M$(M)_common", problem, cert, fam.common).quotient)
-    ok = ours.cells == M * N_FREE && theirs.cells == N_FREE
-    global closed_form &= ok
-    Printf.@printf(
-        "no region, M = %d: %d cells on the graph (predicted %d), %d on the common function (predicted %d)  %s\n",
-        M,
-        ours.cells,
-        M * N_FREE,
-        theirs.cells,
-        N_FREE,
-        ok ? "ok" : "MISMATCH"
-    )
 end
 
-# ── with regions, dimensions 2 and 4 ────────────────────────────────────────────────────────────────
+const CERT = (; N = N_FREE, ΓX = 1.0)
+
+"""
+The quotient of `problem` on `pieces` and its build time: the median of `SAMPLES` builds, each after a
+garbage collection, or the first build alone when it exceeds `SINGLE_ABOVE` seconds. `NaN` when
+`TIMING=0`.
+"""
+function timed_stats(problem, pieces)
+    GC.gc()
+    built = construct(problem, CERT, pieces)
+    stats = cell_stats(built.quotient)
+    TIMING || return (; stats, seconds = NaN)
+    times = [built.seconds]
+    while times[1] <= SINGLE_ABOVE && length(times) < SAMPLES
+        GC.gc()
+        push!(times, construct(problem, CERT, pieces).seconds)
+    end
+    return (; stats, seconds = Statistics.median(times))
+end
+
+println(
+    "="^84,
+    "\nE6 — the rotation family without regions, N = ",
+    N_FREE - 1,
+    "\n",
+    "="^84,
+)
+
+# Warm-up in each dimension, so that no timed build pays the compilation.
+for n in (2, 4)
+    fam = family(n, 2)
+    problem = free_problem(fam, n)
+    construct(problem, CERT, fam.common)
+    construct(problem, CERT, fam.pclf)
+end
+
 rows = []
-# In dimension 4, every set operation is far more expensive, and the rate 0.8 needs N = 6; with 0.6
-# the regions are cleared with fewer slices, and the comparison stays within reach.
-const ALPHA_4D = 0.6
-for (n, M, α) in ((2, 2, ALPHA), (2, 3, ALPHA), (2, 4, ALPHA), (4, 2, ALPHA_4D))
-    fam = family(n, M; α)
-    f = switched(fam.As; controlled = true)
-    regs = regions(n)
-    problem = PR.BisimulationQuotientProblem(f, box(-ones(n), ones(n)), regs)
-    cert = (; N = slices(fam, regs), ΓX = 1.0)
-    tag = α == ALPHA ? "" : "_a$(round(Int, 100α))"
-    built_common = build("E6_n$(n)_M$(M)$(tag)_common", problem, cert, fam.common)
-    built_pclf = build("E6_n$(n)_M$(M)$(tag)_pclf", problem, cert, fam.pclf)
-    push!(
-        rows,
-        (;
-            n,
-            M,
-            α,
-            N = cert.N,
-            problem,
-            cert,
-            fam,
-            common = cell_stats(built_common.quotient),
-            pclf = cell_stats(built_pclf.quotient),
-        ),
-    )
+for (n, M) in CASES
+    fam = family(n, M)
+    problem = free_problem(fam, n)
+    common = timed_stats(problem, fam.common)
+    pclf = timed_stats(problem, fam.pclf)
+    push!(rows, (; n, M, common, pclf))
     Printf.@printf(
-        "n = %d, M = %d, α = %.1f, %d slices: common %d cells / %d polytopes / %.1f mean facets / %d max; graph %d / %d / %.1f / %d\n",
+        "n = %d, M = %d: iCLF %d cells / %.1f mean facets / %s s; PCLF %d / %.1f / %s s\n",
         n,
         M,
-        α,
-        cert.N,
-        rows[end].common.cells,
-        rows[end].common.polytopes,
-        rows[end].common.mean_facets,
-        rows[end].common.max_facets,
-        rows[end].pclf.cells,
-        rows[end].pclf.polytopes,
-        rows[end].pclf.mean_facets,
-        rows[end].pclf.max_facets
+        common.stats.cells,
+        common.stats.mean_facets,
+        fmt_seconds(common.seconds),
+        pclf.stats.cells,
+        pclf.stats.mean_facets,
+        fmt_seconds(pclf.seconds)
     )
+    flush(stdout)
 end
-# Timed once every quotient exists.
-times = [
-    (
-        build_seconds(r.problem, r.cert, r.fam.common),
-        build_seconds(r.problem, r.cert, r.fam.pclf),
-    ) for r in rows
-]
+closed_form =
+    all(r -> r.common.stats.cells == N_FREE && r.pclf.stats.cells == r.M * N_FREE, rows)
+println("cells M (N + 1) and N + 1: ", closed_form ? "ok" : "MISMATCH")
 
 open(joinpath(RESULTS, "table_E6_coset_family.tex"), "w") do io
     println(io, "% Written by experiments/E6_coset_family.jl. Do not edit.")
-    println(io, "\\begin{tabular}{ccc c rr rr rr rr}")
+    println(io, "\\begin{tabular}{cc rr rr rr}")
     println(io, "\\toprule")
     println(
         io,
-        "& & & & \\multicolumn{2}{c}{cells} & \\multicolumn{2}{c}{polytopes} & \\multicolumn{2}{c}{max facets per cell} & \\multicolumn{2}{c}{time (s)} \\\\",
+        "& & \\multicolumn{2}{c}{cells} & \\multicolumn{2}{c}{mean facets per cell} & \\multicolumn{2}{c}{time (s)} \\\\",
     )
-    println(
-        io,
-        "\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\\cmidrule(lr){9-10}\\cmidrule(lr){11-12}",
-    )
-    println(
-        io,
-        "\$n\$ & \$M\$ & \$\\alpha\$ & \$N\$ & iCLF & PCLF & iCLF & PCLF & iCLF & PCLF & iCLF & PCLF \\\\",
-    )
+    println(io, "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}")
+    println(io, "\$n\$ & \$M\$ & iCLF & PCLF & iCLF & PCLF & iCLF & PCLF \\\\")
     println(io, "\\midrule")
-    for (r, (tc, tp)) in zip(rows, times)
+    for r in rows
         Printf.@printf(
             io,
-            "%d & %d & %.1f & %d & %d & %d & %d & %d & %d & %d & %s & %s \\\\\n",
+            "%d & %d & %d & %d & %s & %s & %s & %s \\\\\n",
             r.n,
             r.M,
-            r.α,
-            r.N - 1,
-            r.common.cells,
-            r.pclf.cells,
-            r.common.polytopes,
-            r.pclf.polytopes,
-            r.common.max_facets,
-            r.pclf.max_facets,
-            fmt_seconds(tc),
-            fmt_seconds(tp)
+            r.common.stats.cells,
+            r.pclf.stats.cells,
+            fmt(r.common.stats.mean_facets),
+            fmt(r.pclf.stats.mean_facets),
+            fmt_seconds(r.common.seconds),
+            fmt_seconds(r.pclf.seconds)
         )
     end
     println(io, "\\bottomrule")
     return println(io, "\\end{tabular}")
 end
+speedup(r) = r.common.seconds / r.pclf.seconds
 write_numbers(
     "E6_coset_family",
     Pair{String, Any}[
         "ESixClosedFormHolds" => closed_form ? "true" : "false",
         "ESixAlpha" => fmt(ALPHA),
         "ESixFreeN" => fmt(N_FREE - 1),
+        "ESixMaxSpeedup" => fmt(maximum(speedup, rows); digits = 0),
+        "ESixMinSpeedup" => fmt(minimum(speedup, rows); digits = 1),
     ],
 )
 
