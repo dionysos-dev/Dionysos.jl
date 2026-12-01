@@ -1,53 +1,69 @@
-# Path-Complete Abstractions of Constrained Switched Systems
+# Graph-Based Lyapunov Abstractions of Constrained Switched Systems
 
-Code and data for the experiments of the journal version of the HSCC 2027 paper. Work in progress:
-the Code Ocean entry points (`run`, `environment/`) come once the Dionysos commit they pin is merged.
+Code and data that regenerate every number, table and generated figure of the journal paper
+(`../HSCC2027_journal_paper_v2`), in its order and its notation. The refactor that aligned this capsule
+with the paper is logged in `plan.md`. The Code Ocean entry points (`run`, `environment/`) come once
+the Dionysos commit that the capsule pins is merged.
 
 ```
 julia --project=. -e 'using Pkg; Pkg.develop(path="../.."); Pkg.instantiate()'
 julia --project=. run_all.jl
 ```
 
-`run_all.jl` runs every script in its own process. `CACHE=0` rebuilds the quotients instead of
-reading them from `cache/`. `TIMING=0` skips the build times, and `SAMPLES=n` reports the median of
-`n` timed rebuilds instead of three, each after an untimed warm-up and once every quotient of the
-experiment exists, as in the conference experiments. Each script writes its numbers to
-`results/numbers_<script>.tex`, which the paper includes, so that the text cannot disagree with the
-code, and its figure to `results/fig_<script>.png`.
+`run_all.jl` runs the five experiments, then draws the figures, each script in its own process, in
+about three hours from an empty cache on the laptop below. The
+experiments cache their quotients in `cache/` and write their numbers, as LaTeX macros, and the rows of
+Tables 1 and 2 into the paper's `numbers/`, which its `main.tex` inputs (into `results/` when the paper
+is not beside the capsule; `NUMBERS_OUT=<dir>` chooses another folder). Contraction rates are rounded
+up, since a certificate with rate γ has every larger rate. The figure scripts read the caches and
+build no quotient.
 
-| script | paper | what it shows |
-| :--- | :--- | :--- |
-| `experiments/E2_graph.jl` | Section 10.2 | the primal and the dual graph with almost identical pieces; runs the conference experiment `research/HSCC2027/experiment2_primal_and_dual.jl` unchanged, with `SAMPLES=3` |
-| `experiments/E3_constrained_plant.jl` | Section 10.3 | the running example when the plant never applies mode 1 twice in a row: the exact answer on the constraint graph against the arbitrary-switching quotient, whose ∀-set is sound and whose ∃-set is not |
-| `experiments/E4_unstable_plant.jl` | Section 10.4 | the running example with mode 1 scaled by 1.2: no common Lyapunov function exists, and a controller that never plays mode 1 twice in a row obtains a certificate, a quotient and a sound synthesis answer |
-| `experiments/cells_per_slice.jl` | Section 10.5 | the cells of each slice of the quotients of E3 and E4, read from `cache/`: geometric growth, slower under the constraint |
-| `experiments/E5_dwell_time.jl` | Section 10.6 | two contracting modes whose alternation diverges: the certified rate against the minimum dwell time, and the cycle lower bound that makes the threshold a property of the system |
-| `experiments/E6_coset_family.jl` | Sections 7.2, 8.1 | the rotation family in closed form, without regions: no cell is split, the quotients have N + 1 and M (N + 1) cells, and the two constructions are compared in facets per cell and build time for n = 2, 4 and M = 2, 3, 4 (about fifteen minutes, mostly the induced function for n = M = 4) |
-| `experiments/fig_coset_family.jl` | Section 10.7 | the planar case of the family: square and diamond pieces, and the octagon they induce |
+- `CACHE=0` rebuilds every quotient instead of reading it from `cache/`.
+- `TIMING=0` skips the build times. With timing, each quotient is rebuilt once all the quotients of
+  its experiment exist, after a garbage collection, until `SAMPLES` builds (three by default) are
+  timed, and the median is reported; a build that takes more than 10 s is timed once.
+- `FIGURES_OUT=<dir>` writes the figures into `<dir>` instead of the paper's `Figures/` and `Tikz/`.
 
-`common.jl` holds what the experiments share: the running example of Gol, Ding, Lazar and Belta,
-the certificate search with the template of the conference experiments (`research/HSCC2027`), the
-construction and timing of a quotient, the solution of the specification, the projection of
-certified cells onto the plant at the points of a probe grid, and the figure helpers.
+## Experiments
 
-## Figures of the paper
+| script | paper | run time | what it computes |
+| :--- | :--- | :--- | :--- |
+| `experiments/E1_running_example.jl` | Examples 4.5, 5.6, 6.3, 7.2; Section 5.5 | minutes | the GLF on the constraint graph and its quotient, the controller and the witness words from x₀, the De Bruijn quotient on a working set that contains 𝒳, the bound of Proposition 5.8 |
+| `experiments/E2_gol_example.jl` | Section 8.1, "The example of Gol et al." | minutes | the PCLF-based and iCLF-based quotients of the running example under arbitrary switching |
+| `experiments/E3_complete_cocomplete.jl` | Section 8.1, "Complete versus co-complete graphs"; Table 1 | minutes | the primal and dual certificates of system (16) and their PCLF-based and iCLF-based quotients |
+| `experiments/E4_rotation_family.jl` | Section 8.1, "The rotation family"; Table 2 | about 10 min | the rotation family without regions, n = 2, 4 and M = 2, 3, 4 |
+| `experiments/E5_unstable_system.jl` | Section 8.2 | 1 to 1.5 h | the running example with A₁ scaled by 1.2: the GLF on the constraint graph, its quotient and the controller from (−6.3, −3.1) |
 
-`figures/` draws the generated figures of the paper in `../HSCC2027_journal_paper_v2`, into its
-`Figures/` and `Tikz/`, or into the folder given by `FIGURES_OUT`:
+## Figures
 
-```
-julia --project=. figures/run_figures.jl
-```
+`figures/run_figures.jl` draws them in the order of the paper. Figures 1, 2 and 5 are drawn by hand in
+the paper's `Tikz/`.
 
 | script | figure | writes |
 | :--- | :--- | :--- |
 | `figures/fig_running_sets.jl` | 3(a) | `Tikz/running_sets.tex` |
-| `figures/fig_running_3d.jl` | 3(b), 3(c) | `Figures/running_quotient_3d.png`, `Figures/running_won_3d.png` |
+| `figures/fig_running_quotient.jl` | 3(b), 3(c) | `Figures/running_quotient_3d.png`, `Figures/running_won_3d.png` |
 | `figures/fig_running_solution.jl` | 4 | `Figures/running_synthesis.png`, `Figures/running_verification.png` |
-| `figures/fig_experiments.jl` | 6 to 9 | `Tikz/glb_sets.tex`, `Figures/glb_*`, `Figures/pd_*` |
-| `figures/fig_unstable.jl` | 10 | `Figures/running_unstable.png` |
+| `figures/fig_gol_example.jl` | 6, 7 | `Tikz/glb_sets.tex`, `Figures/glb_*` |
+| `figures/fig_complete_cocomplete.jl` | 8, 9 | `Figures/pd_*` |
+| `figures/fig_unstable_system.jl` | 10 | `Figures/running_unstable.png` |
 
-Figures 1, 2 and 5 are drawn by hand in the paper's `Tikz/`. The scripts read the quotients from
-`cache/` and build those missing (that of `fig_unstable.jl` takes about an hour), and
-`fig_experiments.jl` reads the conference quotients from `research/HSCC2027/cache`, which
-`research/HSCC2027/run_all.jl` writes. `figures/figure_utils.jl` holds their shared helpers.
+## Code
+
+- `common.jl` holds the running example (the system, the regions, the specification of eq. (7) in
+  its co-safe form, x₀ and the constraint graph), the certificate (the LP of Corollary 2.17), the
+  construction of a quotient (Algorithm 2) and its timing, the synthesis and verification on a
+  quotient (Proposition 6.1), the witness words, and the output of numbers.
+- `pclf_producer.jl` is a verbatim copy of `research/common/pclf_producer.jl`, which solves the LP:
+  the published counts depend on the exact programs it solves.
+- `figures/figure_utils.jl` holds the drawing helpers.
+
+A certificate is a named tuple with the notation of the paper: its GLF `glf` (and, under arbitrary
+switching, its iCLF `iclf`), its contraction rate `γ`, its outer level `τX` and its number of slices
+`N`, so that the levels are τ_𝒳 γᵏ for k = 0, …, N. Caches are named `<experiment>_<object>_N<N>`.
+
+## Environment
+
+The numbers of the paper are computed with Julia 1.12.5 on a laptop with an Intel Core Ultra 5 235U
+processor and 16 GB of RAM. `Manifest.toml` pins every package; Dionysos comes from the surrounding
+repository, until the capsule pins its commit.

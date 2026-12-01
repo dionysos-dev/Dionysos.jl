@@ -1,6 +1,6 @@
 # Shared setup of the experiments: the running example of the paper, the certificate search, the
-# construction of a quotient, the solution of the specification on it, and the projection of the
-# certified cells onto the plant. Included by every script in `experiments/`.
+# construction of a quotient, the solution of the specification on it, and the output of numbers.
+# Included by every script in `experiments/` and, through `figures/figure_utils.jl`, by the figures.
 import LinearAlgebra
 import HiGHS
 import LazySets
@@ -10,7 +10,6 @@ import JLD2
 import Statistics
 import HybridSystems
 import MathOptInterface as MOI
-import Plots
 import Dionysos
 
 const DI = Dionysos
@@ -19,21 +18,30 @@ const ST = DI.System
 const PR = DI.Problem
 const PCQ = DI.Optim.Abstraction.PCLFBisimulationQuotient
 const PCLF = UT.PathCompleteFramework
-@isdefined(PCLFProducer) ||
-    include(joinpath(dirname(@__DIR__), "common", "pclf_producer.jl"))
+const OPDS = DI.Optim.DiscreteSystems
+@isdefined(PCLFProducer) || include(joinpath(@__DIR__, "pclf_producer.jl"))
 
 const RESULTS = joinpath(@__DIR__, "results")
+# The numbers and the rows of the tables go into the paper's numbers/ when the paper lies beside the
+# capsule, and into results/ otherwise; NUMBERS_OUT=<dir> chooses another folder.
+const PAPER_DIR = joinpath(dirname(@__DIR__), "HSCC2027_journal_paper_v2")
+const NUMBERS_DIR =
+    get(ENV, "NUMBERS_OUT", isdir(PAPER_DIR) ? joinpath(PAPER_DIR, "numbers") : RESULTS)
 const CACHE_DIR = joinpath(@__DIR__, "cache")
 const USE_CACHE = get(ENV, "CACHE", "1") == "1"
-# Build times follow the conference experiments: every quotient of an experiment is built first, then
-# each is rebuilt after an untimed warm-up, SAMPLES times, and the median is reported. TIMING=0 skips.
+# Build times, in every experiment: once all its quotients exist, each is rebuilt, after a garbage
+# collection, until SAMPLES builds are timed, and the median is reported, or the first build alone when
+# it takes more than SINGLE_ABOVE seconds. A first build that pays the compilation is the slowest of the
+# samples, which the median leaves out. TIMING=0 skips the timing.
 const TIMING = get(ENV, "TIMING", "1") == "1"
 const SAMPLES = parse(Int, get(ENV, "SAMPLES", "3"))
+const SINGLE_ABOVE = 10.0
 mkpath(RESULTS)
+mkpath(NUMBERS_DIR)
 
-# The conventions of the conference experiments (research/HSCC2027), kept so that the unconstrained
-# arm reproduces their numbers: the template, the inset of every set difference, and the scaling of
-# the certificate that puts every region inside the level SCALE.
+# Conventions of the conference experiments, kept so that the example of Gol et al. reproduces their
+# counts: the template of seven cones, the inset of every set difference, and the scaling of the
+# certificate that puts every region inside the level SCALE, which is then the outer level τ_𝒳.
 const ATOL = 1e-3
 const SCALE = 6.0
 const RAYS_DEG = [0.0, 32.6, 65.8, 91.5, 112.6, 131.4, 152.0, 180.0]
@@ -53,6 +61,8 @@ function switched(As; controlled::Bool)
     return ST.with_switching(HybridSystems.discreteswitchedsystem(As), owner)
 end
 
+# The domain of the quotient problem. The optimizer uses it only to choose the outer level, which every
+# experiment gives instead.
 const XBOX = 5.9
 const X = LazySets.HPolytope([
     LazySets.HalfSpace([1.0, 0.0], XBOX),
@@ -75,69 +85,60 @@ const R3 = LazySets.HPolytope(
 const REGIONS = [("R1", R1), ("R2", R2), ("R3", R3)]
 # The solver takes co-safe formulas in which the terminal set D is observed. On the behaviours of the
 # construction, which are eventually region-free, this formula is equivalent to
-# G !R2 & F R1 & G(R3 -> X !R1), the form the paper uses (Remark 7.4).
+# G !R2 & F R1 & G(R3 -> X !R1), eq. (7) of the paper (Remark 6.4).
 const PHI = Spot.@ltl_str "((!R2 U D) & F(R1) & ((R3 -> X(!R1)) U D))"
 const AP_TO_OBS = Dict(:D => -1, :R1 => 1, :R2 => 2, :R3 => 3)
 const X0 = [-3.8, -7.25]
 
 # ── certificate, quotient, specification ────────────────────────────────────────────────────────────
 """
-    certificate(f, graph; with_common = false, outer = :regions, cones = CONES, optimizer = HiGHS.Optimizer)
+    certificate(f, graph; with_iclf = false, cones = CONES, optimizer = HiGHS.Optimizer)
 
-A polyhedral certificate on `graph` with the conic template `cones`, by default that of the conference
-experiments, scaled so that the level `SCALE` contains every region, with its rate `γ`, its outer
-level `ΓX` and its number of slices `N`. The LP `optimizer` matters beyond its tolerances: the
-template admits many optimal certificates, and each solver returns its own, with its own level sets.
-
-The outer level is `SCALE`, which contains every region, with `outer = :regions`, the rule of the
-conference experiments. With `outer = :box`, it is the smallest level whose sublevel sets contain the
-domain of interest `X`, up to a factor 1.01, which is the definition of the paper (Section 6.1); a
-region may then stick out of the working set, and the answer covers what lies inside.
-
-`N` is the first level at which every sublevel set clears every region, for the certificate and,
-when `with_common`, for the common Lyapunov function it induces, as the conference experiments do so
-that both constructions share their slices. It counts the levels τ_0, …, τ_N of the paper, so the
-paper's number of slices is `N - 1`.
+A polyhedral GLF `glf` on `graph` with the conic template `cones`, by default the seven cones of the
+conference experiments (the LP of Corollary 2.17), scaled so that the level `SCALE` contains every
+region; with its contraction rate `γ`, its outer level `τX` (= `SCALE`, the smallest level whose
+sublevel sets contain every region) and the paper's number of slices `N`, eq. (10): the levels are
+τ_𝒳 γ^k for k = 0, …, N, and the terminal level Γ = τ_𝒳 γ^N is the largest whose sublevel sets meet
+no region. With `with_iclf`, also the iCLF `iclf` of the GLF, and `N` clears the regions for both,
+so that both constructions share their levels. The LP `optimizer` matters beyond its tolerances: the
+template admits many optimal certificates, and each solver returns its own.
 """
 function certificate(
     f,
     graph;
-    with_common::Bool = false,
-    outer::Symbol = :regions,
+    with_iclf::Bool = false,
     cones = CONES,
     optimizer = HiGHS.Optimizer,
 )
-    outer in (:regions, :box) ||
-        throw(ArgumentError("outer must be :regions or :box, got :$outer"))
     nodes = collect(graph.verts)
-    pclf = PCLFProducer.compute_polyhedral_pieces_pclf(
+    glf = PCLFProducer.compute_polyhedral_pieces_pclf(
         f,
         graph,
         optimizer,
         Dict(nd => cones for nd in nodes);
         MLF = true,
     )
-    isinf(pclf.JSRapprox) && error("no certificate for this graph and template")
+    isinf(glf.JSRapprox) && error("no certificate for this graph and template")
     level(p) = maximum(
         PCQ.gamma_cover_set(p.pieces[nd], UT._as_hpolytope(R)) for nd in nodes for
         (_, R) in REGIONS
     )
-    α = level(pclf) / SCALE
+    α = level(glf) / SCALE
     for nd in nodes
-        pclf.pieces[nd].G = pclf.pieces[nd].G / α
+        glf.pieces[nd].G = glf.pieces[nd].G / α
     end
-    common = with_common ? PCLF.build_common_lyapunov(pclf) : nothing
-    γ = pclf.JSRapprox
-    ΓX = outer === :regions ? level(pclf) : PCQ.compute_tau_X(pclf, X; safety_factor = 1.01)
+    iclf = with_iclf ? PCLF.build_common_lyapunov(glf) : nothing
+    γ = glf.JSRapprox
+    τX = level(glf)
     regions_h = [UT._as_hpolytope(R) for (_, R) in REGIONS]
-    certs = with_common ? (pclf, common) : (pclf,)
+    certs = with_iclf ? (glf, iclf) : (glf,)
     clears(j) = all(
-        c -> PCQ.all_nodes_clear_regions(c, ΓX * γ^(j - 1), regions_h; tol = 1e-2),
+        c -> PCQ.all_nodes_clear_regions(c, τX * γ^(j - 1), regions_h; tol = 1e-2),
         certs,
     )
-    N = something(findfirst(clears, 1:80), -1)
-    N > 0 || error("no region-free terminal level among the first 80")
-    return (; pclf, common, γ, ΓX, N, graph)
+    j = findfirst(clears, 1:80)
+    j === nothing && error("no region-free terminal level among the first 80")
+    return (; glf, iclf, γ, τX, N = j - 1, graph)
 end
 
 """
@@ -148,7 +149,7 @@ inset of every set difference: the cells leave uncovered strips of that width be
 total area grows with the number of cells.
 """
 function build(name, problem, cert, pieces; atol::Float64 = ATOL)
-    path = joinpath(CACHE_DIR, "$(name)_$(cert.N).jld2")
+    path = joinpath(CACHE_DIR, "$(name)_N$(cert.N).jld2")
     if USE_CACHE && isfile(path)
         return JLD2.jldopen(path, "r") do file
             return (; quotient = file["quotient"], D = file["D"], seconds = file["seconds"])
@@ -167,23 +168,33 @@ function build(name, problem, cert, pieces; atol::Float64 = ATOL)
 end
 
 """
-    build_seconds(problem, cert, pieces; atol = ATOL)
+    timed_construct(problem, cert, pieces; atol = ATOL)
 
-The build time of the quotient, as the conference experiments measure it: the median of `SAMPLES`
-rebuilds after an untimed warm-up, each preceded by a garbage collection. Call it once every
-quotient of the experiment exists, since a timed build pays garbage collection in proportion to the
-live heap. `NaN` when `TIMING=0`.
+One build of the quotient of `problem` on `pieces`, without the cache, and its build time by the
+protocol of every experiment: the median of `SAMPLES` builds, each after a garbage collection, or the
+first build alone when it takes more than `SINGLE_ABOVE` seconds. The time is `NaN` when `TIMING=0`.
 """
-function build_seconds(problem, cert, pieces; atol::Float64 = ATOL)
-    TIMING || return NaN
-    construct(problem, cert, pieces; atol)
-    times = Float64[]
-    for _ in 1:SAMPLES
+function timed_construct(problem, cert, pieces; atol::Float64 = ATOL)
+    GC.gc()
+    built = construct(problem, cert, pieces; atol)
+    TIMING || return (; built, seconds = NaN)
+    times = [built.seconds]
+    while times[1] <= SINGLE_ABOVE && length(times) < SAMPLES
         GC.gc()
         push!(times, construct(problem, cert, pieces; atol).seconds)
     end
-    return Statistics.median(times)
+    return (; built, seconds = Statistics.median(times))
 end
+
+"""
+    build_seconds(problem, cert, pieces; atol = ATOL)
+
+The build time of [`timed_construct`](@ref), `NaN` without building when `TIMING=0`. Call it once
+every quotient of the experiment exists, since a timed build pays garbage collection in proportion
+to the live heap.
+"""
+build_seconds(problem, cert, pieces; atol::Float64 = ATOL) =
+    TIMING ? timed_construct(problem, cert, pieces; atol).seconds : NaN
 
 "Build the quotient without the cache, timing the construction alone."
 function construct(problem, cert, pieces; atol::Float64 = ATOL)
@@ -192,9 +203,10 @@ function construct(problem, cert, pieces; atol::Float64 = ATOL)
     MOI.set(opt, MOI.RawOptimizerAttribute("pclf"), pieces)
     MOI.set(opt, MOI.RawOptimizerAttribute("print_level"), 0)
     MOI.set(opt, MOI.RawOptimizerAttribute("atol"), atol)
-    MOI.set(opt, MOI.RawOptimizerAttribute("nb_levels"), cert.N)
-    MOI.set(opt, MOI.RawOptimizerAttribute("max_slices"), cert.N)
-    MOI.set(opt, MOI.RawOptimizerAttribute("ΓX"), cert.ΓX)
+    # the optimizer counts the levels, N + 1 of them, and calls the outer level ΓX
+    MOI.set(opt, MOI.RawOptimizerAttribute("nb_levels"), cert.N + 1)
+    MOI.set(opt, MOI.RawOptimizerAttribute("max_slices"), cert.N + 1)
+    MOI.set(opt, MOI.RawOptimizerAttribute("ΓX"), cert.τX)
     seconds = @elapsed MOI.optimize!(opt)
     return (;
         quotient = MOI.get(opt, MOI.RawOptimizerAttribute("bisimulation_quotient")),
@@ -249,44 +261,13 @@ function cell_stats(quotient)
     )
 end
 
-# ── projection onto the plant ───────────────────────────────────────────────────────────────────────
-# The quotients extend to the level SCALE of the pieces, beyond the box `X`: region R1 and the
-# initial point X0 lie outside it. The probe box encloses every region and the working sets.
-const PROBE_BOX = 10.5
-
-"Probe points on a regular `n × n` grid over `[-PROBE_BOX, PROBE_BOX]²`, and the area of each."
-function probe_grid(n::Int)
-    ticks = range(-PROBE_BOX, PROBE_BOX; length = n)
-    return [[a, b] for b in ticks for a in ticks], (step(ticks))^2
-end
-
-"The cell of `quotient` at `node` containing each point, `0` where no cell does."
-function locate(quotient, node, points)
-    return [something(PCQ._find_qid_in_node(quotient, node, x), 0) for x in points]
-end
-
-"""
-    project(cells_at, certified, nodes; quantifier)
-
-`PCQ.certified_at` evaluated on a whole grid at once, the point locations `cells_at[node]` being
-shared between the sets: a point is certified under `:exists` when its cell at one of `nodes` is in
-`certified`, and under `:forall` when its cells at all of them are.
-"""
-function project(cells_at, certified, nodes; quantifier::Symbol)
-    holds(node) = [q != 0 && q in certified for q in cells_at[node]]
-    columns = [holds(node) for node in nodes]
-    combine = quantifier === :exists ? (a, b) -> a .| b : (a, b) -> a .& b
-    return reduce(combine, columns)
-end
-
-"Points located in a cell at every one of `nodes`."
-covered(cells_at, nodes) =
-    reduce((a, b) -> a .& b, [cells_at[node] .!= 0 for node in nodes])
-
-"Write `pairs` as LaTeX macros `\\name{value}` to `results/numbers_<name>.tex`."
+"Write `pairs` as LaTeX macros `\\name{value}` to `<NUMBERS_DIR>/<name>.tex`, which the paper inputs."
 function write_numbers(name, pairs)
-    open(joinpath(RESULTS, "numbers_$name.tex"), "w") do io
-        println(io, "% Written by experiments/$name.jl. Do not edit.")
+    open(joinpath(NUMBERS_DIR, "$name.tex"), "w") do io
+        println(
+            io,
+            "% Written by research/HSCC2027_journal/experiments/$name.jl. Do not edit.",
+        )
         for (key, value) in pairs
             println(io, "\\newcommand{\\", key, "}{", value, "}")
         end
@@ -294,8 +275,26 @@ function write_numbers(name, pairs)
     return nothing
 end
 
+"Write the rows of a table of the paper, and its closing `\\hline` (which cannot follow an `\\input` in a
+tabular), to `<NUMBERS_DIR>/<name>_table.tex`, which the paper inputs."
+function write_table_body(name, rows)
+    open(joinpath(NUMBERS_DIR, "$(name)_table.tex"), "w") do io
+        println(
+            io,
+            "% Written by research/HSCC2027_journal/experiments/$name.jl. Do not edit.",
+        )
+        for row in rows
+            println(io, row)
+        end
+        return println(io, "\\hline")
+    end
+    return nothing
+end
+
 fmt(x::Integer) = string(x)
 fmt(x::Real; digits = 1) = Printf.@sprintf("%.*f", digits, x)
+"A contraction rate, rounded up to three decimals: a certificate with rate γ has every larger rate."
+fmt_rate(γ::Real) = Printf.@sprintf("%.3f", ceil(γ * 1000) / 1000)
 "A build time in seconds with three significant digits, whole seconds from 100 s, `--` when untimed."
 function fmt_seconds(t::Real)
     isnan(t) && return "--"
@@ -303,72 +302,114 @@ function fmt_seconds(t::Real)
     return Printf.@sprintf("%.*f", max(0, 2 - floor(Int, log10(t))), t)
 end
 
-# ── figures ─────────────────────────────────────────────────────────────────────────────────────────
-const WON = Plots.RGB(0.36, 0.70, 0.36)
-const LOST = Plots.RGB(0.85, 0.33, 0.31)
-const UNSOUND = Plots.RGB(0.98, 0.65, 0.13)
-const MISSED = Plots.RGB(0.40, 0.62, 0.95)
-
-"The outline of a planar polytope, as a closed polyline."
-function outline(P)
-    vs = LazySets.convex_hull(LazySets.vertices_list(P))
-    return [v[1] for v in [vs; vs[1:1]]], [v[2] for v in [vs; vs[1:1]]]
-end
-
+# ── the running example: controller memory, constraint graph, witness words, raised level ────────────
 """
-    fill_gaps(category, n)
+    initial_memory_b(opt, x)
 
-For display only: every blank point of the `n × n` grid with at least five drawn neighbours takes
-their most frequent category. The cells leave gaps of width `ATOL` between them, and a probe point
-falling in one is located in no cell; areas are computed before this, on located points only.
+The controller memory from `x` at the initial node b of the constraint graph (node 0), as
+`PCQ.initial_controller_memory` restricted to that node.
 """
-function fill_gaps(category::Vector{Int}, n::Int)
-    grid = reshape(category, n, n)
-    filled = copy(grid)
-    for j in 2:(n - 1), i in 2:(n - 1)
-        grid[i, j] == 0 || continue
-        neighbours = [grid[i + a, j + b] for a in -1:1 for b in -1:1 if (a, b) != (0, 0)]
-        drawn = filter(!=(0), neighbours)
-        length(drawn) >= 5 || continue
-        filled[i, j] = argmax(k -> count(==(k), drawn), unique(drawn))
+function initial_memory_b(opt, x)
+    Q = opt.quotient_automaton
+    P = opt.abstract_optimizer.product_automaton_optimizer.problem.system
+    W = opt.abstract_optimizer.product_automaton_optimizer.controllable_set
+    absprob = opt.abstract_problem
+    labeling =
+        absprob.labeling isa Function ? absprob.labeling :
+        OPDS.labeling_function_from_state_sets(absprob.labeling)
+    spec = absprob.spec
+    for (qs, qid) in enumerate(Q.qids)
+        (Q.quotient.states[qid].node == 0 && x ∈ Q.quotient.states[qid].set) || continue
+        qa = OPDS.step(spec, OPDS.init_state(spec), labeling(qs))
+        p0 = get(P.pid, (qs, qa), nothing)
+        p0 !== nothing && p0 in W && return (qa, qid)
     end
-    return vec(filled)
+    return error("no winning cell at node b contains x0")
 end
 
-"""
-    category_panel(n, points, category, colours; title)
+# The constraint graph of the running example: node 0 is b (initial, mode 1 allowed), node 1 is a (mode 1
+# just applied), edges (source, target, mode).
+const CONSTRAINT_EDGES = [(0, 0, 2), (0, 1, 1), (1, 0, 2)]
 
-The probe points drawn by category on the `n × n` grid: category `0` is left blank and category `k`
-takes `colours[k]`, isolated gaps being filled as in [`fill_gaps`](@ref). The regions are outlined
-and the window is cropped to the points drawn.
 """
-function category_panel(n, points, category::Vector{Int}, colours; title)
-    ticks = range(-PROBE_BOX, PROBE_BOX; length = n)
-    category = fill_gaps(category, n)
-    Z = permutedims(reshape(Float64.(category), n, n))
-    Z[Z .== 0] .= NaN
-    drawn = points[category .!= 0]
-    lo = minimum(x -> minimum(x), drawn) - 0.3
-    hi = maximum(x -> maximum(x), drawn) + 0.3
-    k = length(colours)
-    p = Plots.heatmap(
-        ticks,
-        ticks,
-        Z;
-        color = Plots.cgrad(colours, k; categorical = true),
-        clims = (0.5, k + 0.5),
-        colorbar = false,
-        aspect_ratio = :equal,
-        xlims = (lo, hi),
-        ylims = (lo, hi),
-        framestyle = :box,
-        legend = false,
-        title,
-        titlefontsize = 10,
-        tickfontsize = 7,
+    witness_words(f, cert, x0, node; edges = CONSTRAINT_EDGES, nmax = 12)
+
+Every admissible word from `x0` at `node` of the deterministic graph `edges`, each extended until the
+automaton of `PHI` accepts: the words after which the specification holds whatever the continuation,
+with their trajectories, shortest first. The terminal sets are the sublevel sets of the pieces of
+`cert` at its terminal level. Throws if a word does not satisfy `PHI` within `nmax` steps.
+"""
+function witness_words(f, cert, x0, node; edges = CONSTRAINT_EDGES, nmax::Int = 12)
+    Γ = cert.τX * cert.γ^cert.N
+    terminal = Dict(
+        nd => UT._as_hpolytope(PCLF.get_sublevel_set(cert.glf.pieces[nd], Γ)) for
+        nd in unique(first.(edges))
     )
-    for (_, R) in REGIONS
-        Plots.plot!(p, outline(R)...; color = :black, linewidth = 1.4)
+    spec = DI.spot_stepper(PHI)
+    accepting = Set(OPDS.accepting_states(spec))
+    A = UT.mode_matrices(f)
+    function succ(nd, m)
+        k = findfirst(edge -> edge[1] == nd && edge[3] == m, edges)
+        return k === nothing ? nothing : edges[k][2]
     end
-    return p
+    function labels_at(z, nd)
+        ls = Symbol[]
+        z ∈ terminal[nd] && push!(ls, :D)
+        for (nm, R) in REGIONS
+            z ∈ R && push!(ls, Symbol(nm))
+        end
+        return Tuple(ls)
+    end
+    branches = NamedTuple[]
+    function walk(path, word, nd, qa, k)
+        if qa in accepting
+            push!(branches, (; X = copy(path), word = copy(word)))
+            return true
+        end
+        k == nmax && return false
+        for m in eachindex(A)
+            nd2 = succ(nd, m)
+            nd2 === nothing && continue
+            y = A[m] * path[end]
+            push!(path, y)
+            push!(word, m)
+            ok = walk(path, word, nd2, OPDS.step(spec, qa, labels_at(y, nd2)), k + 1)
+            pop!(path)
+            pop!(word)
+            ok || return false
+        end
+        return true
+    end
+    start = OPDS.step(spec, OPDS.init_state(spec), labels_at(x0, node))
+    walk([x0], Int[], node, start, 0) ||
+        error("a word from x0 does not satisfy the specification within $nmax steps")
+    sort!(branches; by = br -> length(br.word))
+    return branches
+end
+
+"""
+    raised_outer_level(cert, Y)
+
+`cert` with its outer level raised until the sublevel set of every piece contains `Y`, up to the
+factor 1.01, and its levels recounted as in [`certificate`](@ref).
+"""
+function raised_outer_level(cert, Y)
+    nodes = collect(cert.graph.verts)
+    τX = 1.01 * maximum(PCQ.gamma_cover_set(cert.glf.pieces[nd], Y) for nd in nodes)
+    regions_h = [UT._as_hpolytope(R) for (_, R) in REGIONS]
+    clears(j) =
+        PCQ.all_nodes_clear_regions(cert.glf, τX * cert.γ^(j - 1), regions_h; tol = 1e-2)
+    j = findfirst(clears, 1:80)
+    j === nothing && error("no region-free terminal level among the first 80")
+    return (; cert..., τX, N = j - 1)
+end
+
+"The quotient that an experiment cached as `name` on the levels of `cert`; throws if it is missing."
+function load_cached(name, cert)
+    path = joinpath(CACHE_DIR, "$(name)_N$(cert.N).jld2")
+    isfile(path) ||
+        error("$(basename(path)) is missing: run the experiment that builds it first")
+    return JLD2.jldopen(path, "r") do file
+        return (; quotient = file["quotient"], D = file["D"])
+    end
 end

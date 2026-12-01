@@ -1,10 +1,10 @@
 # Figure 4 of the journal paper, on the working set X = X_1 of the running example: (a) X^exists(L_c) (green),
 # the states of X^exists(<M>*) outside it (orange) and the synthesised trajectory; (b) X^forall(<M>*) (green),
 # the states of X^forall(L_c) outside it (blue), and the shortest and the longest witness words from x0; red
-# elsewhere. The constrained sets are read at the initial node b of the cached quotient of
-# experiments/E3_constrained_plant.jl, the arbitrary-switching ones on a quotient of the De Bruijn certificate
-# whose outer level is raised until its working set contains X (built once, then read from cache/), with
-# S_0 = S (union over the nodes for exists, intersection for forall).
+# elsewhere. The constrained sets are read at the initial node b of the quotient on the constraint graph, the
+# arbitrary-switching ones on the quotient of the De Bruijn PCLF whose outer level is raised until its working
+# set contains X, with S_0 = S (union over the nodes for exists, intersection for forall), both cached by
+# experiments/E1_running_example.jl.
 # Writes Figures/running_synthesis.png and Figures/running_verification.png.
 include(joinpath(@__DIR__, "figure_utils.jl"))
 
@@ -15,51 +15,29 @@ f = switched([A1, A2]; controlled = true)
 f_forall = switched([A1, A2]; controlled = false)
 debruijn = PCLFProducer.generate_DeBruijn_edges(2, 1)
 cons = certificate(f, PCLF.edgeList_to_LabDigraph(CONSTRAINT_EDGES))
-free = certificate(f, debruijn; with_common = true)
-pieceof(cert, nd, τ) = UT._as_hpolytope(PCLF.get_sublevel_set(cert.pclf.pieces[nd], τ))
-X1c = LazySets.intersection(pieceof(cons, 0, cons.ΓX), pieceof(cons, 1, cons.ΓX))
-Γ = cons.ΓX * cons.γ^(cons.N - 1)
+free = certificate(f, debruijn; with_iclf = true)
+pieceof(cert, nd, τ) = UT._as_hpolytope(PCLF.get_sublevel_set(cert.glf.pieces[nd], τ))
+X1c = LazySets.intersection(pieceof(cons, 0, cons.τX), pieceof(cons, 1, cons.τX))
+Γ = cons.τX * cons.γ^(cons.N)
 TERM = Dict(nd => pieceof(cons, nd, Γ) for nd in (0, 1))
 
-load(name) = JLD2.jldopen(joinpath(CACHE_DIR, name), "r") do io
-    return (; quotient = io["quotient"], D = io["D"])
-end
-bc = load("E3_constrained_6.jld2")
+bc = load_cached("E1_constraint_graph", cons)
 qc = bc.quotient
-# The arbitrary-switching quotient on a working set that contains X: outer level raised, slices recounted as in
-# `certificate`, then built (or read from the cache).
-τf = 1.01 * maximum(PCQ.gamma_cover_set(free.pclf.pieces[nd], X1c) for nd in debruijn.verts)
-regions_h = [UT._as_hpolytope(R) for (_, R) in REGIONS]
-clears(j) =
-    PCQ.all_nodes_clear_regions(free.pclf, τf * free.γ^(j - 1), regions_h; tol = 1e-2)
-free2 = (; free..., ΓX = τf, N = something(findfirst(clears, 1:80), -1))
-println(
-    "De Bruijn outer level raised from ",
-    free.ΓX,
-    " to ",
-    τf,
-    ", N (paper) = ",
-    free2.N - 1,
-)
-bf = build(
-    "E3_free_onX",
-    PR.BisimulationQuotientProblem(f, X, [R1, R2, R3]),
-    free2,
-    free2.pclf,
-)
+free2 = raised_outer_level(free, X1c)
+bf = load_cached("E1_de_bruijn", free2)
 qf = bf.quotient
 X1f2 =
-    reduce(LazySets.intersection, [pieceof(free2, nd, free2.ΓX) for nd in debruijn.verts])
+    reduce(LazySets.intersection, [pieceof(free2, nd, free2.τX) for nd in debruijn.verts])
 LazySets.issubset(X1c, X1f2) ||
     error("X is not inside the working set of the De Bruijn quotient")
 syn_c = solve_optimizer(f, bc)
-won_c_syn = Set(MOI.get(syn_c, MOI.RawOptimizerAttribute("controllable_set")))
-won_c_ver = Set(
+Wexists_c = Set(MOI.get(syn_c, MOI.RawOptimizerAttribute("controllable_set")))
+Wforall_c = Set(
     MOI.get(solve_optimizer(f_forall, bc), MOI.RawOptimizerAttribute("controllable_set")),
 )
-won_f_syn =
+Wexists_f =
     Set(MOI.get(solve_optimizer(f, bf), MOI.RawOptimizerAttribute("controllable_set")))
-won_f_ver = Set(
+Wforall_f = Set(
     MOI.get(solve_optimizer(f_forall, bf), MOI.RawOptimizerAttribute("controllable_set")),
 )
 ids_b = [i for (i, st) in qc.states if st.node == 0]
@@ -72,12 +50,12 @@ println(
     " cells",
 )
 
-rings_c_syn_won = clipped_rings(qc, [i for i in ids_b if i in won_c_syn], X1c)
-rings_c_syn_lost = clipped_rings(qc, [i for i in ids_b if !(i in won_c_syn)], X1c)
-rings_c_ver_won = clipped_rings(qc, [i for i in ids_b if i in won_c_ver], X1c)
-rings_c_ver_lost = clipped_rings(qc, [i for i in ids_b if !(i in won_c_ver)], X1c)
-rings_f_syn_won = clipped_rings(qf, [i for i in ids_f if i in won_f_syn], X1c)
-rings_f_ver_lost = clipped_rings(qf, [i for i in ids_f if !(i in won_f_ver)], X1c)
+rings_c_syn_won = clipped_rings(qc, [i for i in ids_b if i in Wexists_c], X1c)
+rings_c_syn_lost = clipped_rings(qc, [i for i in ids_b if !(i in Wexists_c)], X1c)
+rings_c_ver_won = clipped_rings(qc, [i for i in ids_b if i in Wforall_c], X1c)
+rings_c_ver_lost = clipped_rings(qc, [i for i in ids_b if !(i in Wforall_c)], X1c)
+rings_f_syn_won = clipped_rings(qf, [i for i in ids_f if i in Wexists_f], X1c)
+rings_f_ver_lost = clipped_rings(qf, [i for i in ids_f if !(i in Wforall_f)], X1c)
 
 # ── closed loop and witness words ────────────────────────────────────────────────────────────────
 x0 = collect(Float64, X0)
@@ -89,42 +67,7 @@ run = PCQ.simulate_closed_loop(
     N = 40,
 )
 word_syn = join(run.U)
-spec = DI.spot_stepper(PHI)
-acc = Set(OPDS.accepting_states(spec))
-A = UT.mode_matrices(f)
-succ(nd, m) = nd == 0 ? (m == 2 ? 0 : 1) : (m == 2 ? 0 : nothing)
-function labels_at(z, nd)
-    ls = Symbol[]
-    z ∈ TERM[nd] && push!(ls, :D)
-    for (nm, R) in REGIONS
-        z ∈ R && push!(ls, Symbol(nm))
-    end
-    return Tuple(ls)
-end
-# Every admissible word from x0, extended until the automaton accepts: the witnesses that phi holds whatever
-# the continuation.
-branches = NamedTuple[]
-function walk(path, word, nd, qa, k; nmax = 12)
-    if qa in acc
-        push!(branches, (; X = copy(path), word = copy(word)))
-        return true
-    end
-    k == nmax && return false
-    for m in eachindex(A)
-        nd2 = succ(nd, m)
-        nd2 === nothing && continue
-        yn = A[m] * path[end]
-        push!(path, yn)
-        push!(word, m)
-        ok = walk(path, word, nd2, OPDS.step(spec, qa, labels_at(yn, nd2)), k + 1)
-        pop!(path)
-        pop!(word)
-        ok || return false
-    end
-    return true
-end
-walk([x0], Int[], 0, OPDS.step(spec, OPDS.init_state(spec), labels_at(x0, 0)), 0)
-sort!(branches; by = b -> length(b.word))
+branches = witness_words(f, cons, x0, 0)
 shown = length(branches) ≤ 2 ? branches : [branches[1], branches[end]]
 println(
     "word ",

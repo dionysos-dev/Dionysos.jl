@@ -1,19 +1,30 @@
 # Shared by the scripts of this folder, which draw the figures of the journal paper
-# (research/HSCC2027_journal_paper_v2) from the caches of this capsule (cache/) and of the conference
-# capsule (research/HSCC2027/cache). `FIGURES_OUT=<dir>` writes every figure into <dir> instead of the
-# paper's Figures/ and Tikz/, for instance to compare a regenerated figure with the one in the paper.
+# (research/HSCC2027_journal_paper_v2) from the quotients that the experiments cache in
+# cache/; they build none. They are written into the paper's Figures/ and Tikz/ when the paper
+# lies beside the capsule, into results/ otherwise; `FIGURES_OUT=<dir>` writes them into <dir>, for instance to compare a regenerated figure with the one in the paper.
 const CAP = dirname(@__DIR__)
-const CONF = joinpath(dirname(CAP), "HSCC2027")
 const PAPER = joinpath(dirname(CAP), "HSCC2027_journal_paper_v2")
 const FIGURES_OUT = get(ENV, "FIGURES_OUT", "")
-const FIGDIR = isempty(FIGURES_OUT) ? joinpath(PAPER, "Figures") : FIGURES_OUT
-const TIKZDIR = isempty(FIGURES_OUT) ? joinpath(PAPER, "Tikz") : FIGURES_OUT
+const FIGDIR =
+    !isempty(FIGURES_OUT) ? FIGURES_OUT :
+    isdir(PAPER) ? joinpath(PAPER, "Figures") : joinpath(CAP, "results")
+const TIKZDIR =
+    !isempty(FIGURES_OUT) ? FIGURES_OUT :
+    isdir(PAPER) ? joinpath(PAPER, "Tikz") : joinpath(CAP, "results")
 cd(CAP)
 include(joinpath(CAP, "common.jl"))
 import PNGFiles
-const OPDS = DI.Optim.DiscreteSystems
+import Plots
+import CairoMakie
+import CairoMakie: @L_str
 mkpath(FIGDIR)
 mkpath(TIKZDIR)
+
+# Colours of the sets: won, lost, won only under arbitrary switching, lost only under it.
+const WON = Plots.RGB(0.36, 0.70, 0.36)
+const LOST = Plots.RGB(0.85, 0.33, 0.31)
+const UNSOUND = Plots.RGB(0.98, 0.65, 0.13)
+const MISSED = Plots.RGB(0.40, 0.62, 0.95)
 
 "Crops the PNG at `path` to its content, keeping `pad` pixels of background."
 function crop_png!(path; pad = 3)
@@ -176,30 +187,154 @@ function fill_rings!(p, rings, colour)
     return p
 end
 
-"""
-    initial_memory_b(opt, x)
+const LATIN_MODERN = latin_modern()
 
-The controller memory from `x` at the initial node b of the constraint graph (node 0), as
-`PCQ.initial_controller_memory` restricted to that node.
-"""
-function initial_memory_b(opt, x)
-    Q = opt.quotient_automaton
-    P = opt.abstract_optimizer.product_automaton_optimizer.problem.system
-    W = opt.abstract_optimizer.product_automaton_optimizer.controllable_set
-    absprob = opt.abstract_problem
-    labeling =
-        absprob.labeling isa Function ? absprob.labeling :
-        OPDS.labeling_function_from_state_sets(absprob.labeling)
-    spec = absprob.spec
-    for (qs, qid) in enumerate(Q.qids)
-        (Q.quotient.states[qid].node == 0 && x ∈ Q.quotient.states[qid].set) || continue
-        qa = OPDS.step(spec, OPDS.init_state(spec), labeling(qs))
-        p0 = get(P.pid, (qs, qa), nothing)
-        p0 !== nothing && p0 in W && return (qa, qid)
+# ── drawing a quotient, and its facets per cell ──────────────────────────────────────────────────────
+nodes_of(q) = sort(unique(st.node for st in values(q.states)); by = string)
+function extent(q)
+    m = 0.0
+    for st in values(q.states), P in parts(st.set)
+        for v in LazySets.vertices_list(UT._as_hpolytope(P))
+            m = max(m, maximum(abs, v))
+        end
     end
-    return error("no winning cell at node b contains x0")
+    return m
 end
 
-# The constraint graph of the running example: node 0 is b (initial, mode 1 allowed), node 1 is a (mode 1
-# just applied), edges (source, target, mode).
-const CONSTRAINT_EDGES = [(0, 0, 2), (0, 1, 1), (1, 0, 2)]
+"The quotient `q`, one layer per node (the first node below, named a), each colour one cell."
+function layered_png(q, out; regions = true, zlabels = ["node a", "node b"])
+    nds = nodes_of(q)
+    node_z = Dict(nd => z for (nd, z) in zip(nds, (0.0, 1.0)))
+    mk = CairoMakie.Figure(;
+        size = (900, 700),
+        fonts = isnothing(LATIN_MODERN) ? NamedTuple() : (; regular = LATIN_MODERN),
+    )
+    ax = CairoMakie.Axis3(
+        mk[1, 1];
+        xlabel = L"x_1",
+        ylabel = L"x_2",
+        zlabel = "",
+        zticks = ([0.0, 1.0], zlabels),
+        azimuth = 1.2π,
+        elevation = 0.16π,
+        xlabelsize = 34,
+        ylabelsize = 34,
+        zlabelsize = 34,
+        xticklabelsize = 28,
+        yticklabelsize = 28,
+        zticklabelsize = 28,
+    )
+    DI.plot_augmented_bisimulation!(
+        ax,
+        q;
+        node_z = node_z,
+        color_by = :state,
+        alpha = 0.55,
+        show_contours = false,
+    )
+    if regions
+        for (_, R) in REGIONS
+            V = ring(R)
+            push!(V, V[1])
+            for z in values(node_z)
+                CairoMakie.lines!(
+                    ax,
+                    first.(V),
+                    last.(V),
+                    fill(z + 0.005, length(V));
+                    color = :black,
+                    linewidth = 2.5,
+                )
+            end
+        end
+    end
+    CairoMakie.save(out, mk; px_per_unit = 3)
+    crop_png!(out)
+    return println("wrote ", basename(out))
+end
+
+"The quotient `q` in the plane, each colour one cell."
+function flat_png(q, out; L, regions = true, ticks, width_pt = 95)
+    p = Plots.plot(; aspect_ratio = :equal, legend = false)
+    Plots.plot!(
+        p,
+        q;
+        what = :states,
+        by = :state,
+        show_contours = true,
+        linewidth = 0.2,
+        fillalpha = 0.6,
+    )
+    if regions
+        for (_, R) in REGIONS
+            Plots.plot!(
+                p,
+                R;
+                fillalpha = 0.0,
+                linecolor = :black,
+                linealpha = 1.0,
+                linewidth = 1.8,
+                label = "",
+            )
+        end
+    end
+    Plots.plot!(p; xlims = (-L, L), ylims = (-L, L))
+    latex_axes_lm(p, out; ticks, width_pt)
+    return println("wrote ", basename(out))
+end
+
+facets(q) = PCQ.cell_complexities(q)[2]
+
+"Overlaid histograms of facets per cell, iCLF (firebrick) and PCLF (steelblue), as a pgfplots axis."
+function hist_axis(fi, fp; top, label = "", legend = false, xlabel = true)
+    bins = collect(range(0, 1.02 * top; length = 45))
+    count_in(v) = [count(x -> bins[k] <= x < bins[k + 1], v) for k in 1:(length(bins) - 1)]
+    coords(c) =
+        join(
+            ["($(round(bins[k]; digits = 3)),$(max(c[k], 0.7)))" for k in eachindex(c)],
+            " ",
+        ) * " ($(round(bins[end]; digits = 3)),0.7)"
+    ci, cp = count_in(fi), count_in(fp)
+    return """
+\\begin{axis}[
+  width=205pt, height=70pt, scale only axis, ymode=log, ymin=0.7, ymax=5000, log origin=infty,
+  xmin=0, xmax=$(round(1.02 * top; digits = 3)), axis lines=box, axis line style={line width=0.4pt},
+  tick label style={font=\\fontsize{7}{8}\\selectfont}, label style={font=\\fontsize{8}{9}\\selectfont},
+  ylabel={cells}, $(xlabel ? "xlabel={facets per cell}," : "xticklabels={},") tick align=outside, xtick pos=bottom, ytick pos=left,$(legend ? " legend pos=north east, legend cell align=left, legend style={font=\\fontsize{7}{8}\\selectfont, draw=black, inner sep=1pt}," : "")
+]
+\\addplot[ybar interval, area legend, fill=firebrick, draw=firebrick, fill opacity=0.55, draw opacity=0.8] coordinates {$(coords(ci))};
+\\addplot[ybar interval, area legend, fill=steelblue, draw=steelblue, fill opacity=0.55, draw opacity=0.8] coordinates {$(coords(cp))};
+\\draw[firebrick, dashed, line width=1pt] (axis cs:$(maximum(fi)),0.7) -- (axis cs:$(maximum(fi)),5000);
+\\draw[steelblue, dashed, line width=1pt] (axis cs:$(maximum(fp)),0.7) -- (axis cs:$(maximum(fp)),5000);
+$(isempty(label) ? "" : "\\node[anchor=north west, font=\\fontsize{7}{8}\\selectfont] at (rel axis cs:0.55,0.95) {$label};")
+$(legend ? "\\legend{iCLF, PCLF}" : "")
+\\end{axis}
+"""
+end
+function hist_pdf(axes_tex, out)
+    dir = mktempdir()
+    write(
+        joinpath(dir, "h.tex"),
+        """
+\\documentclass[border=1pt]{standalone}
+\\usepackage[T1]{fontenc}
+\\usepackage{lmodern}
+\\usepackage{pgfplots}
+\\pgfplotsset{compat=1.16}
+\\definecolor{firebrick}{RGB}{178,34,34}
+\\definecolor{steelblue}{RGB}{70,130,180}
+\\begin{document}
+\\begin{tikzpicture}
+$axes_tex
+\\end{tikzpicture}
+\\end{document}
+""",
+    )
+    cd(dir) do
+        Base.run(`pdflatex -interaction=nonstopmode -halt-on-error h.tex`)
+        return nothing
+    end
+    cp(joinpath(dir, "h.pdf"), out; force = true)
+    rm(dir; recursive = true, force = true)
+    return println("wrote ", basename(out))
+end

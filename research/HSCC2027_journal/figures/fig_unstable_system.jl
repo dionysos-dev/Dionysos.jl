@@ -1,15 +1,14 @@
 # Figure 10 of the journal paper: the running example with A_1 scaled by 1.2, under arbitrary switching, and a
 # GLF on the constraint graph (uniform template of 16 cones per node, Clarabel, inset 1e-4). The outer level is
 # the smallest one whose sublevel sets contain every region, and X = X_1. Drawn as Figure 4: the cells of the
-# initial node b, clipped to X, winning (green) or not (red), and the closed loop from (-6.3, -3.1). The quotient
-# is built once (about an hour), then read from cache/. Writes Figures/running_unstable.png.
+# initial node b, clipped to X, winning (green) or not (red), and the closed loop from (-6.3, -3.1). From the
+# quotient cached by experiments/E5_unstable_system.jl. Writes Figures/running_unstable.png.
 include(joinpath(@__DIR__, "figure_utils.jl"))
 import Clarabel
 import JuMP
 
 As = [1.2 * A1, A2]
 f = switched(As; controlled = true)
-problem = PR.BisimulationQuotientProblem(f, X, [R1, R2, R3])
 clarabel = JuMP.optimizer_with_attributes(
     Clarabel.Optimizer,
     "max_iter" => 4000,
@@ -21,33 +20,32 @@ clarabel = JuMP.optimizer_with_attributes(
 cert = certificate(
     f,
     PCLF.edgeList_to_LabDigraph(CONSTRAINT_EDGES);
-    outer = :regions,
     cones = PCLFProducer.conic_partitions_2d(3),
     optimizer = clarabel,
 )
-Γ = cert.ΓX * cert.γ^(cert.N - 1)
+Γ = cert.τX * cert.γ^(cert.N)
 println(
     "rate = ",
     cert.γ,
     "   N (paper) = ",
-    cert.N - 1,
+    cert.N,
     "   tau_X = ",
-    cert.ΓX,
+    cert.τX,
     "   Gamma = ",
     Γ,
 )
-piece(nd, τ) = UT._as_hpolytope(PCLF.get_sublevel_set(cert.pclf.pieces[nd], τ))
+piece(nd, τ) = UT._as_hpolytope(PCLF.get_sublevel_set(cert.glf.pieces[nd], τ))
 TERM = Dict(nd => piece(nd, Γ) for nd in (0, 1))
-X1 = LazySets.intersection(piece(0, cert.ΓX), piece(1, cert.ΓX))
+X1 = LazySets.intersection(piece(0, cert.τX), piece(1, cert.τX))
 for (nm, R) in REGIONS
     LazySets.issubset(UT._as_hpolytope(R), X1) || error("$nm is not inside X_1")
 end
 
-built = build("E4_regions_order3_atol4", problem, cert, cert.pclf; atol = 1e-4)
+built = load_cached("E5_constraint_graph", cert)
 q = built.quotient
 println("cells = ", length(q.states))
 syn = solve_optimizer(f, built)
-won = Set(MOI.get(syn, MOI.RawOptimizerAttribute("controllable_set")))
+Wexists = Set(MOI.get(syn, MOI.RawOptimizerAttribute("controllable_set")))
 
 controller = PCQ.solve_concrete_problem(syn)
 start = [-6.3, -3.1]
@@ -64,9 +62,9 @@ println("start ", start, "   word ", word, "   contains 11: ", occursin("11", wo
 L = ceil(maximum(maximum(abs, v) for v in LazySets.vertices_list(X1))) + 0.5
 p = Plots.plot(; aspect_ratio = :equal, legend = false)
 ids_b = [i for (i, st) in q.states if st.node == 0]
-fill_rings!(p, clipped_rings(q, [i for i in ids_b if !(i in won)], X1), LOST)
-fill_rings!(p, clipped_rings(q, [i for i in ids_b if i in won], X1), WON)
-println("node b: ", length(ids_b), " cells, ", count(in(won), ids_b), " winning")
+fill_rings!(p, clipped_rings(q, [i for i in ids_b if !(i in Wexists)], X1), LOST)
+fill_rings!(p, clipped_rings(q, [i for i in ids_b if i in Wexists], X1), WON)
+println("node b: ", length(ids_b), " cells, ", count(in(Wexists), ids_b), " winning")
 Plots.plot!(
     p,
     X1;

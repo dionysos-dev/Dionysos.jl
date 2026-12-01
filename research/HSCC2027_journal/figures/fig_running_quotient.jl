@@ -1,7 +1,7 @@
 # Figures 3(b) and 3(c) of the journal paper: (b) the quotient of the running example, one layer per node of the
 # constraint graph, one colour per cell; (c) the cells of W^exists (green) and the others (red), with the closed
 # loop from x0, which moves between the layers as the graph node changes. From the cached quotient of
-# experiments/E3_constrained_plant.jl. Writes Figures/running_quotient_3d.png and Figures/running_won_3d.png.
+# experiments/E1_running_example.jl. Writes Figures/running_quotient_3d.png and Figures/running_won_3d.png.
 include(joinpath(@__DIR__, "figure_utils.jl"))
 import CairoMakie
 import CairoMakie: @L_str
@@ -10,15 +10,16 @@ latinmodern = latin_modern()
 println("font: ", something(latinmodern, "Makie default"))
 
 f = switched([A1, A2]; controlled = true)
-built = JLD2.jldopen(joinpath(CACHE_DIR, "E3_constrained_6.jld2"), "r") do io
-    return (; quotient = io["quotient"], D = io["D"])
-end
+built = load_cached(
+    "E1_constraint_graph",
+    certificate(f, PCLF.edgeList_to_LabDigraph(CONSTRAINT_EDGES)),
+)
 q = built.quotient
 syn = solve_optimizer(f, built)
-won = Set(MOI.get(syn, MOI.RawOptimizerAttribute("controllable_set")))
-ids_won = [i for i in keys(q.states) if i in won]
-ids_lost = [i for i in keys(q.states) if !(i in won)]
-println("cells ", length(q.states), ", won ", length(ids_won))
+Wexists = Set(MOI.get(syn, MOI.RawOptimizerAttribute("controllable_set")))
+ids_won = [i for i in keys(q.states) if i in Wexists]
+ids_lost = [i for i in keys(q.states) if !(i in Wexists)]
+println("cells ", length(q.states), ", Wexists ", length(ids_won))
 
 x0 = collect(Float64, X0)
 controller = PCQ.solve_concrete_problem(syn)
@@ -69,7 +70,7 @@ function layered(; ids = nothing, traj = nothing)
         DI.plot_augmented_bisimulation!(
             ax,
             q;
-            state_ids = ids.won,
+            state_ids = ids.Wexists,
             node_z = node_z,
             color_by = WON,
             alpha = 0.85,
@@ -123,6 +124,6 @@ function save_panel(mk, name)
 end
 save_panel(layered(), "running_quotient_3d.png")
 save_panel(
-    layered(; ids = (; won = ids_won, lost = ids_lost), traj = (; run.X, run.M)),
+    layered(; ids = (; Wexists = ids_won, lost = ids_lost), traj = (; run.X, run.M)),
     "running_won_3d.png",
 )

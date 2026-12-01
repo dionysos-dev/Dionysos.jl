@@ -1,26 +1,17 @@
 # Figure 3(a) of the journal paper: the regions, the pieces of the running example's GLF on the constraint
 # graph at the outer level tau_X (node a dashed, node b solid), the working set X_1 and the sublevel sets at the
-# terminal level Gamma. Same certificate as experiments/E3_constrained_plant.jl (HiGHS, seven cones per node).
+# terminal level Gamma. Same certificate as experiments/E1_running_example.jl (HiGHS, seven cones per node).
 # Writes Tikz/running_sets.tex.
 include(joinpath(@__DIR__, "figure_utils.jl"))
 import Printf
 
 f = switched([A1, A2]; controlled = true)
 cons = certificate(f, PCLF.edgeList_to_LabDigraph(CONSTRAINT_EDGES))
-τX = cons.ΓX
-Γ = cons.ΓX * cons.γ^(cons.N - 1)
-println(
-    "rate = ",
-    cons.γ,
-    "   N (paper) = ",
-    cons.N - 1,
-    "   tau_X = ",
-    τX,
-    "   Gamma = ",
-    Γ,
-)
+τX = cons.τX
+Γ = cons.τX * cons.γ^(cons.N)
+println("rate = ", cons.γ, "   N (paper) = ", cons.N, "   tau_X = ", τX, "   Gamma = ", Γ)
 
-piece(nd, τ) = UT._as_hpolytope(PCLF.get_sublevel_set(cons.pclf.pieces[nd], τ))
+piece(nd, τ) = UT._as_hpolytope(PCLF.get_sublevel_set(cons.glf.pieces[nd], τ))
 path(P) =
     join([Printf.@sprintf("(%.3f,%.3f)", v[1], v[2]) for v in ring(P)], " -- ") * " -- cycle"
 centroid(P) = (V = ring(P); sum(V) / length(V))
