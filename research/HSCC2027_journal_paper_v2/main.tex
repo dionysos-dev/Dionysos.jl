@@ -97,33 +97,1088 @@ Virginie Debauche\footnotemark[1]
 
 \date{}
 
+% Numbers and table rows written by the capsule research/HSCC2027_journal (experiments E1 to E5).
+\input{numbers/E1_running_example}
+\input{numbers/E2_gol_example}
+\input{numbers/E3_complete_cocomplete}
+\input{numbers/E4_rotation_family}
+\input{numbers/E5_unstable_system}
+
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-Finite bisimulations enable exact verification and controller synthesis for temporal-logic specifications, but are computable only for restricted system classes. For switched linear systems asymptotically stable under arbitrary switching, existing methods construct finite bisimulations using \jnew{polyhedral common} Lyapunov functions. Their computational cost depends on the certificate geometry, while common Lyapunov functions admit no uniform complexity bound. \jnew{They also require stability under arbitrary switching.}
+Finite bisimulations enable exact verification and controller synthesis for temporal-logic specifications, but are computable only for restricted system classes. For switched linear systems asymptotically stable under arbitrary switching, existing methods construct finite bisimulations using \jnew{polyhedral common} Lyapunov functions. Their cost depends on the geometry of the certificate\jnew{, which} admits no uniform complexity bound. \jnew{They also require stability under arbitrary switching.}
 
-We extend this approach to \jnew{graph-based Lyapunov functions, path-complete ones included, which interconnect simpler functions through a labelled graph and certify stability under constrained switching}. Rather than constructing an induced common Lyapunov function, we exploit this structure by augmenting the system state with the graph node, which acts as finite memory. \jnew{The augmented system is related to the switched system through the inclusions between their languages.} We adapt the partition-refinement algorithm and prove its finite termination and correctness\jnew{, which yields a finite bisimulation that inherits these relations. Verification and finite-memory controller synthesis are then solved for every LTL formula over regions of the state space, exactly when the two languages coincide and as inner or outer approximations when one contains the other. This covers constrained switching, and synthesis for switched systems that are not stable.} \jnew{Augmenting the state with the graph node} introduces a trade-off between geometry and memory\jnew{, encoding part of the complexity of the certificate in the graph rather than in the partition. On a family of systems, the pieces need a number of facets linear in the state dimension, whereas every polyhedral common Lyapunov function with the same contraction rate needs a quadratic number}. Numerical experiments show that, depending on the graph, this can reduce the number of abstraction cells \jnew{or} their geometric complexity, while improving computation time.
+We extend this approach to \jnew{graph-based Lyapunov functions, path-complete ones included, which interconnect simpler functions through a labelled graph}, by augmenting the system state with the graph node, which acts as finite memory. We adapt the partition-refinement algorithm and prove its termination and correctness\jnew{. The graph plays two independent roles. Its language decides what the resulting finite bisimulation answers. Verification and finite-memory controller synthesis are solved for every LTL formula over regions of the state space, without approximation when this language equals that of the switched system and as inner or outer approximations when one contains the other. This covers constrained switching, and synthesis for switched systems that are not stable. The memory of the graph carries part of the complexity of the certificate, which} introduces a trade-off between geometry and memory\jnew{. On a family of systems, the pieces need a number of facets linear in the state dimension, whereas every polyhedral common Lyapunov function with the same contraction rate needs a quadratic number}. Numerical experiments show that, depending on the graph, \jnew{exploiting its structure} can reduce the number of abstraction cells \jnew{or} their geometric complexity, while improving computation time.
 
 \medskip
 \noindent\textbf{Keywords:} Switched Linear Systems, \jnew{Constrained Switching,} Finite Bisimulation, Symbolic Control, \jnew{Graph-Based Lyapunov Functions,} Path-Complete Lyapunov Functions, \jnew{Linear Temporal Logic}
 \end{abstract}
 
-\input{sections/01_introduction}
-\input{sections/02_preliminaries}
-\input{sections/03_problem}
-\input{sections/04_augmented}
-\input{sections/05_construction}
-\input{sections/06_synthesis}
-\input{sections/07_graph_choice}
-\input{sections/08_applications}
+\section{Introduction}
+
+Switched linear systems are a standard model of embedded and networked control systems~\cite{Donkers11,AluretAl_2011} and, more generally, of systems whose dynamics change with a discrete mode~\cite{Lib03,LinAnt09,Shorten2006}. \jnew{In many of them, the switching is also constrained, for instance by a minimal dwell time or by forbidden sequences of modes~\cite{PEDJ:16,ChiGug21}.}
+\jnew{Desired behaviours are often} expressed as temporal-logic specifications over regions of the state space\jnew{. We consider} the following problem, formalised as \jnew{\cref{prob:synthesis,prob:verification}} in \cref{sec:problem_formulation}.
+
+\begin{problem*}
+Given a switched linear system\jnew{, whose switching may be constrained,} and a \jnew{linear temporal logic (LTL)} specification, either synthesise \jnew{an admissible} switching signal enforcing it (\jnew{synthesis}), or verify that the system satisfies the specification under every \jnew{admissible} switching signal (verification).
+\end{problem*}
+
+\noindent Both questions can be addressed by \emph{symbolic control}~\cite{tabuada2009verification}, which replaces the system with a finite abstraction \jnew{amenable} to algorithmic methods. \emph{Simulation}-based abstractions are sound but not complete: spurious transitions may cause synthesis to fail although a controller exists~\cite{chutinan2001verification,PoGiTab_2008,girard2009approximately,reissig2016feedback}, whereas a \emph{bisimulation} preserves all temporal-logic properties~\cite{browne1988characterizing,baier2008principles} and answers synthesis and verification exactly. However, finite bisimulations exist only for restricted classes of systems~\cite{alur1994theory,tabuada2006linear}, and partition refinement need not terminate on continuous dynamics~\cite{yordanov2010formal}.
+
+For switched linear systems asymptotically stable under arbitrary switching, Gol et al.~\cite{gol2014finite} exploited a polyhedral common Lyapunov function (CLF) to construct a finite bisimulation for verification and controller synthesis of co-safe LTL specifications~\cite{kupferman2001model}\jnew{. The} contraction rate bounds the number of slices of the sublevel sets to refine, \jnew{which guarantees} finite termination. The cost of the abstraction is then tied to the geometry of the certificate\jnew{. A polyhedral CLF} always exists for such systems, but its complexity admits no uniform bound~\cite{ahmadi2016lower}, and \jnew{the cost of every set operation of the construction grows with its number of facets}. \jnew{The construction also requires stability under arbitrary switching. A common Lyapunov function certifies stability under every switching signal, so it does not exist for a constrained switched system that is stable only under its constraint. Nor does it exist for a system that is unstable under arbitrary switching, even when a controller needs only switching signals along which the system is stable.}
+
+Path-complete Lyapunov functions (PCLFs)~\cite{AJPR:14} \jnew{address the first limitation} by replacing a CLF with a collection of pieces interconnected through a labelled graph. For a fixed template, this additional graph structure yields less conservative stability certificates while keeping the individual pieces geometrically simpler. Although a PCLF can be converted into an induced common Lyapunov function (iCLF)~\cite{angeli2017path,philippe2018path}, this may increase the complexity of its representation \jnew{and lose} the geometric simplicity of the pieces. Applying~\cite{gol2014finite} to the iCLF would therefore reintroduce the complexity absorbed by the graph. \jnew{On a graph that is not path-complete, the same inequalities define a \emph{graph-based Lyapunov function} (GLF), which certifies stability over the language of the graph~\cite{Thesis:MPhilippe,DRJ_2024}. GLFs are the standard tool for switching constrained by a graph~\cite{PEDJ:16,athanasopoulos2019polyhedral}, and they address the second limitation.}
+
+In this paper, we exploit the \jnew{graph} structure \jnew{without constructing the iCLF}. We augment the continuous state with the graph node, which encodes finite memory. \jnew{As in symbolic control, we relate this augmented system to the switched system, refine it into a finite bisimulation that inherits this relation, and solve both problems on this finite system before transferring the solutions back (\cref{fig:construction-overview}). The graph plays two independent roles in this construction. Its language decides what the finite bisimulation answers. The construction needs a GLF on its graph, not necessarily path-complete, and never uses the language of the switched system, which enters only through two inclusions with the language of the graph. If the language of the graph is contained in that of the system, synthesis is sound and the synthesised switching signals are admissible. The reverse inclusion makes verification sound, and equality makes both exact. The construction thus applies to constrained switching, and to synthesis for a switched system that is not stable, through a sublanguage of its constraint over which the system is stable.}
+
+\jnew{The memory of the graph acts on the complexity of the pieces, hence of the cells, and on how close the abstraction is to the switched system.} Each node carries its own Lyapunov piece and slice decomposition, with interactions governed by the graph. \jnew{Each Lyapunov inequality involves only the pieces at the two ends of an edge, and no single piece has to decrease under every mode.} This shifts part of the certificate complexity from the partition geometry to the graph\jnew{, and the lifts of a graph, which add memory without changing its language, act on this role only (\cref{sec:graph-choice}). Memory that records past modes, as in complete graphs, keeps the abstraction bisimilar to the switched system, whereas memory that predicts future modes commits the controller to them, and the abstraction then has only the same behaviours (\cref{sec:memory-prediction}). A running example, the system of~\cite[Example~3.1]{gol2014finite} under the constraint that mode~$1$ is never applied twice in a row, illustrates each step.}
+
+\input{Tikz/general_architecture}
+
+\jnew{The main contribution is the finite bisimulation of the augmented system for any graph that carries a GLF, related to the switched system through the inclusions between their languages (\cref{sec:graph_augmented_TS,sec:bisimulation_construction,sec:control_verif}). The list below follows the order of the paper.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \jnew{\emph{Certificates} (\cref{sec:preliminaries}). We} extend the polyhedral PCLF synthesis to arbitrary numbers of facets per piece \jnew{and to any graph}, combining~\cite{lazar2010infinity} and~\cite{athanasopoulos2019polyhedral} (\cref{cor:generalized-pclf}), since facet complexity affects the computational cost.
+\item \jnew{\emph{Problem} (\cref{sec:problem_formulation}). We pose synthesis and verification over a language, from each initial state and for every LTL formula over the regions, through an embedding transition system that records the switching history, without the terminal observation that restricts~\cite{gol2014finite} to co-safe formulas.}
+\item \jnew{\emph{Relations} (\cref{sec:graph_augmented_TS}). We define the augmented system for any graph carrying a GLF, and relate it to the switched system, from each initial state, through the inclusions between their languages, with a simulation relation and, when the graph enables every admissible mode, a bisimulation relation (\cref{thm:relations}).}
+\item \jnew{\emph{Finite bisimulation} (\cref{sec:bisimulation_construction}).} We develop a slice-wise refinement algorithm yielding a finite bisimulation \jnew{of the augmented system for any GLF, computed in exact arithmetic when it is polyhedral}, recovering~\cite{gol2014finite} in the single-node case \jnew{(\cref{thm:bisimulation-construction,rem:gol}). The quotient inherits the relations with the switched system (\cref{cor:plant-bisimulation}), and we analyse its size (\cref{sec:complexity}).}
+\item \jnew{\emph{Synthesis and verification} (\cref{sec:control_verif}). We} obtain finite-memory switching controllers using the graph node as memory\jnew{, and sets that are the solutions of both problems, or inner or outer approximations of them, according to the two inclusions (\cref{thm:main}).}
+\item \jnew{\emph{Choice of the graph} (\cref{sec:graph-choice}). When the constraint is given by a graph, this graph and its lifts, which add memory to its nodes without changing its language, give exact solutions of both problems whenever they carry a GLF. Since a lift carries all those of the graph it lifts (\cref{lem:graph-simulation}), more memory may allow simpler pieces. On a family of systems in dimension~$n$ with~$n/2$ modes, pieces with~$2n$ facets each replace the single piece with at least~$n^2$ facets that every polyhedral common Lyapunov function with the same contraction rate needs, a gap that the cells of the quotients keep without regions (\cref{sec:apps-arbitrary}).}
+\item \jnew{\emph{Numerical experiments} (\cref{sec:applications}).} Our experiments comparing our approach with~\cite{gol2014finite} applied to the iCLF show faster construction\jnew{, with simpler cells or fewer cells depending on the graph. Two variants of the running example recover the example of~\cite{gol2014finite} and give a controller for a switched system that is not stable.}
+\end{itemize}
+
+\noindent\jnew{A preliminary version of this work appeared in~\cite{ACDGJR:27}, under arbitrary switching, for path-complete Lyapunov functions and co-safe formulas with a terminal observation, and \cref{rem:gol} shows that its results remain contained. Switching constrained by a language, GLFs on any graph, every LTL formula over the regions, the relations with the switched system, the choice of the graph and synthesis for switched systems that are not stable are new.}
+
+\noindent \textbf{Notation:} Let~$\mathbb R$ and~$\mathbb N$ denote the real numbers and the nonnegative integers, and~$\mathbb R_{\ge0}$ and~$\mathbb N_{>0}$ their restrictions to nonnegative, respectively positive, elements. For~$M\in\mathbb N_{>0}$, let~$\langle M\rangle:=\{1,\ldots,M\}$. For a finite set~$S$,~$|S|$ is its cardinality\jnew{. For} a set~$X$,~$X^\omega$ is the set of infinite sequences over~$X$\jnew{, and~$z^\omega$ is the constant sequence~$zz\cdots$ for~$z\in X$}. \jnew{For~$\mathcal Y\subseteq\mathbb R^n$,~$\mathrm{int}(\mathcal Y)$ denotes} its interior, \jnew{$-\mathcal Y:=\{-x\mid x\in\mathcal Y\}$, and~$\mathcal Y$} is symmetric if~\jnew{$-\mathcal Y=\mathcal Y$}. Vector inequalities are componentwise, and inequalities involving~$\pm$ must hold for both signs. For a matrix~$A$,~$[A]_{i:}$ is its~$i$-th row\jnew{, $A\mathcal Y:=\{Ax\mid x\in\mathcal Y\}$ is the image of~$\mathcal Y$, and~$I_n$ is the identity matrix of size~$n$. The symbol~$\|\cdot\|$ denotes a norm on~$\mathbb R^n$ and its induced matrix norm, and~$\|\cdot\|_\infty$ the maximum norm.}
+\section{Preliminaries}\label{sec:preliminaries}
+
+In this section, we recall standard notions on \jnew{\emph{languages}, \emph{graphs}, \emph{switched systems}, and graph-based Lyapunov functions, which extend the} \emph{path-complete} framework \jnew{to switching constrained by a language, as well as} \emph{transition systems} \jnew{and} \emph{system relations}\jnew{. We also extend the polyhedral certificate synthesis of~\cite{lazar2010infinity} to any graph (\cref{cor:generalized-pclf}).}
+
+\subsection{\jnew{Languages and graphs}}\label{sec:languages-graphs}
+
+\noindent\jnew{The alphabet is~$\langle M\rangle$, whose elements we call \emph{modes}. A \emph{word}~$w=w_1w_2\cdots w_k$ is a finite sequence over~$\langle M\rangle$ of \emph{length}~$|w|=k$. We write~$\epsilon$ for the empty word,~$uv$ for the concatenation of the words~$u$ and~$v$, and~$\langle M\rangle^*$, the \emph{Kleene closure}, for the set of all words. An \emph{infinite word} is a sequence $\sigma=\sigma(0)\sigma(1)\cdots\in\langle M\rangle^\omega$, whose prefixes are the words~$\sigma(0)\cdots\sigma(k-1)$,~$k\in\mathbb N$.}
+
+\begin{definition}[\jnew{Language}]\label{def:language}
+\jnew{A \emph{language} is a set $\mathcal L\subseteq\langle M\rangle^*$. It is \emph{prefix-closed} if it contains every prefix of its words, and \emph{extendable} if every~$w\in\mathcal L$ has an extension~$wm\in\mathcal L$ with~$m\in\langle M\rangle$. An infinite word is \emph{admissible} for~$\mathcal L$ if all its prefixes lie in~$\mathcal L$.}
+\end{definition}
+
+\begin{assumption}\label{ass:languages}
+\jnew{Languages are nonempty, prefix-closed and extendable.}
+\end{assumption}
+
+\noindent\jnew{Under \cref{ass:languages}, every word of a language~$\mathcal L$ is a prefix of an infinite word admissible for~$\mathcal L$.}
+
+\jnew{A \emph{labelled graph}~$\mathcal G=(S,E)$ has a finite set of nodes~$S$ and a set of edges $E\subseteq S\times\langle M\rangle\times S$. An edge~$(s,m,d)$ goes from~$s$ to~$d$ and is labelled by the mode~$m$~\cite{AJPR:14,VD_2024}. A \emph{path} is a sequence of edges $(s_0,w_1,s_1),\dots,(s_{k-1},w_k,s_k)$, which starts at~$s_0$, ends at~$s_k$ and is labelled by the word~$w_1\cdots w_k$. Infinite paths are defined in the same way. The graph is \emph{deterministic} if no node has two outgoing edges with the same label.}
+
+\begin{definition}[\jnew{Language of a graph~\cite{AJPR:14,VD_2024}}]\label{def:graph}
+\jnew{For a labelled graph~$\mathcal G=(S,E)$ and a nonempty set of \emph{initial nodes}~$S_0\subseteq S$, the \emph{language}~$\mathcal L(\mathcal G,S_0)$ of~$\mathcal G$ is the set of labels of the finite paths that start in~$S_0$, the empty path included, and $\mathcal L(\mathcal G):=\mathcal L(\mathcal G,S)$.}
+\end{definition}
+
+\begin{assumption}\label{ass:dead-end}
+\jnew{Every node of a graph has an outgoing edge.}
+\end{assumption}
+
+\noindent\jnew{Under \cref{ass:dead-end},~$\mathcal L(\mathcal G,S_0)$ satisfies \cref{ass:languages}.}
+
+\begin{lemma}[\jnew{Infinite paths of a graph}]\label{lem:konig}
+\jnew{Let~$\mathcal G=(S,E)$ be a labelled graph and~$S_0\subseteq S$ nonempty. An infinite word is admissible for~$\mathcal L(\mathcal G,S_0)$ if and only if it labels an infinite path of~$\mathcal G$ that starts in~$S_0$.}
+\end{lemma}
+
+\begin{proof}
+\jnew{The prefixes of the label of an infinite path from~$S_0$ label finite paths from~$S_0$. Conversely, let~$\sigma$ be admissible for~$\mathcal L(\mathcal G,S_0)$. Ordered by extension, the finite paths from~$S_0$ labelled by prefixes of~$\sigma$ form a forest with at most~$|S_0|$ roots, which is finitely branching since~$\mathcal G$ is finite, and infinite since every prefix of~$\sigma$ labels such a path. One of its trees is therefore infinite, and by K\H{o}nig's lemma it has an infinite branch, which is an infinite path from~$S_0$ labelled by~$\sigma$.}
+\end{proof}
+
+\begin{definition}[Path-complete graph~{\cite[Definition~2.2]{AJPR:14}}]
+    \jnew{A labelled graph~$\mathcal G$} is \emph{path-complete} if \jnew{$\mathcal L(\mathcal G)=\langle M\rangle^*$}.
+\end{definition}
+
+\noindent The simplest path-complete graph consists of a single node with one self-loop per mode, as illustrated in~\cref{Fig:CLFgraph}\jnew{, and we denote it by~$\mathcal G_0$~\cite{VD_2024}}. \jnew{Each} of the following two graph properties implies path-completeness~\jnew{\cite[Section~III-A]{philippe2018path}}.
+
+\begin{definition}[Complete and co-complete graphs {\cite[Definition~III.2]{philippe2018path}}]
+    A \jnew{labelled graph}~$\mathcal G=(S,E)$ is \emph{complete} if \jnew{every node has an outgoing edge labelled~$m$ for every~$m\in\langle M\rangle$}. It is \emph{co-complete} if \jnew{every node has an incoming edge labelled~$m$ for every~$m\in\langle M\rangle$}.
+\end{definition}
+
+\noindent\jnew{The \emph{De Bruijn graph} of order~$k\ge1$~\cite{deBruijn_1946,VD_2024} has the words of length~$k$ as nodes, and an edge $(w_1\cdots w_k,\,m,\,w_2\cdots w_km)$ from every node~$w_1\cdots w_k$ for every mode~$m$. Its node records the last~$k$ modes, and it is complete and deterministic. Its \emph{dual}, obtained by reversing every edge, is co-complete, and its node records the next~$k$ modes. The graphs of \cref{Fig:CompleteGraph,Fig:CoCompleteGraph} are the De Bruijn graph of order~$1$ on~$\langle 2\rangle$ and its dual.}
+
+\noindent\jnew{Graphs are compared through the following relation~\cite{PJ:19}.}
+
+\begin{definition}[\jnew{Simulation of graphs, adapted from~\cite[Definition~6.4]{Thesis:MPhilippe}}]\label{def:graph-simulation}
+\jnew{Let~$\mathcal G=(S,E)$ and~$\mathcal G'=(S',E')$ be labelled graphs with initial nodes~$S_0$ and~$S_0'$. The graph~$\mathcal G'$ \emph{simulates}~$\mathcal G$ through a map~$\mu:S\to S'$ if~$\mu(S_0)\subseteq S_0'$ and~$(\mu(s),m,\mu(d))\in E'$ for every edge~$(s,m,d)\in E$.}
+\end{definition}
+
+\noindent\jnew{The map~$\mu$ then sends every path of~$\mathcal G$ from~$S_0$ to a path of~$\mathcal G'$ from~$S_0'$ with the same label, hence $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L(\mathcal G',S_0')$.}
+
+\input{Tikz/pclf}
+
+\subsection{\jnew{Switched systems and stability}}\label{sec:switched-systems}
+
+We consider \emph{discrete-time \jnew{switched linear} systems} of the form
+    \begin{equation}
+    \label{eq:switched-system}
+    x(k+1)~=~A_{\sigma(k)}x(k),
+    \end{equation}
+where~$x(k)\in\mathbb R^n$ is the state, $\sigma:\mathbb N\to\langle M\rangle$ is \jnew{a} \emph{switching signal} selecting, at each time~$k \in \mathbb N$, the active dynamics~$A_{\sigma(k)}$ from the finite family of~$n$-dimensional matrices $\mathcal A=\{A_1,\dots,A_M\} \subseteq \mathbb R^{n\times n}$. \jnew{Unless stated otherwise, this family is fixed.} For an initial condition~$x_0$ and switching signal~$\sigma$, we denote the corresponding \emph{trajectory} starting at~$x_0$ following~$\sigma$ and evaluated at time~$k \in \mathbb N$ by~$x(k;x_0,\sigma)$. \jnew{Following~\cite{VD_2024}, a switching signal is an infinite word over~$\langle M\rangle$, and a constraint on the switching is a language. For a word~$w=w_1\cdots w_k$, we write~$A_w:=A_{w_k}\cdots A_{w_1}$, with~$A_\epsilon:=I_n$, so that $x(k;x_0,\sigma)=A_{\sigma(0)\cdots\sigma(k-1)}x_0$.}
+
+\begin{definition}[\jnew{Constrained switched linear system~\cite{PEDJ:16,VD_2024}}]\label{def:constrained-system}
+\jnew{A \emph{constrained switched linear system} is a pair~$(\mathcal A,\mathcal L_c)$ of the family~$\mathcal A$ and a language~$\mathcal L_c$. Its trajectories are those of~\eqref{eq:switched-system} under the switching signals admissible for~$\mathcal L_c$. We also call~$(\mathcal A,\mathcal L_c)$ a \emph{switched system}, and the case~$\mathcal L_c=\langle M\rangle^*$ is \emph{arbitrary switching}.}
+\end{definition}
+
+\noindent\jnew{A set~$\mathcal Y\subseteq\mathbb R^n$ is \emph{forward invariant} for~$(\mathcal A,\mathcal L)$ if~$x(k;x_0,\sigma)\in\mathcal Y$ for every~$x_0\in\mathcal Y$, every~$\sigma$ admissible for~$\mathcal L$ and every~$k\in\mathbb N$. Under arbitrary switching, this means~$A_m\mathcal Y\subseteq\mathcal Y$ for every~$m\in\langle M\rangle$.}
+
+\begin{definition}[\jnew{Stability over a language~\cite[Definition~1.8]{VD_2024}}]\label{def:stability}
+\jnew{The family~$\mathcal A$ is} \emph{stable \jnew{over a language~$\mathcal L$}} if there exists a constant~$K>0$ such that\jnew{~$\|x(k;x_0,\sigma)\|\le K\|x_0\|$ for every~$x_0\in\mathbb R^n$, every switching signal~$\sigma$ admissible for~$\mathcal L$ and every~$k\in\mathbb N$. It is \emph{asymptotically stable over~$\mathcal L$} if, moreover,~$x(k;x_0,\sigma)\to0$ as~$k\to\infty$ for every such~$x_0$ and~$\sigma$.}
+\end{definition}
+
+\begin{jnewblock}
+\noindent The \emph{constrained joint spectral radius}~\cite{PEDJ:16} of~$(\mathcal A,\mathcal L)$ is
+\[
+    \rho(\mathcal A,\mathcal L)~:=~\limsup_{k\to\infty}\,\max\bigl\{\|A_w\|^{1/k} \bigm| w\in\mathcal L,\ |w|=k\bigr\},
+\]
+and~$\rho(\mathcal A,\langle M\rangle^*)$ is the \emph{joint spectral radius}~\cite{Jung09}. Under arbitrary switching, asymptotic stability is equivalent to~$\rho(\mathcal A,\langle M\rangle^*)<1$~\cite[Corollary~1.1]{Jung09}, and similar characterisations hold for constrained switching~\cite[Theorem~1.1]{PEDJ:16},~\cite[Theorem~2.8]{Thesis:MPhilippe}.
+\end{jnewblock}
+
+\subsection{Graph-based Lyapunov functions}\label{sec:glf}
+
+Graph-based Lyapunov functions \jnew{certify} stability of switched systems~\cite{AJPR:14} \jnew{by associating} a Lyapunov function with each node of a \jnew{labelled graph~$\mathcal G=(S,E)$~\cite{DRJ_2024}}.
+
+\begin{definition}[\jnew{Graph-based Lyapunov function~\cite[Definition~5.4]{Thesis:MPhilippe},~\cite{DRJ_2024}, with the notation of~\cite[Definition~6.12]{VD_2024}}]
+\label{def:glf}
+    Let~$\gamma\in(0,1)$ \jnew{and let~$\mathcal G=(S,E)$ be a labelled graph. A \emph{graph-based Lyapunov function (GLF) on~$\mathcal G$ for~$\mathcal A$} with contraction rate~$\gamma$ is a family} $\{V_s:\mathbb R^n\to\mathbb R_{\ge0}\}_{s \in S}$ \jnew{of} continuous\jnew{,} positive definite \jnew{and radially unbounded} functions satisfying the following Lyapunov inequalities:
+    \begin{equation} \label{eq:pclf-decrease}
+    \forall (s,m,d)\in E,~ \forall x\in\mathbb R^n:~V_d(A_mx)~\leq~\gamma \, V_s(x).
+    \end{equation}
+    \jnew{The functions~$V_s$ are the \emph{pieces} of the GLF, and we write $\mathrm{GLF}(\mathcal G,\mathcal A)$ for the set of GLFs on~$\mathcal G$ for~$\mathcal A$, of any contraction rate.}
+\end{definition}
+
+\noindent Writing
+\begin{equation}\label{eq:sublevel_sets}
+    \jnew{\mathcal P_\tau^{(s)}~:=~\{x\in\mathbb R^n \mid V_s(x)\le \tau\}},
+\end{equation}
+each inequality~\eqref{eq:pclf-decrease} is equivalent to
+\begin{equation}\label{eq:sublevel-propagation}
+    \jnew{\forall\,\tau>0:\quad A_m\mathcal P_\tau^{(s)} ~\subseteq~\mathcal P_{\gamma\tau}^{(d)}},
+\end{equation}
+which provides a geometric interpretation in terms of propagation of sublevel sets.
+
+\begin{theorem}[\jnew{Stability from a GLF, adapted from~\cite[Theorem~5.12]{Thesis:MPhilippe}}]\label{thm:glf-stability}
+\jnew{Let~$\mathcal G$ be a labelled graph. If $\mathrm{GLF}(\mathcal G,\mathcal A)\neq\emptyset$, then~$\mathcal A$ is asymptotically stable over~$\mathcal L(\mathcal G)$, hence over every language $\mathcal L_c\subseteq\mathcal L(\mathcal G)$.}
+\end{theorem}
+
+% Proof of a classical result (Theorem 5.12 of the thesis of M. Philippe, with the rate), kept for reference.
+% \begin{proof}
+% \jnew{Let $\{V_s\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$,~$x_0\in\mathbb R^n$, and~$\sigma$ admissible for~$\mathcal L(\mathcal G)$. By \cref{lem:konig},~$\sigma$ labels an infinite path of~$\mathcal G$ whose node at time~$k$ is~$s_k$, and the Lyapunov inequalities~\eqref{eq:pclf-decrease} along it give $V_{s_k}(x(k;x_0,\sigma))\le\gamma^kV_{s_0}(x_0)$. Since~$S$ is finite, there are functions~$\kappa_1$ and~$\kappa_2$ of class~$\mathcal K_\infty$ with $\kappa_1(\|x\|)\le V_s(x)\le\kappa_2(\|x\|)$ for every~$s\in S$ and~$x\in\mathbb R^n$~\cite[Lemma~1.11]{VD_2024}, so that $\kappa_1(\|x(k;x_0,\sigma)\|)\le\gamma^k\kappa_2(\|x_0\|)$. This gives convergence, and stability with~$K:=\kappa_1^{-1}(\kappa_2(1))$, since trajectories are linear in~$x_0$. Every switching signal admissible for a language $\mathcal L_c\subseteq\mathcal L(\mathcal G)$ is admissible for~$\mathcal L(\mathcal G)$, which gives the last claim.}
+% \end{proof}
+
+\noindent\jnew{It contains~\cite[Theorem~2.4]{AJPR:14}, for path-complete graphs, and~\cite[Theorem~2.3]{PEDJ:16}, for the constraint graph with norms as pieces. Along the path of~$\mathcal G$ labelled by a switching signal~$\sigma$ admissible for~$\mathcal L(\mathcal G)$, with node~$s_k$ at time~$k$ (\cref{lem:konig}), the Lyapunov inequalities~\eqref{eq:pclf-decrease} give $V_{s_k}(x(k;x_0,\sigma))\le\gamma^kV_{s_0}(x_0)$ for every~$x_0\in\mathbb R^n$, which adds convergence to the stability of~\cite[Theorem~5.12]{Thesis:MPhilippe}.}
+
+\begin{proposition}[\jnew{Existence, adapted from~\cite[Proposition~2.2]{PEDJ:16}}]\label{rem:glf-converse}
+\jnew{Let~$\mathcal G=(S,E)$ be a labelled graph. If $\rho(\mathcal A,\mathcal L(\mathcal G))<\gamma<1$, then
+\[
+    V_s(x)~:=~\sup\bigl\{\gamma^{-|w|}\|A_wx\| \bigm| w\in\mathcal L(\mathcal G,\{s\})\bigr\},\qquad s\in S,
+\]
+is a GLF on~$\mathcal G$ for~$\mathcal A$ with contraction rate~$\gamma$. For~$\|\cdot\|=\|\cdot\|_\infty$, each~$V_s$ is of the form~$V_s(x)=\|L_sx\|_\infty$ for a matrix~$L_s$ that has the rows of~$I_n$ among its rows, hence full column rank.}
+\end{proposition}
+
+\begin{proof}
+% The first claim, as in the proof of [PEDJ:16, Proposition 2.2], kept for reference:
+% For $\lambda\in(\rho(\mathcal A,\mathcal L(\mathcal G)),\gamma)$ there is~$C>0$ with~$\|A_w\|\le C\lambda^{|w|}$ for every~$w\in\mathcal L(\mathcal G)$, so that~$\|x\|\le V_s(x)\le C\|x\|$, the empty word giving the lower bound, and~$V_s$ is a norm. For an edge~$(s,m,d)$ and a word~$w\in\mathcal L(\mathcal G,\{d\})$, the word~$mw$ lies in~$\mathcal L(\mathcal G,\{s\})$ and~$A_wA_m=A_{mw}$, hence~$V_d(A_mx)\le\gamma V_s(x)$.
+\jnew{The first claim is the construction in the proof of~\cite[Proposition~2.2]{PEDJ:16}. For the second, let $\lambda\in(\rho(\mathcal A,\mathcal L(\mathcal G)),\gamma)$, for which there is~$C>0$ with~$\|A_w\|\le C\lambda^{|w|}$ for every~$w\in\mathcal L(\mathcal G)$. With~$\|\cdot\|=\|\cdot\|_\infty$, a word~$w$ with~$C(\lambda/\gamma)^{|w|}<1$ gives $\gamma^{-|w|}\|A_wx\|_\infty<\|x\|_\infty\le V_s(x)$ for~$x\neq0$, the empty word giving the last inequality, so that the supremum is attained among the finitely many words~$w$ with~$C(\lambda/\gamma)^{|w|}\ge1$, the empty word among them, and~$V_s(x)=\|L_sx\|_\infty$ for the matrix~$L_s$ that stacks the matrices~$\gamma^{-|w|}A_w$ of these words.}
+\end{proof}
+
+\noindent\jnew{A GLF is carried along a simulation of graphs, piece by piece.}
+
+\begin{lemma}[\jnew{GLFs under simulation, adapted from~\cite[Theorem~6.6]{Thesis:MPhilippe}}]\label{lem:graph-simulation}
+\jnew{Let~$\mathcal G'=(S',E')$ simulate~$\mathcal G=(S,E)$ through~$\mu$ (\cref{def:graph-simulation}). Then $\{V'_{\mu(s)}\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$, with the same contraction rate, for every $\{V'_{s'}\}_{s'\in S'}\in\mathrm{GLF}(\mathcal G',\mathcal A)$.}
+\end{lemma}
+
+% Proof of a classical result (Theorem 6.6 of the thesis of M. Philippe, with single nodes), kept for reference.
+% \begin{proof}
+% \jnew{Let~$\gamma$ be the contraction rate of~$\{V'_{s'}\}_{s'\in S'}$. For an edge~$(s,m,d)\in E$, the inequality~\eqref{eq:pclf-decrease} of the edge~$(\mu(s),m,\mu(d))\in E'$ reads $V'_{\mu(d)}(A_mx)\le\gamma V'_{\mu(s)}(x)$ for every~$x\in\mathbb R^n$, which is the inequality of~$(s,m,d)$ for~$\{V'_{\mu(s)}\}_{s\in S}$.}
+% \end{proof}
+
+\noindent\jnew{It is the case of~\cite[Theorem~6.6]{Thesis:MPhilippe}, applied to the matrices~$A_m/\gamma$ for the contraction rate~$\gamma$, where each node is related to a single node and the sum of pieces of that theorem reduces to the piece~$V'_{\mu(s)}$.}
+
+\paragraph{\jnew{Path-complete Lyapunov functions.}}\label{sec:pclf}
+\jnew{Under arbitrary switching, \cref{thm:glf-stability} with~$\mathcal L_c=\langle M\rangle^*$ requires $\mathcal L(\mathcal G)=\langle M\rangle^*$, that is, a path-complete graph, which is the setting of~\cite{AJPR:14}.}
+
+\begin{definition}[Path-complete Lyapunov function {\cite[Definition~2.3]{AJPR:14}}]
+\label{def:pclf}
+    A \emph{path-complete Lyapunov function (PCLF) for~$\mathcal{A}$ with contraction rate~$\gamma$} is a pair $(\mathcal{G} = (S,E), \jnew{\{V_s\}_{s\in S}})$ where~$\mathcal G$ is a path-complete \jnew{labelled} graph and \jnew{$\{V_s\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$ has contraction rate~$\gamma$}.
+\end{definition}
+
+\noindent\jnew{On~$\mathcal G_0$, a PCLF has a single piece~$V$, with~$V(A_mx)\le\gamma V(x)$ for every mode~$m$, and~$V$ is called a \emph{common Lyapunov function} (CLF).}
+
+\paragraph{Induced common Lyapunov function.}
+Although a PCLF consists of multiple Lyapunov pieces, it always induces a common Lyapunov function (iCLF). It can be obtained via the \emph{observer graph}~\cite[Definition III.5]{philippe2018path} of the underlying path-complete graph, \jnew{a} deterministic graph whose nodes are subsets of~$S$ (hence at most~$2^{|S|}$) and whose transitions encode the evolution of sets of possible graph nodes under switching. The following theorem characterises the CLF induced by a PCLF.
+
+\begin{theorem}[\jnew{Induced common Lyapunov function, adapted from}~{\cite[Theorem~III.8 and Corollary~III.3]{philippe2018path}}]
+\label{th:induced_common}
+Let $(\mathcal G=(S,E),\{V_s\}_{s\in S})$ be a PCLF for \jnew{$\mathcal A$} with contraction rate~$\gamma$. Then
+\[
+    V^\star(x)~:=~\min_{O\in S_{\mathrm{obs}}}\;\max_{s\in O}V_s(x),
+\]
+where~$S_{\mathrm{obs}}$ is the node set of the observer graph of~$\mathcal G$, is a CLF with the same contraction rate~$\gamma$. In particular,~$\min_{s\in S}V_s$ is a CLF whenever~$\mathcal G$ is complete, and~$\max_{s\in S}V_s$ whenever it is co-complete.
+\end{theorem}
+
+\noindent The iCLF explains the expressive power of PCLFs. \jnew{Its sublevel sets satisfy}
+\[
+    \jnew{\{x \in \mathbb{R}^n \mid V^\star(x) \le\tau\} ~=~ \bigcup_{O\in S_{\mathrm{obs}}} \; \bigcap_{s\in O} ~\mathcal P_\tau^{(s)}},
+\]
+\jnew{and are thus} unions of intersections of the sublevel sets of the pieces. \jnew{Even when each piece has a simple representation, the iCLF may therefore have much more complex sublevel sets.}
+
+\subsection{\jnew{Polyhedral graph-based Lyapunov functions}}\label{sec:generalized_polyhedral_pclf}
+
+\begin{definition}[\jnew{Polyhedral GLF~\cite{athanasopoulos2019polyhedral}}]\label{def:polyhedral}
+\jnew{A GLF~$\{V_s\}_{s\in S}$ is \emph{polyhedral} if its pieces are}
+\[
+    V_s(x) ~=~ \left\|L_s x\right\|_\infty,
+\]
+where~$L_s\in\mathbb R^{\ell_s\times n}$ has full column rank\jnew{.}
+\end{definition}
+
+\noindent \jnew{Then}~$V_s$ is positive definite and its sublevel sets are bounded symmetric polytopes\jnew{, and the \emph{facets} of~$V_s$ are those of its unit ball}. \jnew{By \cref{rem:glf-converse}, polyhedral GLFs exist on~$\mathcal G$ for every rate in~$(\rho(\mathcal A,\mathcal L(\mathcal G)),1)$. \Cref{prop:rotation} gives a family of systems on which the iCLF of a polyhedral PCLF has~$M$ times as many facets as each piece, and no polyhedral CLF with the same contraction rate has fewer.}
+
+\jnew{The construction of \cref{sec:bisimulation_construction} works on the sublevel sets of the pieces, at a cost that grows with their number of facets (\cref{sec:polyhedral}).} A polyhedral \jnew{GLF} is therefore both a stability certificate and the geometric input of the \jnew{construction}. Its synthesis must allow control over the number of facets per piece.
+
+The construction of~\cite[Theorem~IV.1]{lazar2010infinity} offers this choice for CLFs, whereas the polyhedral PCLFs of~\cite{athanasopoulos2019polyhedral} fix exactly~\jnew{$2n$ facets} per piece. We combine both by applying Lazar's construction node-wise along a \jnew{graph}.
+
+\begin{definition}[\jnew{Proper conic partition~\cite[Definitions~III.1 and~III.5]{lazar2010infinity}}]\label{def:conic-partition}
+For~$n\leq\ell$, a family $\{\mathcal C_i\subseteq\mathbb R^n\}_{i\in\langle\ell\rangle}$ is a \emph{proper~$\ell$-conic partition} if each~$\mathcal C_i$ is proper ($\mathcal C_i\cap-\mathcal C_i=\{0\}$, $\mathrm{int}(\mathcal C_i)\neq\emptyset$), the sets~$\mathcal C_i\cup-\mathcal C_i$ cover~$\mathbb R^n$, and their interiors are pairwise disjoint. A family of nonzero points $\{\{x_i^e\}_{e\in\langle K_i\rangle}\}_{i\in\langle\ell\rangle}$ \emph{induces} such a partition if \jnew{the convex cones~$\mathcal C_i$ generated by~$x_i^1,\dots,x_i^{K_i}$} form one.
+\end{definition}
+
+\begin{corollary}[Extension of~{\cite[Theorem~IV.1]{lazar2010infinity}} to \jnew{GLFs}] \label{cor:generalized-pclf}
+    \jnew{Let~$\mathcal G=(S,E)$ be a labelled graph,~$\gamma\in(0,1)$, and~$L_s\in\mathbb R^{\ell_s\times n}$ with~$\ell_s\ge n$ for every~$s\in S$}. The following statements are equivalent.
+    \begin{enumerate}
+    \item[(i)] \jnew{The family} $\{V_s(x):=\|L_sx\|_\infty\}_{s\in S}$ is a \jnew{GLF on~$\mathcal G$ for~$\mathcal A$ with} contraction rate~$\gamma$\jnew{, and $\{x\mid |[L_s]_{i:}x|=\|L_sx\|_\infty\}$ has nonempty interior for every~$s\in S$ and~$i\in\langle\ell_s\rangle$}.
+    \item[(ii)] For every node~$s\in S$, there exist a scalar~$c_s>0$ and nonzero points $\{\{x_{s,i}^e\}_{e\in\langle K_{s,i}\rangle}\}_{i\in\langle \ell_s\rangle}$ inducing a proper~$\ell_s$-conic partition $\{\mathcal C^{(s)}_i\}_{i\in\langle \ell_s\rangle}$ such that, for all~$i\in\langle \ell_s\rangle$ and~$e\in\langle K_{s,i}\rangle$,
+        \begin{enumerate}
+        \item[(a)] \jnew{for all~$j\in\langle n\rangle$,} $\left([L_s]_{i:}\pm c_s[I_n]_{j:}\right)x_{s,i}^e\geq0$;
+        \item[(b)] \jnew{for all $j\in\langle \ell_s\rangle\setminus\{i\}$,} $\left([L_s]_{i:}\pm[L_s]_{j:}\right)x_{s,i}^e\geq0$;
+        \item[(c)] \jnew{for all~$(s,m,d)\in E$ and~$j\in\langle \ell_d\rangle$,} $\left(\gamma[L_s]_{i:}\pm[L_d]_{j:}A_m\right)x_{s,i}^e\geq0$.
+        \end{enumerate}
+    \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\jnew{We apply~\cite[Theorems~III.6 and IV.1]{lazar2010infinity} node-wise, and} recall that any linear inequality satisfied by all generators of a cone also holds throughout the cone~\cite[Fact~III.4]{lazar2010infinity}.
+
+We first prove~$(ii)\Rightarrow(i)$. Fix~$s\in S$ and a cone~$\mathcal C_i^{(s)}$. Condition~\textit{(b)} implies that the~$i$-th row of~$L_s$ is active on this cone:
+    \begin{equation} \label{Eq:ProofValueVs}
+    \forall x\in\mathcal C_i^{(s)},~ V_s(x) ~=~ \left\|L_sx \right \|_\infty ~=~[L_s]_{i:}x.
+    \end{equation}
+Condition~\textit{(a)} then yields $V_s(x)\geq c_s\left\|x\right\|_\infty$, which, by symmetry and coverage of the cones, proves positive definiteness \jnew{and radial unboundedness} on~$\mathbb R^n$. For every edge~$(s,m,d)\in E$, condition~\textit{(c)} similarly gives
+\[
+    \left\|L_dA_mx\right\|_\infty ~\leq~ \gamma[L_s]_{i:}x ~= ~ \gamma \left\|L_sx\right\|_\infty
+\]
+on~$\mathcal C_i^{(s)}$. By symmetry and coverage, the inequality holds on~$\mathbb R^n$, proving the \jnew{Lyapunov} inequalities~\jnew{\eqref{eq:pclf-decrease}}. \jnew{Since every cone has a nonempty interior, every row is active on a set with nonempty interior.}
+
+Conversely, suppose~$(i)$ holds. For each~$s\in S$, applying~\cite[Theorem~III.6]{lazar2010infinity} to~$V_s(x)=\|L_sx\|_\infty$ yields a proper~$\ell_s$-conic partition $\{\mathcal C_i^{(s)}\}_{i\in\langle\ell_s\rangle}$ with finitely generated cones, such that the~$i$-th row of~$L_s$ is active on~$\mathcal C_i^{(s)}$, \textit{i.e.}, \eqref{Eq:ProofValueVs} holds\jnew{. This step uses the hypothesis of~(i) on the rows, two rows that coincide up to sign splitting their common active set into two cones with nonempty interiors}. Positive definiteness and the active-row property yield conditions~\textit{(a)} and~\textit{(b)}, respectively. For any~$(s,m,d)\in E$, the corresponding \jnew{Lyapunov} inequality restricted to~$\mathcal C_i^{(s)}$ becomes $\left\|L_dA_mx\right\|_\infty\leq\gamma[L_s]_{i:}x$,
+or equivalently, $\gamma[L_s]_{i:}x\geq\pm[L_d]_{j:}A_mx$ for all~$j\in\langle \ell_d\rangle$.
+Evaluating on the cone generators yields condition~\textit{(c)}, completing the proof.
+\end{proof}
+
+\noindent \cref{cor:generalized-pclf} recovers~\cite[Theorem~IV.1]{lazar2010infinity} \jnew{for~$\mathcal G=\mathcal G_0$}, and~\cite[Corollary~1]{athanasopoulos2019polyhedral} when~$\ell_s=n$ for every node. For a fixed conic partition and~$\gamma$, conditions (a)--(c) are linear in~$(L_s,c_s)_{s\in S}$\jnew{. Unless given in closed form, the} certificates in this paper are obtained by solving this \jnew{linear program (LP)} with bisection on~$\gamma$\jnew{, and the conic partitions form the \emph{template}, with~$\ell_s$ cones at node~$s$}. \jnew{We use this LP as an oracle, which returns a polyhedral GLF on~$\mathcal G$ for~$\mathcal A$, or fails for the chosen conic partitions. It is sound, but not complete for a fixed template, since a given template may contain no polyhedral GLF even when one exists.}
+
+\subsection{Transition systems and system relations}\label{sec:transition-systems}
+
+We use \emph{transition systems} as a unified modelling formalism.
+
+\begin{definition}[Transition system]
+A \emph{transition system} is a tuple
+    \[
+    \mathcal T~=~(Q,\Sigma,\to,Q_0,\Pi,h),
+    \]
+where~$Q$ is the set of \emph{states},~$\Sigma$ is the set of \emph{inputs}, $\to \subseteq Q\times\Sigma\times Q$ is the \emph{transition relation},~$Q_0\subseteq Q$ is the set of \emph{initial states},~$\Pi$ is the set of \emph{observations}, and~$h:Q\to\Pi$ is the \emph{observation map}. We write~$q\xrightarrow{\jnew{m}}q'$ whenever~$(q,\jnew{m},q')\in\to$.
+\end{definition}
+
+\noindent A transition system~$\mathcal T$ is \emph{finite} if both~$Q$ and~$\Sigma$ are finite.
+
+An infinite trajectory of~$\mathcal T$ \jnew{from~$q_0\in Q$} is a sequence $q_0\xrightarrow{\jnew{m_0}}q_1\xrightarrow{\jnew{m_1}}\cdots$\jnew{. Its} observation sequence~$h(q_0)h(q_1)\cdots$ is called a \jnew{\emph{behaviour} from~$q_0$, and~$B(\mathcal T,q_0)$ denotes the set of behaviours from~$q_0$}. A \emph{specification} is a set~$\varphi\subseteq\Pi^\omega$ of \jnew{desired behaviours}.
+
+\jnew{Behaviours are compared through} \emph{simulation} and \emph{bisimulation} \jnew{relations}. We adopt the definitions below, which, following~\cite[Definition~2.5]{gol2014finite}, require matching input labels in contrast to~\cite{tabuada2009verification}.
+
+\begin{definition}[Simulation and bisimulation relations, adapted from {\cite[Definitions~4.7 and~4.12]{tabuada2009verification}}]\label{def:simulation}
+    Let $\mathcal T_i=(Q_i,\Sigma_i,\to_i,Q_{i,0},\Pi,h_i)$,~$i\in\{1,2\}$, be transition systems over the same observation alphabet~$\Pi$. A relation $\mathcal R\subseteq Q_1\times Q_2$ is a \emph{simulation relation} from~$\mathcal T_1$ to~$\mathcal T_2$, denoted $\mathcal T_1\preceq_S^{\mathcal R}\mathcal T_2$, if
+    \begin{enumerate}[label=(\alph*)]
+        \item every initial state of~$\mathcal T_1$ is related to an initial state of~$\mathcal T_2$;
+
+        \item related states have identical observations;
+
+        \item whenever~$(q_1,q_2)\in\mathcal R$ and~$q_1\xrightarrow{\jnew{m}}_1q_1'$, there exists a transition~$q_2\xrightarrow{\jnew{m}}_2q_2'$ such that~$(q_1',q_2')\in\mathcal R$.
+    \end{enumerate}
+    In that case,~$\mathcal T_2$ \emph{simulates}~$\mathcal T_1$, denoted $\mathcal T_1\preceq_S\mathcal T_2$.
+
+    A \emph{bisimulation relation} is a simulation relation whose inverse~$\mathcal{R}^{-1}$ is also a simulation relation. In that case, we write~$\mathcal T_1\cong_S\mathcal T_2$.
+\end{definition}
+
+\noindent Since behaviours are generated by sequences of transitions, simulation \jnew{carries the behaviours of a state to every related state}.
+
+\begin{proposition}[\jnew{Simulation and behaviours, adapted from}~{\cite[Proposition~4.9]{tabuada2009verification}}]
+\label{prop:simulation-behaviour}
+    \jnew{Let~$\mathcal R$ be a simulation relation from~$\mathcal T_1$ to~$\mathcal T_2$. If~$(q_1,q_2)\in\mathcal R$, then $B(\mathcal T_1,q_1)\subseteq B(\mathcal T_2,q_2)$.}
+\end{proposition}
+
+\noindent The converse does not hold in general~\cite[Example~4.10]{tabuada2009verification}. \jnew{Applied in both directions, \cref{prop:simulation-behaviour} shows that states related by a bisimulation relation have the same behaviours.} Bisimulation \jnew{thus} preserves temporal-logic properties expressed over the observation alphabet\jnew{, and} a system may be replaced by a bisimilar finite system for verification or synthesis.
+
+
+Quotient constructions provide a standard method for obtaining finite abstractions. Formally, let~$\sim\,\subseteq Q\times Q$ be an equivalence relation on the state space of a transition system $\mathcal T=(Q,\Sigma,\to,Q_0,\Pi,h)$. For convenience, we write~$q\sim q'$ whenever~$(q,q')\in\sim$. For~$q\in Q$, denote by $[q]_{\sim}:=\{q'\in Q\mid q'\sim q\}$ the equivalence class of~$q$, and $Q/_{\sim}:=\{[q]_{\sim}\mid q\in Q\}$ the corresponding quotient set.
+
+\begin{definition}[Quotient transition system {\cite[Definition~4.17]{tabuada2009verification}}]\label{def:quotient}
+    Let $\mathcal{T}=(Q,\Sigma,\to,Q_0,\Pi,h)$ be a transition system and~$\sim \, \subseteq Q \times Q $ be an equivalence relation such that~$q\sim q'$ implies~$h(q)=h(q')$. The \emph{quotient transition system} induced by~$\sim$ is
+    \[
+        \mathcal T/_{\sim}~:=~(Q/_{\sim},\Sigma,\to_{\sim},Q_{0,\sim},\Pi,h_{\sim}),
+    \]
+    where $Q_{0,\sim}:=\{[q]_{\sim}\mid q\in Q_0\}$, and $[q]_{\sim}\xrightarrow{\jnew{m}}_{\sim}[q']_{\sim}$ if there exist representatives~$\bar q\in[q]_{\sim}$ and~$\bar q'\in[q']_{\sim}$ such that $\bar q\xrightarrow{\jnew{m}}\bar q'$, and~$h_{\sim}([q]_{\sim}):=h(q)$.
+\end{definition}
+
+
+\begin{proposition}[\jnew{Quotient by a bisimulation}~{\cite[Theorem~4.18]{tabuada2009verification}}]
+\label{prop:quotient-bisimulation}
+    \jnew{Let~$\mathcal T$ and~$\sim$ be as in \cref{def:quotient}.} Then $\mathcal R:=\{(q,[q]_{\sim})\mid q\in Q\}$ is a simulation relation from~$\mathcal T$ to~$\mathcal T/_{\sim}$. Moreover,~$\mathcal R$ is a bisimulation relation between~$\mathcal T$ and~$\mathcal T/_{\sim}$ if and only if~$\sim$ is itself a bisimulation relation on~$\mathcal T$, that is, whenever~$q\sim q'$ and~$q\xrightarrow{\jnew{m}}q_1$, there exists~$q'\xrightarrow{\jnew{m}}q_1'$ with~$q_1\sim q_1'$.
+\end{proposition}
+\section{Problem Formulation} \label{sec:problem_formulation}
+
+Consider a \jnew{constrained} switched linear system \jnew{$(\mathcal A,\mathcal L_c)$ (\cref{def:constrained-system}), with no stability assumption}, a compact \jnew{set~$\mathcal X\subseteq\mathbb R^n$, not necessarily forward invariant,} containing the origin in its interior, and a finite collection of pairwise disjoint regions of interest $\{R_i\subseteq\mathcal X\}_{i\in I}$\jnew{, which satisfy the following assumption}.
+
+\begin{assumption}\label{ass:regions}
+\jnew{A neighbourhood of the origin meets no region of interest.}
+\end{assumption}
+
+\begin{definition}[Embedding transition system, adapted from {\cite[Definition~3.1]{gol2014finite}}]
+\label{def:embedding-ts}
+    \jnew{Let~$\mathcal L$ be a language.} The \emph{embedding transition system} of \jnew{$(\mathcal A,\mathcal L)$}, with regions~$\{R_i\}_{i\in I}$, is
+    \[
+        \jnew{\mathcal T(\mathcal L) ~:=~ (\mathbb R^n\times\mathcal L,\langle M\rangle,\to_{\mathcal L},\mathbb R^n\times\{\epsilon\},\Pi,h_{\mathcal L}),}
+    \]
+    where~$\Pi = \{\pi_i\}_{i\in I} \cup \jnew{\{\pi_\emptyset\}}$, \jnew{the observation map is~$h_{\mathcal L}(x,w):=h(x)$ with}
+    \[
+        h(x) ~=~ \begin{cases}
+        ~\pi_i, & x\in R_i, \\
+        ~\pi_\emptyset, & \text{otherwise},
+        \end{cases}
+    \]
+    \jnew{and the transition relation is}
+    \[
+        \jnew{(x,w)\xrightarrow{m}_{\mathcal L}(x',w') ~\iff~ \left[x'=A_mx ~\wedge~ w'=wm\in\mathcal L\right].}
+    \]
+    \jnew{We write $\mathcal T^c:=\mathcal T(\mathcal L_c)$.}
+\end{definition}
+
+\noindent\jnew{The second component records the switching history, and the behaviours of~$\mathcal T(\mathcal L)$ from~$(x_0,\epsilon)$ are the \emph{observation sequences} $h(x(\cdot;x_0,\sigma)):=h(x(0;x_0,\sigma))h(x(1;x_0,\sigma))\cdots$ of the trajectories under the switching signals~$\sigma$ admissible for~$\mathcal L$. We write~$B(\mathcal T(\mathcal L),x_0)$ for $B(\mathcal T(\mathcal L),(x_0,\epsilon))$. The map~$h$ is well defined, since the regions are pairwise disjoint.}
+
+\noindent\jnew{Specifications are formulas of LTL~\cite{baier2008principles} over the propositions~$\{\pi_i\}_{i\in I}$.} \jnew{The} syntax and semantics \jnew{of LTL} are beyond the scope of this paper. \jnew{We write~$\mathsf U$,~$\mathsf F$,~$\mathsf G$ and~$\mathsf X$ for the operators until, eventually, always and next, and a sequence~$y\in\Pi^\omega$ satisfies~$\pi_i$ at position~$k$ if~$y_k=\pi_i$. For a specification~$\varphi\subseteq\Pi^\omega$, such as an LTL formula identified with the set of sequences satisfying it, and a language~$\mathcal L$, let}
+\begin{jnewblock}
+\begin{align*}
+    \mathcal X^{\exists}(\mathcal L)&~:=~\{x\in\mathcal X \mid B(\mathcal T(\mathcal L),x)\cap\varphi\neq\emptyset\},\\
+    \mathcal X^{\forall}(\mathcal L)&~:=~\{x\in\mathcal X \mid B(\mathcal T(\mathcal L),x)\subseteq\varphi\}.
+\end{align*}
+\end{jnewblock}
+
+\begin{problem}[\jnew{Synthesis}]\label{prob:synthesis}
+    Given \jnew{$\mathcal T^c$} and \jnew{an LTL formula}~$\varphi$, compute \jnew{$\mathcal X^{\exists}(\mathcal L_c)$}, together with a map $\Omega:\mathcal X^{\exists}\jnew{(\mathcal L_c)}\to\langle M\rangle^{\omega}$ such that\jnew{, for every~$x_0\in\mathcal X^\exists(\mathcal L_c)$,~$\Omega(x_0)$ is admissible for~$\mathcal L_c$ and $h(x(\cdot;x_0,\Omega(x_0)))\in\varphi$}.
+\end{problem}
+
+\begin{problem}[\jnew{Verification}]\label{prob:verification}
+    \jnew{Given~$\mathcal T^c$ and~$\varphi$ as in \cref{prob:synthesis}, compute $\mathcal X^{\forall}(\mathcal L_c)$.}
+\end{problem}
+
+\noindent\jnew{Both problems are posed for every LTL formula, and stability decides which formulas are informative. If~$\mathcal A$ is asymptotically stable over~$\mathcal L_c$, every trajectory converges to the origin and, by \cref{ass:regions}, visits no region from some time on. Its observation sequence is thus~$u\pi_\emptyset^\omega$ for a finite sequence~$u$ over~$\Pi$, and whether it satisfies~$\varphi$ is decided by~$u$. Requirements on the whole trajectory, such as~$\mathsf G\neg\pi_2$, are then decided in finite time, and requirements to visit a region infinitely often, such as~$\mathsf G\mathsf F\pi_1$, are satisfied by no trajectory. If~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$, trajectories may visit regions infinitely often, and the method of this paper, which certifies only convergent trajectories, gives an inner approximation of the solution of \cref{prob:synthesis} (\cref{rem:unstable}), empty for such requirements.}
+
+\noindent\jnew{For the same reason, we need no terminal observation. \Cref{def:embedding-ts} generalises~\cite[Definition~3.1]{gol2014finite}, where switching is arbitrary and an observation~$\pi_D$ marks a terminal set that trajectories never leave, which lets co-safe formulas~\cite{kupferman2001model}, decided on finite prefixes, express requirements on the whole trajectory, as~$\neg\pi_2\,\mathsf U\,\pi_D$ expresses~$\mathsf G\neg\pi_2$. Without this observation, the history carries no information under arbitrary switching, since $\{((x,w),x)\mid x\in\mathbb R^n,\ w\in\langle M\rangle^*\}$ is a bisimulation relation between~$\mathcal T(\langle M\rangle^*)$ and that embedding transition system without its terminal set, taken on~$\mathbb R^n$, whose state is~$x$ alone. Here every formula is decided on a finite prefix of the trajectories that the method certifies, and terminal sets are internal to the construction~\eqref{Eq:DefnLiftedTerminalSet}. \Cref{rem:gol} shows that the formulas of~\cite{gol2014finite,ACDGJR:27} remain covered.}
+\begin{example}[\jnew{Running example}]\label{ex:running}
+\jnew{The running example is the system of~\cite[Example~3.1]{gol2014finite},
+\begin{equation} \label{Eq:RunningExample}
+A_1 = \begin{bmatrix}
+-0.65 & 0.32 \\ -0.42 & -0.92
+\end{bmatrix} ~ \text{ and } ~ A_2 = \begin{bmatrix}
+0.65 & 0.32 \\ -0.42 & -0.92
+\end{bmatrix},
+\end{equation}
+with its three regions (\cref{fig:running-sets}), under the constraint~$\mathcal L_c=\mathcal L(\mathcal G_c)$ that mode~$1$ is never applied twice in a row, for the graph~$\mathcal G_c$ of \cref{Fig:ConstraintGraph}, whose node~$a$ records that mode~$1$ has just been applied. The specification is that of~\cite[eq.~(17)]{gol2014finite}, written without its terminal observation,
+\begin{equation} \label{Eq:SpecRunningExample}
+\varphi ~:=~ \mathsf G\neg\pi_2 \wedge \mathsf F \pi_1 \wedge \mathsf G(\pi_3 \rightarrow \mathsf X\neg \pi_1),
+\end{equation}
+which requires trajectories never to visit~$R_2$, to reach~$R_1$, and never to visit~$R_1$ right after~$R_3$. The system is asymptotically stable under arbitrary switching~\cite{gol2014finite}, hence over~$\mathcal L_c$, and its stability does not rely on the constraint.}
+\end{example}
+\section{\jnew{The Augmented System}} \label{sec:graph_augmented_TS}
+
+\jnew{The augmented system extends} the embedding transition system with the finite memory encoded by \jnew{a} graph \jnew{carrying a GLF. It is defined from~$\mathcal A$, the graph with its initial nodes, the GLF,~$\mathcal X$ and the regions, and \cref{thm:relations} relates it to the switched system.}
+
+\subsection{\jnew{Definition and terminal states}}\label{sec:augmented}
+
+\noindent\jnew{Let~$\mathcal G=(S,E)$ be a labelled graph with a nonempty set of initial nodes~$S_0\subseteq S$, and let~$\{V_s\}_{s\in S}\in\mathrm{GLF}(\mathcal G,\mathcal A)$ have contraction rate~$\gamma$. For~$\tau>0$, let $\mathcal P^a_\tau:=\bigcup_{s\in S}\mathcal P^{(s)}_\tau\times\{s\}$, with the sublevel sets~\eqref{eq:sublevel_sets}. We fix} an outer level~$\tau_{\mathcal X}>0$ such that $\mathcal X\subseteq\mathcal P_{\tau_{\mathcal X}}^{(s)}$ for all~$s\in S$\jnew{, which exists since~$\mathcal X$ is compact and every~$V_s$ is continuous. The construction works on the \emph{augmented working set}~$\mathcal X^a:=\mathcal P^a_{\tau_{\mathcal X}}$, and we also use the \emph{working sets}}
+    \begin{equation}\label{eq:working-sets}
+    \mathcal X_1 ~:=~ \bigcap_{s\in S}\mathcal P^{(s)}_{\tau_{\mathcal X}} ~\text{ and }~ \mathcal X_2 ~:=~ \bigcup_{s\in S}\mathcal P^{(s)}_{\tau_{\mathcal X}}\jnew{,}
+    \end{equation}
+\jnew{so that~$x\in\mathcal X_1$ if and only if~$(x,s)\in\mathcal X^a$ for every~$s\in S$, and~$\mathcal X_2$ is the projection of~$\mathcal X^a$ onto~$\mathbb R^n$. By the choice of~$\tau_{\mathcal X}$, $\mathcal X\subseteq\mathcal X_1\subseteq\mathcal X_2$. The Lyapunov inequalities carry over to the augmented sublevel sets.}
+
+\begin{lemma}[Augmented \jnew{sublevel sets}]
+\label{lem:augmented-sublevel}
+    \jnew{For every~$\tau>0$, if~$(x,s)\in\mathcal P^a_\tau$ and~$(s,m,d)\in E$, then $(A_mx,d)\in\mathcal P^a_{\gamma\tau}\subseteq\mathcal P^a_\tau$.}
+\end{lemma}
+
+\begin{proof}
+    \jnew{Since~$x\in\mathcal P_\tau^{(s)}$, the inclusion~\eqref{eq:sublevel-propagation} gives $A_mx\in\mathcal P_{\gamma\tau}^{(d)}$, and $\mathcal P_{\gamma\tau}^{(d)}\subseteq\mathcal P_\tau^{(d)}$ since~$\gamma<1$.}
+\end{proof}
+
+\noindent\jnew{For every~$\tau>0$, each edge~$(s,m,d)$ thus maps the states of~$\mathcal P^a_\tau$ at node~$s$ into~$\mathcal P^a_\tau$, through~$(x,s)\mapsto(A_mx,d)$. We say that~$\mathcal P^a_\tau$ is \emph{forward invariant along the edges} of~$\mathcal G$, and so is~$\mathcal X^a$.}
+
+\begin{definition}[Augmented embedding transition system] \label{def:lifted-embedding-ts}
+    The \emph{augmented embedding transition system associated with~$(\mathcal G,\jnew{S_0})$} \jnew{and the GLF} is
+    \[
+        \mathcal T^a ~:=~ (\jnew{\mathcal X^a},\langle M\rangle,\jnew{\to_a},\jnew{\mathcal X^a_0},\Pi,h^a),
+    \]
+    where~\jnew{$\mathcal X^a_0:=\mathcal X^a\cap(\mathbb R^n\times S_0)$,}
+    \[
+        (x,s)\xrightarrow{m}_a (x',d) ~\iff~ \left[ x'=A_mx ~\wedge~ (s,m,d)\in E \right],
+    \]
+    and~\jnew{$h^a(x,s):=h(x)$}. \jnew{We call~$\mathcal T^a$ the \emph{augmented system} for short.}
+\end{definition}
+
+\noindent The graph-node component records the active Lyapunov piece associated with a trajectory.
+
+We select a \jnew{\emph{terminal level}~$\Gamma\in(0,\tau_{\mathcal X}]$} such that~$\mathcal P_\Gamma^{(s)}\cap R_i=\emptyset$ for all~$s\in S$ and~$i\in I$\jnew{, which exists by \cref{ass:regions}, since the sublevel sets of the pieces shrink to the origin as their level decreases}. The \emph{augmented terminal set} associated with~$\Gamma$ is defined as
+    \begin{equation} \label{Eq:DefnLiftedTerminalSet}
+    \jnew{\mathcal D^a ~:=~ \mathcal P^a_\Gamma ~=~ \bigcup_{s\in S} \mathcal P_\Gamma^{(s)} \times\{s\}}.
+    \end{equation}
+\jnew{By the choice of~$\Gamma$, every state of~$\mathcal D^a$ is observed~$\pi_\emptyset$, and~$\mathcal D^a$ is forward invariant along the edges. We call these states \emph{terminal}.}
+
+\begin{lemma}[\jnew{Reaching the terminal states}]\label{lem:terminal}
+\jnew{Let~$k\in\mathbb N$ be such that~$\gamma^k\tau_{\mathcal X}\le\Gamma$. Along every trajectory $(x_0,s_0)\xrightarrow{m_0}_a(x_1,s_1)\xrightarrow{m_1}_a\cdots$ of~$\mathcal T^a$,~$(x_j,s_j)\in\mathcal D^a$ and~$h^a(x_j,s_j)=\pi_\emptyset$ for every~$j\ge k$.}
+\end{lemma}
+
+\begin{proof}
+\jnew{Since~$(x_0,s_0)\in\mathcal X^a=\mathcal P^a_{\tau_{\mathcal X}}$, \cref{lem:augmented-sublevel} gives~$(x_j,s_j)\in\mathcal P^a_{\gamma^j\tau_{\mathcal X}}$, which is contained in~$\mathcal P^a_\Gamma=\mathcal D^a$ for~$j\ge k$, whose states are observed~$\pi_\emptyset$.}
+\end{proof}
+
+\noindent\jnew{Every behaviour of~$\mathcal T^a$ thus has the form~$u\pi_\emptyset^\omega$ with~$|u|\le k$, as in~\cite[Definition~3.1]{gol2014finite}, where trajectories end in an absorbing terminal set. The computation of~\eqref{eq:winning-sets} uses this form to decide every LTL formula on the quotient.}
+
+\subsection{\jnew{Relations with the switched system}}\label{sec:relations}
+
+\noindent\jnew{The problems are posed for each initial state, and so are the relations below. For~$x\in\mathcal X$, every~$(x,s)$ lies in~$\mathcal X^a$, since~$\mathcal X\subseteq\mathcal X_1$, and we write $B(\mathcal T^a,x):=\bigcup_{s\in S_0}B(\mathcal T^a,(x,s))$ for the behaviours of~$\mathcal T^a$ from~$x$, as~$B(\mathcal T(\mathcal L),x)$ denotes those of~$\mathcal T(\mathcal L)$. Let~$\widehat{\mathcal T}^c$ and~$\widehat{\mathcal T}^a$ denote~$\mathcal T^c$ and~$\mathcal T^a$ with their initial states restricted to those whose continuous component lies in~$\mathcal X$, and let~$\mathcal R$ relate every~$(x,s)\in\mathcal X^a$ to every~$(x,w)$ such that~$w$ labels a path of~$\mathcal G$ from~$S_0$ to~$s$.}
+
+\begin{theorem}[\jnew{Relations between~$\mathcal T^c$ and}~$\mathcal T^a$]\label{thm:relations}
+\jnew{Let~$x_0\in\mathcal X$. Then $B(\mathcal T^a,x_0)=B(\mathcal T(\mathcal L(\mathcal G,S_0)),x_0)$, and the following holds.}
+    \begin{enumerate}
+        \item[(a)] \jnew{If $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L_c$, then $B(\mathcal T^a,x_0)\subseteq B(\mathcal T^c,x_0)$ and $\mathcal T^a\preceq_S^{\mathcal R}\mathcal T^c$.}
+        \item[(b)] \jnew{If $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$, then $B(\mathcal T^c,x_0)\subseteq B(\mathcal T^a,x_0)$.}
+        \item[(c)] \jnew{If $\mathcal L(\mathcal G,S_0)=\mathcal L_c$, then $B(\mathcal T^c,x_0)=B(\mathcal T^a,x_0)$. If moreover every node reached from~$S_0$ by a word~$w$ has an outgoing edge labelled~$m$ for every~$m$ with~$wm\in\mathcal L_c$, then~$\mathcal R$ is a bisimulation relation between~$\widehat{\mathcal T}^a$ and~$\widehat{\mathcal T}^c$.}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \jnew{By \cref{lem:konig}, the switching signals admissible for~$\mathcal L(\mathcal G,S_0)$ are the labels of the infinite paths of~$\mathcal G$ from~$S_0$. Along such a path from~$s_0\in S_0$, labelled by~$\sigma$,~$\mathcal T^a$ has a trajectory from~$(x_0,s_0)$, since~$\mathcal X^a$ is forward invariant along the edges, and its behaviour is~$h(x(\cdot;x_0,\sigma))$, since~$h^a(x,s)=h(x)$. Conversely, every trajectory of~$\mathcal T^a$ from~$(x_0,s_0)$ follows such a path, which gives the identity. If~$\mathcal L\subseteq\mathcal L'$ are languages, every switching signal admissible for~$\mathcal L$ is admissible for~$\mathcal L'$, so that $B(\mathcal T(\mathcal L),x_0)\subseteq B(\mathcal T(\mathcal L'),x_0)$, and the identity gives the inclusions and the equality of~(a) to~(c).}
+
+    The observation maps of \jnew{$\mathcal T^c$} and~$\mathcal T^a$ both read the region containing~$x$. \jnew{(a) Every initial state~$(x,s)$ of~$\mathcal T^a$ is related to the initial state~$(x,\epsilon)$ of~$\mathcal T^c$, since~$\epsilon$ labels the empty path at~$s\in S_0$. If~$((x,s),(x,w))\in\mathcal R$ and~$(x,s)\xrightarrow{m}_a(A_mx,d)$, then~$wm$ labels a path from~$S_0$ to~$d$, so that $wm\in\mathcal L(\mathcal G,S_0)\subseteq\mathcal L_c$, and $(x,w)\xrightarrow{m}_{\mathcal L_c}(A_mx,wm)$ with $((A_mx,d),(A_mx,wm))\in\mathcal R$. Hence~$\mathcal R$ is a simulation relation, from~$\widehat{\mathcal T}^a$ to~$\widehat{\mathcal T}^c$ as well. (c) Under the additional condition, let~$((x,s),(x,w))\in\mathcal R$ and $(x,w)\xrightarrow{m}_{\mathcal L_c}(A_mx,wm)$. Then~$wm\in\mathcal L_c$, and the node~$s$, reached from~$S_0$ by~$w$, has an edge~$(s,m,d)\in E$, so that~$(x,s)\xrightarrow{m}_a(A_mx,d)$ with $((A_mx,d),(A_mx,wm))\in\mathcal R$. Every initial state~$(x,\epsilon)$ of~$\widehat{\mathcal T}^c$ is related to~$(x,s)$ for every~$s\in S_0$, which is initial in~$\widehat{\mathcal T}^a$ since~$x\in\mathcal X\subseteq\mathcal X_1$. Hence~$\mathcal R^{-1}$ is a simulation relation as well.}
+\end{proof}
+
+\noindent\jnew{Since the proof uses the GLF only to keep the paths in~$\mathcal X^a$, \cref{thm:relations} holds whether or not~$\mathcal A$ is stable over~$\mathcal L_c$. Its behavioural claims are what \cref{prob:synthesis,prob:verification} need, and the augmented system solves them for the language of the graph in place of~$\mathcal L_c$. The simulation relation of~(a) makes the controller of \cref{prop:exact} admissible, and \cref{cor:plant-bisimulation} carries the theorem to the quotient.}
+\begin{figure*}[t]
+    \jnewfloat
+    \centering
+    \begin{subfigure}[b]{0.31\textwidth}
+        \centering
+        \resizebox{\linewidth}{!}{\input{Tikz/running_sets}}
+        \caption{}
+        \label{fig:running-sets}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/running_quotient_3d.png}
+        \caption{}
+        \label{fig:running-quotient}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/running_won_3d.png}
+        \caption{}
+        \label{fig:running-won}
+    \end{subfigure}
+    \caption{\jnew{The running example. (a) Sets of \cref{ex:running-augmented}: the regions, the sublevel sets at the outer level~$\tau_{\mathcal X}$ of the pieces of the nodes~$a$ (dashed) and~$b$ (solid), whose intersection is the working set~$\mathcal X=\mathcal X_1$ (black) and whose union is~$\mathcal X_2$, and their sublevel sets at the terminal level~$\Gamma$ (red). (b) Quotient of \cref{ex:running-quotient}, with~$\ERunCells$ cells, one layer per node of~$\mathcal G_c$, each colour being one cell. (c) Cells of~$W^\exists$ (green) and the others (red), with the synthesised trajectory from~$x_0$ (white dot), which moves to the layer of~$a$ when mode~$1$ is applied. The set~$\mathcal X^\exists(\mathcal L_c)$ is read on the layer of~$b$ (\cref{prop:exact,ex:running-solution}).}}
+    \label{fig:running}
+\end{figure*}
+
+\begin{example}[\jnew{Running example, continued}]\label{ex:running-augmented}
+\jnew{On~$\mathcal G_c$, the LP of \cref{cor:generalized-pclf} with a template of seven cones per node gives a polyhedral GLF with contraction rate~$\ERunRateGc$. We take for~$\tau_{\mathcal X}$ the smallest level whose sublevel sets contain every region,~$\mathcal X:=\mathcal X_1$ (\cref{fig:running-sets}), and~$S_0=\{b\}$, for which~$\mathcal L(\mathcal G_c,\{b\})=\mathcal L_c$. Since~$\mathcal G_c$ is deterministic and~$S_0$ is a singleton, \cref{thm:relations}(c) makes~$\mathcal R$ a bisimulation relation between~$\widehat{\mathcal T}^a$ and~$\widehat{\mathcal T}^c$, and the node of~$\mathcal G_c$ replaces the switching history of~$\mathcal T^c$.}
+\end{example}
+\section{Finite Bisimulation Construction}
+\label{sec:bisimulation_construction}
+
+We now \jnew{construct} a finite bisimulation \jnew{of} the augmented system, extending the slice refinement procedure of~\cite[Algorithm~2]{gol2014finite} to \jnew{graphs. The algorithm and its correctness hold for any GLF, and its steps are exact computations when the GLF is polyhedral (\cref{sec:polyhedral}).}
+
+The contraction rate of the \jnew{GLF} induces nested node-dependent sublevel sets, from which \jnew{we now define} a finite slice decomposition of~\jnew{$\mathcal X^a$}\jnew{, whose innermost slices form the terminal states~$\mathcal D^a$}. The slices are intersected with the regions to obtain an initial observation-preserving partition, which is then refined from the innermost slice outward using pre-image computations to distinguish states according to their successor behaviour.~\cref{alg:pclf-bisimulation} summarises the procedure, whose components and correctness are developed in the following subsections.
+
+\subsection{Slice decomposition}
+
+Starting from \jnew{the} outer level \jnew{$\tau_{\mathcal X}$ of \cref{sec:augmented}}, we repeatedly contract the sublevel sets by~$\gamma$ until they are disjoint from all regions. Formally, define
+\begin{equation}\label{eq:N}
+    N ~:=~ \min \left\{ k\in\mathbb N_{>0} \;\middle|\; \mathcal P_{\gamma^k\tau_{\mathcal X}}^{(s)} \cap R_i = \emptyset, \: \forall s\in S,\ \forall i\in I \right\},
+\end{equation}
+and \jnew{take the level} $\Gamma = \gamma^N\tau_{\mathcal X}$ \jnew{in~\eqref{Eq:DefnLiftedTerminalSet}}. By construction,~$\Gamma$ is the largest level of the form~$\gamma^k\tau_{\mathcal X}$\jnew{, with~$k\ge1$, whose sublevel sets meet no region, and~\eqref{Eq:DefnLiftedTerminalSet} and \cref{lem:terminal} hold for every such level}.
+
+For~$i=0,\ldots,N$, define the sequence of levels $\tau_i:=\gamma^{N-i}\tau_{\mathcal X}$\jnew{, so} that~$\tau_0=\Gamma$,~$\tau_N=\tau_{\mathcal X}$, and~$\tau_{i-1}=\gamma\tau_i$ \jnew{for~$i=1,\dots,N$}. The \emph{slice decomposition} associated with node~$s$ is
+\[
+    \forall i=1,\dots,N: ~ \mathcal S_i^{(s)} ~:=~ \jnew{\mathcal P_{\tau_i}^{(s)} \setminus \mathcal P_{\tau_{i-1}}^{(s)}},
+\]
+with $\mathcal S_0^{(s)}:=\jnew{\mathcal P_{\tau_0}^{(s)}}$. For each fixed node~$s \in S$, the sets $\mathcal S_0^{(s)},\ldots,\mathcal S_N^{(s)}$ form a finite partition of~\jnew{$\mathcal P^{(s)}_{\tau_{\mathcal X}}$}. The following contractive property underlies the \jnew{construction}.
+
+\begin{lemma}[Strict decrease of the slice index]
+\label{lem:slice-decrease}
+    For every edge~$(s,m,d)\in E$ and every~$i=1,\dots,N$, \jnew{$A_m\mathcal S_i^{(s)}\subseteq A_m\mathcal P_{\tau_i}^{(s)}\subseteq\mathcal P_{\tau_{i-1}}^{(d)}=\bigcup_{j=0}^{i-1}\mathcal S_j^{(d)}$}.
+\end{lemma}
+
+\begin{proof}
+    \jnew{The first inclusion holds since~$\mathcal S_i^{(s)}\subseteq\mathcal P_{\tau_i}^{(s)}$, the second is~\eqref{eq:sublevel-propagation} with~$\tau=\tau_i$, since~$\gamma\tau_i=\tau_{i-1}$, and the identity holds since the slices~$\mathcal S_0^{(d)},\dots,\mathcal S_{i-1}^{(d)}$ partition~$\mathcal P_{\tau_{i-1}}^{(d)}$.}
+\end{proof}
+
+\subsection{Partition refinement}
+
+The refinement starts from a partition preserving observations and the slice decomposition. Let $\jnew{P_R}:=\{R_i\}_{i\in I}\cup\bigl\{\jnew{\mathbb R^n}\setminus\textstyle\bigcup_{i\in I}R_i\bigr\}$ and, for each node~$s\in S$,
+\[
+    P_0^{(s)} := \left\{ \jnew{R}\cap\mathcal S_i^{(s)} \;\middle|\; \jnew{R}\in \jnew{P_R},\ i=0,\ldots,N,\ \jnew{R}\cap\mathcal S_i^{(s)}\neq\emptyset \right\}.
+\]
+The augmented partition $P_0^a:=\bigcup_{s\in S}\{C\times\{s\}\mid C\in P_0^{(s)}\}$ is a finite partition of~\jnew{$\mathcal X^a$} whose elements are observation preserving and contained in a single slice of a single node. Since~$\mathcal P^{(s)}_\Gamma$ meets no region, slice~$0$ of every node is the single cell $\mathcal S^{(s)}_0\times\{s\}\subseteq\mathcal D^a$\jnew{, of terminal states}.
+
+Starting from the initial partition, the algorithm incrementally constructs a quotient transition system
+\[
+    \mathcal Q=(Q,\langle M\rangle,\to_Q,Q_0,\Pi,h_Q),
+\]
+whose states are the cells of the current partition of~\jnew{$\mathcal X^a$}, with \jnew{$Q_0$ the cells at the nodes of~$S_0$} and~$h_Q$ assigning to each cell the common observation of its states. For each quotient state~$q\in Q$, let~$\mathrm{conc}(q)\subseteq\jnew{\mathcal X^a}$ denote its \emph{concretisation}. Since every cell belongs to a single graph node and a single slice,
+\begin{equation}\label{eq:conc}
+    \mathrm{conc}(q) ~=~ \mathrm{cont}(q)\times\{\mathrm{node}(q)\} ~\subseteq~ \mathcal S^{(\mathrm{node}(q))}_{\mathrm{slice}(q)}\times\{\mathrm{node}(q)\},
+\end{equation}
+where $\mathrm{cont}(q)\subseteq\jnew{\mathcal X_2}$ is its \emph{continuous projection},~$\mathrm{node}(q)\in S$ its \emph{graph node}, and $\mathrm{slice}(q)\in\{0,\dots,N\}$ its \emph{slice index}.
+
+Given an edge~$(s,m,d)\in E$ and a quotient state~$q$ with~$\mathrm{node}(q)=d$, \jnew{a state~$(x,s)\in\mathcal X^a$ reaches~$q$ through this edge if and only if~$x\in\mathrm{Pre}_m(\mathrm{cont}(q))$, where $\mathrm{Pre}_m(\mathcal Y):=\{x\in\mathbb R^n\mid A_mx\in\mathcal Y\}$ is the pre-image of a set~$\mathcal Y$ under mode~$m$}.
+
+\begin{algorithm}[t!]
+     \caption{\textsc{Refine}}
+     \label{alg:refine-edge}
+     \begin{algorithmic}[1]
+     \REQUIRE An augmented partition~$P^a$, a quotient transition system~$\mathcal Q$, an edge~$(s,m,d)\in E$, and a target quotient state~$q$ with~$\mathrm{node}(q)=d$.
+     \ENSURE A refined augmented partition and an updated quotient.
+
+     \STATE Compute~$\mathrm{Pre}_m(\mathrm{cont}(q))$.
+
+     \FOR{each quotient state~$q'$ with~$\mathrm{node}(q')=s$, $\mathrm{slice}(q')>\mathrm{slice}(q)$ and $\mathrm{cont}(q')\cap\jnew{\mathrm{Pre}_m(\mathrm{cont}(q))}\neq\emptyset$}
+
+         \STATE Define~$q'_1$ and~$q'_2$ by $\mathrm{node}(q'_1) = \mathrm{node}(q'_2) = s$ and
+         \begin{subequations}\label{Eq:RefineQuotientStates}
+         \begin{align}
+         \mathrm{cont}(q'_1) ~=~ \mathrm{cont}(q')    \cap \jnew{\mathrm{Pre}_m(\mathrm{cont}(q))}, & \text{ and } \\
+         \mathrm{cont}(q'_2) ~=~ \mathrm{cont}(q') \setminus \jnew{\mathrm{Pre}_m(\mathrm{cont}(q))}, &
+         \end{align}
+         \end{subequations}
+
+         \STATE Replace~$q'$ in~$\mathcal Q$, and~$\mathrm{conc}(q')$ in~$P^a$, by the nonempty states among~$q'_1$,~$q'_2$ and their augmented cells.
+
+         \STATE Give every nonempty replacement state the outgoing transitions of~$q'$.
+
+         \STATE Add the transition~$ q'_1 \xrightarrow{m} q $ whenever~$q'_1$ is nonempty.
+
+     \ENDFOR
+
+     \RETURN the refined partition and updated quotient.
+\end{algorithmic}
+\end{algorithm}
+
+\cref{alg:refine-edge} refines the current partition by splitting each source cell according to this pre-image. States that reach~$q$ are separated from those that do not, \jnew{and} every resulting \jnew{cell} is homogeneous with respect to the transition~$(s,m,d)$. Only cells in slices above that of~$q$ are considered: by~\cref{lem:slice-decrease} no cell in a lower or equal slice reaches~$q$, except the slice-$0$ cells, which map into each other and whose transitions line~4 of~\cref{alg:pclf-bisimulation} adds. The outgoing transitions of~$q'$ were added for targets in lower slices against which~$q'$ had already been split, so they hold for every state of~$q'$ and both halves inherit them. \jnew{The state}~$q'$ has no incoming transition yet, since its sources lie in higher slices not processed so far. The complete \jnew{construction} is summarised in~\cref{alg:pclf-bisimulation}.
+
+ \begin{algorithm}[t!]
+     \caption{\jnew{Finite bisimulation construction on a graph}}
+     \label{alg:pclf-bisimulation}
+     \begin{algorithmic}[1]
+     \REQUIRE \jnew{The family~$\mathcal A$, a GLF~$\{V_s\}_{s\in S}$ on a labelled graph~$\mathcal G=(S,E)$ with initial nodes~$S_0$,} with contraction rate~$\gamma\in(0,1)$, the \jnew{compact} set~$\mathcal X$, and regions~$\{R_i\}_{i\in I}$.
+     \ENSURE A finite bisimulation quotient of~$\mathcal T^a$.
+
+     \STATE Construct~$\tau_{\mathcal X}$,~$\mathcal D^a$ and the slices~$\{\mathcal S_i^{(s)}\}_{i=0}^N$.
+
+     \STATE Construct the initial augmented partition~$P_0^a$.
+
+     \STATE Initialise~$\mathcal Q_0$ with one quotient state for each cell of~$P_0^a$.
+
+     \STATE For each edge~$(s,m,d)\in E$, add the terminal transition $\mathcal S_0^{(s)}\times\{s\}\xrightarrow{m}\mathcal S_0^{(d)}\times\{d\}$.
+
+     \FOR{$i=0,\dots,N-1$}
+
+         \STATE Set~$P_{i+1}^a=P_i^a$ and
+         $\mathcal Q_{i+1}=\mathcal Q_i$.
+
+         \FOR{each edge~$(s,m,d)\in E$ and each quotient state~$q$ with~$\mathrm{node}(q)=d$ and~$\mathrm{slice}(q)=i$}
+             \STATE $(P_{i+1}^a,\mathcal Q_{i+1}) = \textsc{Refine}(P_{i+1}^a,\mathcal Q_{i+1},(s,m,d),q).$
+         \ENDFOR
+     \ENDFOR
+
+     \RETURN~$\mathcal Q_N$ and~$P_N^a$.
+ \end{algorithmic}
+ \end{algorithm}
+
+The algorithm processes the slices from the innermost to the outermost. By~\cref{lem:slice-decrease}, every transition from a slice~$\mathcal S_i^{(s)}$ reaches a lower-index slice. Consequently, when processing slice~$i$, all successor cells have already been constructed and refined. The algorithm therefore computes their pre-images and splits the source partition until all \jnew{cells} are homogeneous with respect to their observable successor behaviour.
+
+\subsection{\jnew{Correctness, termination and transfer}}
+
+We first establish the correctness of the refinement step before the termination of the \jnew{construction and its transfer to the switched system}.
+
+\begin{lemma}[Correctness of Refine] \label{lem:refine-validity}
+
+    Let~$q$ be a quotient state \jnew{with}~$\mathrm{node}(q)=d$, and let~$(s,m,d)\in E$. After applying \textsc{Refine} (Algorithm~\ref{alg:refine-edge}) with target state~$q$, every resulting quotient state~$q'$ \jnew{with}~$\mathrm{node}(q')=s$ \jnew{satisfies $\mathrm{cont}(q')\subseteq\mathrm{Pre}_m(\mathrm{cont}(q))$ or $\mathrm{cont}(q')\cap\mathrm{Pre}_m(\mathrm{cont}(q))=\emptyset$}.
+\end{lemma}
+
+\begin{proof}
+    Each quotient state at node~$s$ in a slice above that of~$q$ is split~\eqref{Eq:RefineQuotientStates} according to \jnew{whether the continuous component of its states lies in~$\mathrm{Pre}_m(\mathrm{cont}(q))$, that is, whether they reach~$q$ through~$(s,m,d)$}. The remaining states at node~$s$ are not split: by~\cref{lem:slice-decrease} none of their states reaches~$q$, except the slice-$0$ cell when~$\mathrm{slice}(q)=0$, all of whose states do by Lemma~\ref{lem:augmented-sublevel}, with the transition added at line~4 of~\cref{alg:pclf-bisimulation}.
+\end{proof}
+
+\noindent For~$i=0,\dots,N$, let~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_i}}$} be the restriction of~$\mathcal T^a$ to \jnew{$\mathcal P^a_{\tau_i}$}, and let $P_i^a|_{\jnew{\mathcal P^a_{\tau_i}}}:=\{C\in P_i^a\mid C\subseteq\jnew{\mathcal P^a_{\tau_i}}\}$, where~$P_i^a$ is the partition of Algorithm~\ref{alg:pclf-bisimulation} after iterations~$0,\dots,i-1$, with~$P_0^a$ the initial partition.
+
+\begin{lemma}[Slice-wise bisimulation]
+\label{lem:slice-wise-bisimulation}
+    For every~$i=0,\dots,N$, the partition~$P_i^{a}|_{\jnew{\mathcal P^a_{\tau_i}}}$ induces a bisimulation relation on~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_i}}$}.
+\end{lemma}
+\begin{proof}
+    The proof is by induction on~$i$. For~$i=0$,~$\jnew{\mathcal P^a_{\tau_0}}=\mathcal D^{a}$, whose cells are the slice-$0$ cells~$\mathcal S_0^{(s)}\times\{s\}$,~$s\in S$, all observed~\jnew{$\pi_\emptyset$}. For every edge~$(s,m,d)\in E$, the~$m$-successors of~$\mathcal S_0^{(s)}\times\{s\}$ lie in~$\mathcal S_0^{(d)}\times\{d\}$ by Lemma~\ref{lem:augmented-sublevel}, which is the transition added at line~4\jnew{. Hence} the partition induces a bisimulation on~\jnew{$\mathcal T^a|_{\mathcal D^a}$}.
+
+    Assume the claim holds for~$i-1$. A cell of slice~$j$ is split only as a source, during iterations~$0,\dots,j-1$, so the cells of~$\jnew{\mathcal P^a_{\tau_{i-1}}}$ are final after iteration~$i-2$ and untouched afterwards: the induction hypothesis applies to them unchanged, and for every node~$d$ they partition~\jnew{$\mathcal P_{\tau_{i-1}}^{(d)}$}. By~\cref{lem:slice-decrease},~$A_m$ maps every cell of slice~$i$ at node~$s$ into~\jnew{$\mathcal P_{\tau_{i-1}}^{(d)}$} for each edge~$(s,m,d)$, and during iteration~$j\le i-1$,~\cref{alg:pclf-bisimulation} splits it against the pre-images of all final cells of slice~$j$ at~$d$. By~\cref{lem:refine-validity}, \jnew{the successors along each edge of the points of a final cell of slice~$i$ therefore lie in a single cell of~$\mathcal P^a_{\tau_{i-1}}$}. With observation preservation, this is a bisimulation on~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_i}}$}.
+\end{proof}
+
+\begin{theorem}[Finite augmented bisimulation] \label{thm:bisimulation-construction}
+    \cref{alg:pclf-bisimulation} terminates after finitely many \jnew{set operations} and returns \jnew{$\mathcal Q_N=\mathcal T^a/_\sim$, the quotient of~$\mathcal T^a$ by a bisimulation relation~$\sim$ with finitely many classes}.
+\end{theorem}
+\begin{proof}
+    The algorithm performs finitely many refinements, each replacing one cell by at most two sets, so it terminates with a partition of finitely many cells.
+     \cref{lem:slice-wise-bisimulation} with~$i=N$ gives a bisimulation relation on~\jnew{$\mathcal T^a|_{\mathcal P^a_{\tau_N}}$, which is~$\mathcal T^a$, since~$\tau_N=\tau_{\mathcal X}$ gives~$\mathcal P^a_{\tau_N}=\mathcal X^a$}. The final partition therefore induces a bisimulation relation~$\sim$ on~$\mathcal T^a$ with finitely many classes. The transitions of~$\mathcal Q_N$, added at line~4 of~\cref{alg:pclf-bisimulation} and line~6 of~\cref{alg:refine-edge}, are exactly those of~\cref{def:quotient}, so $\mathcal Q_N=\mathcal T^a/_{\sim}$ and~$\mathcal T^a\cong_S\mathcal Q_N$ by~\cref{prop:quotient-bisimulation}.
+\end{proof}
+
+\noindent\jnew{We write~$\mathcal Q:=\mathcal Q_N$ for the returned quotient. With \cref{thm:relations}, it is related to the switched system itself.}
+
+\begin{corollary}[\jnew{Finite bisimulation of the switched system}]\label{cor:plant-bisimulation}
+\jnew{Let~$\sim$ be the bisimulation relation of \cref{thm:bisimulation-construction}. For every~$(x,s)\in\mathcal X^a$, $B(\mathcal Q,[(x,s)]_\sim)=B(\mathcal T^a,(x,s))$. \Cref{thm:relations} thus holds with the behaviours of~$\mathcal Q$ from the cells~$[(x_0,s)]_\sim$,~$s\in S_0$, in place of~$B(\mathcal T^a,x_0)$. Moreover, if $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L_c$, then~$\mathcal Q\preceq_S\mathcal T^c$, and if $\mathcal L(\mathcal G,S_0)=\mathcal L_c$ and the additional condition of \cref{thm:relations}(c) holds, then~$\widehat{\mathcal T}^a/_\sim$ is a finite transition system bisimilar to~$\widehat{\mathcal T}^c$.}
+\end{corollary}
+
+\begin{proof}
+\jnew{By \cref{thm:bisimulation-construction}, the relation $\{((x,s),[(x,s)]_\sim)\mid (x,s)\in\mathcal X^a\}$ of \cref{prop:quotient-bisimulation} is a bisimulation relation between~$\mathcal T^a$ and~$\mathcal Q$, and \cref{prop:simulation-behaviour}, applied in both directions, gives the first claim. It remains a bisimulation relation between~$\widehat{\mathcal T}^a$ and~$\widehat{\mathcal T}^a/_\sim$, which differ from~$\mathcal T^a$ and~$\mathcal Q$ only by fewer initial states. Simulation and bisimulation relations compose, which gives the last two claims with \cref{thm:relations}(a) and~(c).}
+\end{proof}
+
+\begin{example}[\jnew{Running example, continued}]\label{ex:running-quotient}
+\jnew{Here,~\eqref{eq:N} gives~$N=\ERunN$, and \cref{alg:pclf-bisimulation} returns~$\ERunCells$ cells (\cref{fig:running-quotient}). \Cref{cor:plant-bisimulation} makes this finite quotient,~$\widehat{\mathcal T}^a/_\sim$, bisimilar to~$\widehat{\mathcal T}^c$ (\cref{ex:running-augmented}).}
+\end{example}
+
+\subsection{Implementation}\label{sec:polyhedral}
+
+\cref{alg:pclf-bisimulation} is presented in a simplified form for clarity. In practice, two optimisations reduce the computational cost without affecting the resulting quotient.
+
+First, the pre-image~\jnew{$\mathrm{Pre}_m(\mathrm{cont}(q))$ depends on the edge only through~$(m,d)$, and not on its source~$s$}. For edges sharing~$(m,d)$, the pre-image is \jnew{thus} computed once and reused across source nodes, \jnew{and} the refinement procedure can be organised around pairs~$(m,d)$ rather than individual graph edges.
+
+A second optimisation uses two facts: the states at a node partition it, so distinct~$q_1,q_2$ have disjoint continuous projections, and each~$A_m$ is a map, so their pre-images under~$A_m$ are disjoint as well. A source state that already has an~$m$-successor at node~$d$ therefore meets no other pre-image for the pair~$(m,d)$ and is skipped in the remaining refinements for that pair.
+
+\jnew{When the GLF is polyhedral (\cref{def:polyhedral}), its sublevel sets are polytopes, and \cref{alg:pclf-bisimulation}} manipulates these sets through unions, intersections, set differences, and pre-images, which may produce non-convex sets. We therefore work with \emph{semilinear sets}, \textit{i.e.}, finite unions of polyhedra. This class is closed under all required operations: differences are represented using standard polyhedral decompositions~\cite[Algorithm~2]{Baotic_2009}, and the pre-image under mode~$m$ \jnew{of a polyhedron~$\{x\mid Hx\le b\}$ is the polyhedron~$\{x\mid HA_mx\le b\}$}, and the pre-image of a semilinear set is the union of the pre-images of its polyhedra. \jnew{If the regions are semilinear as well, every set built by \cref{alg:pclf-bisimulation} is semilinear, and every step, emptiness tests included, reduces to linear programs, which are solved in exact arithmetic. Our implementation works in floating point and moves every cutting hyperplane inward by at most~$10^{-3}$, which makes the sets of \cref{prop:exact} slightly smaller than in exact arithmetic.} We define the \emph{complexity} of a semilinear set as the total number of facets of its constituent polyhedra\jnew{, and the cost of these operations grows with it. With other pieces, such as quadratic ones, the sets are semialgebraic, and the same operations are computable by quantifier elimination~\cite{BPR_2006}, at a much higher cost}.
+
+\subsection{\jnew{Size of the quotient}}\label{sec:complexity}
+
+\noindent\jnew{The quotient~$\mathcal Q$ has one state per cell of the final partition~$P_N^a$ of \cref{alg:pclf-bisimulation}, and these cells are characterised as follows.}
+
+\begin{lemma}[\jnew{Cells of the quotient}]\label{lem:cells}
+\jnew{Two states~$(x,s)$ and~$(x',s)$ of~$\mathcal X^a$ at the same node lie in the same cell of~$P_N^a$ if and only if they lie in the same cell of~$P_0^a$ and, for every edge~$(s,m,d)\in E$, the states~$(A_mx,d)$ and~$(A_mx',d)$ lie in the same cell of~$P_N^a$.}
+\end{lemma}
+
+\begin{proof}
+\jnew{Since the algorithm only refines, a cell of~$P_N^a$ lies in a single cell of~$P_0^a$. Let~$q$ be a cell of~$P_N^a$ at node~$s$, in slice~$i\ge1$, and let~$(s,m,d)\in E$. By \cref{lem:slice-decrease}, the successors of the states of~$q$ along this edge lie in~$\mathcal P^{(d)}_{\tau_{i-1}}$, which the final cells of slices~$0$ to~$i-1$ at~$d$ partition, and~$q$ was split against the pre-image of each of them, which was final when processed. By \cref{lem:refine-validity}, these successors therefore lie in a single cell. If~$q$ lies in slice~$0$, its successors lie in slice~$0$ at~$d$ by~\eqref{eq:sublevel-propagation}, which is a single cell, since it meets no region and the algorithm splits only cells of higher slices. This proves the direct implication. Conversely, \cref{alg:refine-edge} separates two states of a cell only when exactly one of them reaches its target~$q'$ through the edge, and~$q'$ is final when processed, so that two states that share their cell of~$P_0^a$ and, along every edge, the cell of their successors are never separated.}
+\end{proof}
+
+\begin{proposition}[\jnew{Number of cells, adapted from~\cite[Theorem~5.1]{gol2014finite}}]\label{prop:size}
+\jnew{Let~$r:=|P_R|$, let~$\Delta\ge1$ be the largest number of edges leaving a node of~$\mathcal G$, and, for~$i=0,\dots,N$, let~$p_i$ be the largest number of cells of~$P_N^a$ at one node~$s$ contained in~$\mathcal P^{(s)}_{\tau_i}\times\{s\}$. Then~$p_0=1$,
+\[
+    p_i ~\le~ (r+1)^{\sum_{j=0}^{i-1}\Delta^j},\qquad i=1,\dots,N,
+\]
+and~$\mathcal Q$ has at most~$|S|\,p_N$ states.}
+\end{proposition}
+
+\begin{proof}
+\jnew{The cell of slice~$0$ at a node is the only one in~$\mathcal P^{(s)}_{\tau_0}\times\{s\}$, so that~$p_0=1$. For~$i\ge1$, \cref{lem:cells} maps every cell of slice~$i$ at node~$s$ injectively to its cell of~$P_0^a$, among at most~$r$, and to the cells of its successors along the at most~$\Delta$ edges leaving~$s$, each among the at most~$p_{i-1}$ cells contained in~$\mathcal P^{(d)}_{\tau_{i-1}}\times\{d\}$ (\cref{lem:slice-decrease}). Hence slice~$i$ has at most~$r\,p_{i-1}^\Delta$ cells at each node, and $p_i\le p_{i-1}+r\,p_{i-1}^\Delta\le(r+1)\,p_{i-1}^\Delta$, since~$p_{i-1}\ge1$. Induction on~$i$ gives the bound, and~$\mathcal P^a_{\tau_N}=\mathcal X^a$ gives at most~$p_N$ cells per node.}
+\end{proof}
+
+\noindent\jnew{By \cref{lem:cells} and induction on the slices, every partition that refines~$P_0^a$ and sends, along every edge, all the states of a cell into a single cell refines~$P_N^a$, which is thus the coarsest such partition, as for a common Lyapunov function~\cite[Remark~5.1]{gol2014finite}. The bound of \cref{prop:size} is a worst case, doubly exponential in~$N$ when~$\Delta\ge2$. Like~\cite[Theorem~5.1]{gol2014finite}, it counts every combination of an initial cell and of successor cells without using the dynamics, and it is therefore conservative. For the running example, with~$r=\ERunBoundR$,~$\Delta=\ERunBoundDelta$ and~$N=\ERunN$, it allows~$\ERunBoundBase^{\ERunBoundExponent}>10^{\ERunBoundPowerOfTen}$ cells per node, whereas its quotient has~$\ERunCells$ cells in all (\cref{ex:running-quotient}).}
+
+\jnew{The contraction rate enters through~$N$, which grows like~$1/\log(1/\gamma)$ as~$\gamma\to1$, by~\eqref{eq:N}. Memory enters through the number of nodes and through~$\Delta$. A deterministic graph has~$\Delta\le M$, like~$\mathcal G_0$, for which \cref{prop:size} is~\cite[Theorem~5.1]{gol2014finite}, whereas a nondeterministic graph may have~$\Delta>M$. The number of facets of the pieces does not enter the bound, but it enters the complexity of the continuous projection of each cell, hence the cost of every operation (\cref{sec:polyhedral}).}
+\section{Synthesis and Verification} \label{sec:control_verif}
+
+By~\cref{thm:bisimulation-construction}, the finite quotient~$\mathcal Q$ returned by~\cref{alg:pclf-bisimulation} is bisimilar to~$\mathcal T^a$, and we now use it to solve~\jnew{\cref{prob:synthesis,prob:verification}}. A state~$x\in\mathcal X$ corresponds to the augmented states~$(x,s)$,~$s\in \jnew{S_0}$. \jnew{With the behaviours~$B(\mathcal T^a,x)$ from~$x$ of \cref{sec:relations}, the counterparts on~$\mathcal T^a$ of the sets of \cref{prob:synthesis,prob:verification} are}
+\begin{jnewblock}
+\begin{equation}\label{eq:augmented-sets}
+    \begin{aligned}
+    \mathcal X^\exists_{\mathcal G}&~:=~\{x\in\mathcal X\mid B(\mathcal T^a,x)\cap\varphi\neq\emptyset\},\\
+    \mathcal X^\forall_{\mathcal G}&~:=~\{x\in\mathcal X\mid B(\mathcal T^a,x)\subseteq\varphi\}.
+    \end{aligned}
+\end{equation}
+\end{jnewblock}
+\noindent\jnew{By \cref{thm:relations}, these sets are~$\mathcal X^\exists(\mathcal L(\mathcal G,S_0))$ and~$\mathcal X^\forall(\mathcal L(\mathcal G,S_0))$, the sets of \cref{prob:synthesis,prob:verification} for the language of the graph in place of~$\mathcal L_c$.} For synthesis, one behaviour from one augmented state suffices, whereas verification requires every behaviour from every augmented state, as~\jnew{\eqref{eq:augmented-sets}} makes precise. Both are decided on the finite~$\mathcal Q$ by the classical procedure of~\cite[Section~VI]{gol2014finite}, recalled below\jnew{, with one change that lets it decide every LTL formula. By \cref{lem:terminal} and \cref{thm:bisimulation-construction}, every behaviour of~$\mathcal Q$ has the form~$u\pi_\emptyset^\omega$, and it lies in~$\varphi$ if and only if~$u$ lies in~$L_\varphi:=\{u\mid u\pi_\emptyset^\omega\in\varphi\}$. A B\"{u}chi automaton for~$\varphi$~\cite{baier2008principles} accepts~$u\pi_\emptyset^\omega$ if and only if one of the states it can reach after reading~$u$ accepts~$\pi_\emptyset^\omega$, and a subset construction gives} a deterministic finite automaton over~$\Pi$ \jnew{that accepts~$L_\varphi$}. The sets to compute are
+\begin{equation}\label{eq:winning-sets}
+    \begin{aligned}
+    W^{\exists}&~:=~\{q\in Q\mid B(\mathcal Q,q)\cap\varphi\neq\emptyset\},\\
+    W^{\forall}&~:=~\{q\in Q\mid B(\mathcal Q,q)\subseteq\varphi\},
+    \end{aligned}
+\end{equation}
+obtained by a reachability fixed point on the product of~$\mathcal Q$ with this automaton\jnew{. The} outgoing transition, that is the mode \emph{and} the next node, is chosen by the controller for~$W^{\exists}$ and by an adversary for~$W^{\forall}$\jnew{, and the targets are the terminal cells, those of slice~$0$, with an accepting automaton state}. \jnew{\Cref{prop:exact} obtains the sets~$\mathcal X^\exists_{\mathcal G}$ and~$\mathcal X^\forall_{\mathcal G}$ of~\eqref{eq:augmented-sets} from~$\mathcal Q$, and \cref{thm:main} relates them to \cref{prob:synthesis,prob:verification}.}
+
+\begin{proposition}[\jnew{Sets and controller from the quotient}]\label{prop:exact}
+Let $W^{\exists},W^{\forall}\subseteq Q$ be as in~\eqref{eq:winning-sets} and $\mathrm{conc}(W):=\bigcup_{q\in W}\mathrm{conc}(q)$ with~$\mathrm{conc}$ as in~\eqref{eq:conc}. Then
+    \begin{align*}
+    \jnew{\mathcal X^{\exists}_{\mathcal G}}&~=~\bigcup_{s\in \jnew{S_0}} \, \{x\jnew{\in\mathcal X}\mid (x,s)\in\mathrm{conc}(W^{\exists})\},\\
+    \jnew{\mathcal X^{\forall}_{\mathcal G}}&~=~\bigcap_{s\in \jnew{S_0}} \, \{x\jnew{\in\mathcal X}\mid (x,s)\in\mathrm{conc}(W^{\forall})\}.
+\end{align*}
+Moreover, the fixed point for~$W^{\exists}$ returns a finite-memory switching controller \jnew{that generates, from every~$x_0\in\mathcal X^\exists_{\mathcal G}$, a switching signal~$\sigma$ admissible for~$\mathcal L(\mathcal G,S_0)$ with~$h(x(\cdot;x_0,\sigma))\in\varphi$}.
+\end{proposition}
+
+\begin{proof}
+    \jnew{By \cref{cor:plant-bisimulation}}, the behaviours from~$(x,s)$ in~$\mathcal T^a$ and from the \jnew{cell} containing it coincide. Hence $(x,s)\in\mathrm{conc}(W^{\exists})$ if and only if $B(\mathcal T^a,(x,s))\cap\varphi\neq\emptyset$, and $(x,s)\in\mathrm{conc}(W^{\forall})$ if and only if~\jnew{$B(\mathcal T^a,(x,s))\subseteq\varphi$}. The two identities then follow \jnew{from~\eqref{eq:augmented-sets}}, a union over \jnew{initial} nodes for~$\exists$ and an intersection for~$\forall$. The controller is read off the product\jnew{, and the modes it selects label a path of~$\mathcal G$ from~$S_0$, so that the resulting switching signal~$\sigma$ is admissible for~$\mathcal L(\mathcal G,S_0)$. Since~$h^a(x,s)=h(x)$, the behaviour that it enforces from~$x_0$ is~$h(x(\cdot;x_0,\sigma))$, which therefore lies in~$\varphi$}.
+\end{proof}
+
+\noindent\jnew{From~$x\in\mathcal X^\exists_{\mathcal G}$, the controller is} started from any~$s\jnew{\in S_0}$ with $(x,s)\in\mathrm{conc}(W^{\exists})$, \jnew{and} its memory is the automaton state and the graph node.
+
+\begin{theorem}[\jnew{Solution of \cref{prob:synthesis,prob:verification}}]\label{thm:main}
+\jnew{Let~$(\mathcal A,\mathcal L_c)$, the compact set~$\mathcal X$, the regions~$\{R_i\}_{i\in I}$ and~$\varphi$ be as in \cref{prob:synthesis,prob:verification}, and let~$\{V_s\}_{s\in S}$ be a GLF on a labelled graph~$\mathcal G$ with initial nodes~$S_0$. Then \cref{alg:pclf-bisimulation} terminates and returns a finite quotient~$\mathcal Q$, from which \cref{prop:exact} obtains~$\mathcal X^\exists_{\mathcal G}$ and~$\mathcal X^\forall_{\mathcal G}$, and the following holds.}
+\begin{jnewblock}
+\begin{enumerate}
+    \item[(a)] If $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L_c$, then $\mathcal X^\exists_{\mathcal G}\subseteq\mathcal X^\exists(\mathcal L_c)$ and $\mathcal X^\forall(\mathcal L_c)\subseteq\mathcal X^\forall_{\mathcal G}$, and the controller of \cref{prop:exact} defines on~$\mathcal X^\exists_{\mathcal G}$ a map~$\Omega$ as in \cref{prob:synthesis}.
+    \item[(b)] If $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$, then $\mathcal X^\exists(\mathcal L_c)\subseteq\mathcal X^\exists_{\mathcal G}$ and $\mathcal X^\forall_{\mathcal G}\subseteq\mathcal X^\forall(\mathcal L_c)$.
+    \item[(c)] If $\mathcal L(\mathcal G,S_0)=\mathcal L_c$, then $\mathcal X^\exists_{\mathcal G}=\mathcal X^\exists(\mathcal L_c)$ and $\mathcal X^\forall_{\mathcal G}=\mathcal X^\forall(\mathcal L_c)$.
+\end{enumerate}
+\end{jnewblock}
+\end{theorem}
+
+\begin{proof}
+\jnew{Termination and the quotient are \cref{thm:bisimulation-construction}. The sets~\eqref{eq:augmented-sets} are defined from~$B(\mathcal T^a,x)$ as~$\mathcal X^\exists(\mathcal L_c)$ and~$\mathcal X^\forall(\mathcal L_c)$ are from~$B(\mathcal T^c,x)$. If $B(\mathcal T^a,x)\subseteq B(\mathcal T^c,x)$, then~$B(\mathcal T^a,x)$ meets~$\varphi$ only if~$B(\mathcal T^c,x)$ does, and $B(\mathcal T^c,x)\subseteq\varphi$ implies $B(\mathcal T^a,x)\subseteq\varphi$, which gives the inclusions of~(a) with \cref{thm:relations}(a). Those of~(b) follow in the same way from \cref{thm:relations}(b), and~(c) combines them. Under~(a), the controller enforces trajectories of~$\mathcal T^a$, which~$\mathcal T^c$ follows step by step through the simulation relation of \cref{thm:relations}(a), so that its switching signals are admissible for~$\mathcal L_c$, and they satisfy~$\varphi$ by \cref{prop:exact}.}
+\end{proof}
+
+\noindent\jnew{We call~$\mathcal X^\exists_{\mathcal G}$ an \emph{inner approximation} of~$\mathcal X^\exists(\mathcal L_c)$ if it is contained in it, an \emph{outer approximation} if it contains it, and \emph{exact} if it equals it. The same terms apply to~$\mathcal X^\forall_{\mathcal G}$. An inner approximation certifies its problem on the computed set, and the complement of an outer approximation certifies that the problem fails there. If neither language contains the other, no inclusion holds in general.}
+
+\jnew{If the GLF is polyhedral and the regions are semilinear, every set of \cref{thm:main} is semilinear and computed in exact arithmetic (\cref{sec:polyhedral}), and the GLF itself can be obtained from the LP of \cref{cor:generalized-pclf}.}
+
+\begin{figure}[t]
+    \jnewfloat
+    \centering
+    \begin{subfigure}[b]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/running_synthesis.png}
+        \caption{}
+        \label{fig:running-synthesis}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures/running_verification.png}
+        \caption{}
+        \label{fig:running-verification}
+    \end{subfigure}
+    \caption{\jnew{The running example under~$\varphi$ (\cref{ex:running-solution}), on the working set~$\mathcal X$, with the regions (outlined), the sublevel sets at the terminal level~$\Gamma$ (dashed) and~$x_0$ (white dot). (a) Synthesis: $\mathcal X^\exists(\mathcal L_c)$ (green), the states of~$\mathcal X^\exists(\langle M\rangle^*)$ outside it (orange), which need mode~$1$ twice in a row, and the synthesised trajectory, with its word. (b) Verification: $\mathcal X^\forall(\langle M\rangle^*)$ (green), the states of~$\mathcal X^\forall(\mathcal L_c)$ outside it (blue, a thin sliver along the bottom edge), and the shortest and the longest of the~$\ERunWitnessCount$ admissible words from~$x_0$ after which~$\varphi$ holds whatever the continuation. Red marks the other states.}}
+    \label{fig:running-solution}
+\end{figure}
+\begin{example}[\jnew{Running example, continued}]\label{ex:running-solution}
+\jnew{\Cref{prop:exact} gives the sets of \cref{fig:running-solution}, the solutions of \cref{prob:synthesis,prob:verification} by \cref{thm:main}(c). From~$x_0=(-3.8,-7.25)$, which lies in both, the synthesised controller plays the word~$\ERunWord$, its node moving to~$a$ and back to~$b$ (\cref{fig:running-won}), and every admissible signal begins with one of~$\ERunWitnessCount$ words after which~$\varphi$ holds whatever the continuation, the shortest being~$\ERunWitnessShortest$ and the longest~$\ERunWitnessLongest$. The De Bruijn graph of \cref{Fig:CompleteGraph}, whose language~$\langle M\rangle^*$ contains~$\mathcal L_c$, gives instead, with the PCLF of rate~$\ERunRateDeBruijn$ of \cref{sec:apps-arbitrary}, the sets of arbitrary switching on the same~$\mathcal X$. By \cref{thm:main}(b),~$\mathcal X^\exists(\langle M\rangle^*)$ is a slightly larger outer approximation of~$\mathcal X^\exists(\mathcal L_c)$. An abstraction that ignores the constraint thus certifies the orange states of \cref{fig:running-synthesis}, which need mode~$1$ twice in a row, with controllers that the constraint forbids. The set~$\mathcal X^\forall(\langle M\rangle^*)$ is an inner approximation of~$\mathcal X^\forall(\mathcal L_c)$, almost equal to it (blue in \cref{fig:running-verification}).}
+\end{example}
+
+\begin{remark}[\jnew{Relation with~\cite{gol2014finite,ACDGJR:27}}]\label{rem:gol}
+\jnew{Under arbitrary switching with~$\mathcal G=\mathcal G_0$, the GLFs are the CLFs and \cref{alg:pclf-bisimulation} is~\cite[Algorithm~2]{gol2014finite}. Since~$\mathcal G_0$ enables every mode, \cref{cor:plant-bisimulation} gives a finite bisimulation of the switched system, as in~\cite[Theorem~4.1]{gol2014finite}. The terminal states then form a single sublevel set, which may be observed~$\pi_D$, the terminal observation of~\cite{gol2014finite}, with the same proofs. \Cref{thm:main}(c) thus contains the results of~\cite[Section~VI]{gol2014finite} and extends them to every LTL formula over the regions. With a path-complete graph and~$S_0=S$, the terminal set depends on the node, and~\cite{ACDGJR:27} restricts~$\pi_D$ to subformulas~$\psi\,\mathsf U\,\pi_D$, with~$\psi$ a formula over the regions satisfied by~$\pi_\emptyset^\omega$. Since trajectories reach the terminal set and visit no region afterwards, such a subformula holds if and only if~$\psi$ holds forever. Replacing it by~$\mathsf G\psi$ gives a formula over the regions with the same sets, and \cref{thm:main}(c) contains the results of~\cite{ACDGJR:27} as well.}
+\end{remark}
+
+\begin{remark}[\jnew{Unstable switched systems}]\label{rem:unstable}
+\jnew{If~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$, no graph with $\mathcal L_c\subseteq\mathcal L(\mathcal G,S_0)$ carries a GLF, by \cref{thm:glf-stability}, since $\mathcal L(\mathcal G,S_0)\subseteq\mathcal L(\mathcal G)$. Only \cref{thm:main}(a) can then apply, with a graph whose language is a sublanguage of~$\mathcal L_c$ over which~$\mathcal A$ is asymptotically stable.}
+\end{remark}
+\section{\jnew{Choice of the Graph}}\label{sec:graph-choice}
+
+\jnew{\Cref{thm:main} holds for every graph that carries a GLF, and the inclusions between its language and~$\mathcal L_c$ decide which problems it solves. This section identifies the graphs that give exact solutions of both problems when the constraint is given by a graph (\cref{sec:graph-constraint}), shows that memory can simplify the pieces (\cref{sec:graph-tradeoff}), and relates the structure of the graph to how close the quotient is to the switched system (\cref{sec:memory-prediction}).}
+
+\subsection{\jnew{Constraint graphs and their lifts}}\label{sec:graph-constraint}
+
+\jnew{Let the constraint be given by a graph~$\mathcal G_c=(S_c,E_c)$ with initial nodes~$S_{c,0}$, that is,~$\mathcal L_c=\mathcal L(\mathcal G_c,S_{c,0})$, as in the running example (\cref{ex:running}). By the inclusion of languages that follows \cref{def:graph-simulation}, a graph that simulates~$\mathcal G_c$ has a language that contains~$\mathcal L_c$, as \cref{thm:main}(b) requires. A graph that~$\mathcal G_c$ simulates has a language contained in~$\mathcal L_c$, as \cref{thm:main}(a) requires, the only case left when~$\mathcal A$ is not asymptotically stable over~$\mathcal L_c$ (\cref{rem:unstable}). The graph~$\mathcal G_c$ satisfies both inclusions. Whenever it carries a GLF, \cref{thm:main}(c) therefore gives exact solutions of both problems on it, and it carries a polyhedral one whenever $\rho(\mathcal A,\mathcal L(\mathcal G_c))<1$ (\cref{rem:glf-converse}). A graph that simulates~$\mathcal G_c$ solves no more than~$\mathcal G_c$, since by \cref{lem:graph-simulation} every GLF on it gives a GLF on~$\mathcal G_c$ with the same pieces, on which the solutions are already exact.}
+
+\jnew{With~$\mathcal G=\mathcal G_c$, the controller of \cref{prop:exact} keeps the node of~$\mathcal G_c$ as memory. If moreover~$\mathcal G_c$ is deterministic and~$S_{c,0}$ is a singleton, the node reached by a word~$w$ from~$S_{c,0}$ is unique and enables exactly the modes~$m$ with~$wm\in\mathcal L_c$. The quotient is then bisimilar to~$\widehat{\mathcal T}^c$ (\cref{cor:plant-bisimulation}), as in \cref{ex:running-augmented}.}
+
+\jnew{A lift of a graph adds memory to its nodes and keeps its language, through the simulation of \cref{def:graph-simulation}.}
+
+\begin{definition}[\jnew{Lift}]\label{def:lift}
+\jnew{Let~$\mathcal G$ and~$\mathcal G'$ be labelled graphs with initial nodes~$S_0$ and~$S_0'$. The graph~$\mathcal G$ is a \emph{lift} of~$\mathcal G'$ if~$\mathcal G'$ simulates~$\mathcal G$ and $\mathcal L(\mathcal G,S_0)=\mathcal L(\mathcal G',S_0')$.}
+\end{definition}
+
+\noindent\jnew{\Cref{thm:main}(c) applies as well to each lift of~$\mathcal G_c$, whose language is~$\mathcal L_c$. For instance, the graph whose node records the last~$k$ edges of the path followed in~$\mathcal G_c$, the~$k$-path-dependent lift of~\cite[Definition~3]{PEDJ:16}, is a lift of~$\mathcal G_c$, and its GLFs with quadratic pieces are the path-dependent Lyapunov functions of~\cite{LD:06}.}
+
+\jnew{Under arbitrary switching,~$\mathcal L_c=\langle M\rangle^*=\mathcal L(\mathcal G_0)$, and~$\mathcal G_0$ simulates every graph through the map onto its node. Its lifts are therefore the graphs~$\mathcal G$ with $\mathcal L(\mathcal G,S_0)=\langle M\rangle^*$, among them the path-complete graphs with~$S_0=S$, such as the De Bruijn graphs and their duals. The graph~$\mathcal G_0$ gives the construction of~\cite{gol2014finite} (\cref{rem:gol}), and \cref{sec:apps-arbitrary} compares it with path-complete graphs, the setting of~\cite{ACDGJR:27}.}
+
+\begin{example}[\jnew{Running example, continued}]\label{ex:running-graphs}
+\jnew{The graph~$\mathcal G_c$ is the De Bruijn graph of \cref{Fig:CompleteGraph} without its edge~$(a,1,a)$. The De Bruijn graph, with~$S_0=S$, simulates it through the identity of~$\{a,b\}$, and the PCLF on it of \cref{sec:apps-arbitrary}, of rate~$\ERunRateDeBruijn$, is also a GLF on~$\mathcal G_c$ (\cref{lem:graph-simulation}). The LP on~$\mathcal G_c$ itself, without the inequality of that edge, reaches the rate~$\ERunRateGc$ with the same template (\cref{ex:running-augmented}).}
+\end{example}
+
+\subsection{\jnew{Memory versus geometry}}\label{sec:graph-tradeoff}
+
+\jnew{By \cref{lem:graph-simulation}, a lift carries every GLF of the graph it lifts, with the same pieces, and it may carry GLFs with simpler pieces or a smaller contraction rate. Its additional nodes, however, enter the size of the quotient (\cref{sec:complexity}).}
+
+\jnew{On the following family of systems, a graph with~$M$ nodes carries pieces with at least~$M$ times fewer facets than every polyhedral CLF with the same contraction rate. Let~$n\ge2$ be even, let~$M\ge2$ and~$\theta:=\pi/(2M)$, let~$U\in\mathbb R^{n\times n}$ be block diagonal with~$n/2$ blocks equal to the rotation of the plane by the angle~$\theta$, and let~$A_m:=\alpha U^{m-1}$ for~$m\in\langle M\rangle$, with~$\alpha\in(0,1)$. Let~$\mathcal G_M$ be the graph with nodes~$s\in\{0,\dots,M-1\}$ and edges~$(s,m,s+m-1\bmod M)$ (\cref{fig:rotation-graph} for~$M=4$), whose node is the exponent of~$U$ applied so far, modulo~$M$, and let~$V_s(x):=\|U^{-s}x\|_\infty$, whose unit ball is the cube~$[-1,1]^n$ rotated by~$U^s$. Since~$U^M$ rotates each plane by~$\pi/2$, which leaves the cube invariant, this is the cube rotated by the whole rotation applied so far. The orientation is carried by the node, not by the geometry of the piece.}
+
+\begin{figure}[t]
+    \jnewfloat
+    \centering
+    \begin{subfigure}[b]{0.56\linewidth}
+        \centering
+        \begin{tikzpicture}[
+            every node/.style={font=\small},
+            node/.style={circle, draw, thick, minimum size=0.7cm, inner sep=0pt},
+            edge/.style={-{Latex[length=2mm]}, thick},
+            lab/.style={fill=white, inner sep=1pt}
+        ]
+        \node[node] (s0) at (-1.2, 1.2) {$0$};
+        \node[node] (s1) at ( 1.2, 1.2) {$1$};
+        \node[node] (s2) at ( 1.2,-1.2) {$2$};
+        \node[node] (s3) at (-1.2,-1.2) {$3$};
+        \draw[edge] (s0) to[out=110,in=160,looseness=7] node[above left=-2pt] {$1$} (s0);
+        \draw[edge] (s1) to[out=20,in=70,looseness=7] node[above right=-2pt] {$1$} (s1);
+        \draw[edge] (s2) to[out=-70,in=-20,looseness=7] node[below right=-2pt] {$1$} (s2);
+        \draw[edge] (s3) to[out=-160,in=-110,looseness=7] node[below left=-2pt] {$1$} (s3);
+        \foreach \a/\b in {s0/s1, s1/s2, s2/s3, s3/s0} {
+            \draw[edge, bend left=14] (\a) to node[lab] {$2$} (\b);
+            \draw[edge, bend left=14] (\b) to node[lab] {$4$} (\a);
+        }
+        \draw[edge, bend left=10] (s0) to node[lab, pos=0.3] {$3$} (s2);
+        \draw[edge, bend left=10] (s2) to node[lab, pos=0.3] {$3$} (s0);
+        \draw[edge, bend left=10] (s1) to node[lab, pos=0.3] {$3$} (s3);
+        \draw[edge, bend left=10] (s3) to node[lab, pos=0.3] {$3$} (s1);
+        \end{tikzpicture}
+        \caption{}
+        \label{fig:rotation-graph}
+    \end{subfigure}%
+    \hfill%
+    \begin{subfigure}[b]{0.4\linewidth}
+        \centering
+        \begin{tikzpicture}[scale=1.05]
+        \fill[gray!35] ({cos(22.5)/cos(22.5)}, {sin(22.5)/cos(22.5)})
+            \foreach \k in {1,...,7} { -- ({cos(22.5+45*\k)/cos(22.5)}, {sin(22.5+45*\k)/cos(22.5)}) } -- cycle;
+        \draw[green!50!black, dashed, thick] (-1,-1) rectangle (1,1);
+        \draw[blue, dashed, thick, rotate=45] (-1,-1) rectangle (1,1);
+        \end{tikzpicture}
+        \caption{}
+        \label{fig:rotation-pieces}
+    \end{subfigure}
+    \caption{\jnew{The rotation family: (a) the graph~$\mathcal G_4$, in which mode~$m$ leads from node~$s$ to node~$s+m-1\bmod4$, and (b) for~$n=M=2$, the unit balls of the pieces of node~$0$ (green square, dashed) and of node~$1$ (blue diamond, dashed), and that of the iCLF~$\max_sV_s$ (grey), an octagon, with the eight facets that every polyhedral CLF with rate~$\alpha$ needs (\cref{prop:rotation}).}}
+    \label{fig:rotation}
+\end{figure}
+
+\begin{proposition}[\jnew{Rotation family}]\label{prop:rotation}
+\jnew{With~$\mathcal G_M$ and~$\{V_s\}$ as above, the following holds.}
+\begin{enumerate}[label=(\alph*)]
+\item \jnew{The graph~$\mathcal G_M$ is complete and co-complete, hence a lift of~$\mathcal G_0$, and~$\{V_s\}\in\mathrm{GLF}(\mathcal G_M,\mathcal A)$ is polyhedral, with contraction rate~$\alpha$ and~$2n$ facets per piece.}
+\item \jnew{Every polyhedral CLF with contraction rate~$\alpha$ has at least~$2Mn$ facets, and the iCLF~$\max_sV_s$ has exactly~$2Mn$ facets, its unit ball being a product of~$n/2$ regular~$4M$-gons.}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\jnew{(a) Since~$U^M$ leaves the cube~$[-1,1]^n$ invariant,~$V_s$ depends only on~$s$ modulo~$M$, and $V_{s+m-1}(A_mx)=\alpha\|U^{-(s+m-1)}U^{m-1}x\|_\infty=\alpha V_s(x)$ for every edge. Each node has exactly one outgoing edge labelled~$m$, towards~$s+m-1$, and one incoming edge labelled~$m$, from~$s-m+1$. Every word thus labels a path from every node, and~$\mathcal G_M$ is a lift of~$\mathcal G_0$ for every nonempty set of initial nodes (\cref{def:lift}). Each sublevel set of~$V_s$ is a rotated cube, with~$2n$ facets. (b) Let~$V$ be a polyhedral CLF with contraction rate~$\alpha$. Since~$A_2=\alpha U$, homogeneity gives~$V(Ux)\le V(x)$ for every~$x$, and since~$U^{4M}=I_n$, the chain $V(x)=V(U^{4M}x)\le\dots\le V(Ux)\le V(x)$ makes~$V$ invariant under~$U$. The outer normals of the facets of its unit ball thus form a set invariant under~$U$, in which the orbit of a normal~$\nu$ has~$4M$ elements, since no rotation by an angle outside~$2\pi\mathbb Z$ fixes a nonzero vector of a plane. This orbit spans at most two dimensions, since $U^t\nu=\cos(t\theta)\nu+\sin(t\theta)U^M\nu$, whereas the normals of a bounded polytope with the origin in its interior span~$\mathbb R^n$. At least~$n/2$ orbits are thus needed, hence at least~$2Mn$ facets. The graph~$\mathcal G_M$ is co-complete, so that~$\max_sV_s$ is a CLF with rate~$\alpha$ (\cref{th:induced_common}). Its unit ball~$\bigcap_sU^s[-1,1]^n$ is the product over the~$n/2$ planes of the intersection of the squares~$[-1,1]^2$ rotated by the angles~$s\theta$, a polygon whose~$4M$ facets have their outer normals at the angles~$t\theta$,~$t\in\{0,\dots,4M-1\}$, and lie at distance one from the origin, so that it is a regular~$4M$-gon.}
+\end{proof}
+
+\noindent\jnew{The GLF of \cref{prop:rotation}(a) splits among its~$M$ nodes, with~$2n$ facets each, the~$2Mn$ facets that every polyhedral CLF with the same contraction rate needs in a single piece (\cref{prop:rotation}(b), \cref{fig:rotation-pieces}). With~$M=n/2$ modes, each piece has a number of facets linear in the dimension,~$2n$, on~$n/2$ nodes, against at least~$n^2$ for every polyhedral CLF. \Cref{alg:pclf-bisimulation} then works on~$M$ slice decompositions, bounded by hyperplanes in~$2n$ facet directions, instead of one bounded by hyperplanes in~$2Mn$ directions, and returns more cells, but simpler ones (\cref{Tab:rotation}). The memory of~$\mathcal G_M$ records the rotation applied so far, and which graph simplifies the pieces depends in general on the system.}
+
+\subsection{\jnew{Memory and prediction}}\label{sec:memory-prediction}
+
+\jnew{The memory may also record past modes, as in the De Bruijn graph, or predict future ones, as in its dual~\cite{DRJ_2024}. The structure of the graph then decides how close the quotient is to the switched system, and which of the following terminal sets is forward invariant. For the level~$\Gamma$ of~\eqref{Eq:DefnLiftedTerminalSet},} define
+    \begin{equation} \label{Eq:Defn_D1_and_D2}
+    \jnew{\mathcal D_1 ~:=~ \bigcap_{s\in S} \mathcal P_\Gamma^{(s)} ~\text{ and }~ \mathcal D_2 ~:=~ \bigcup_{s\in S} \mathcal P_\Gamma^{(s)}}.
+    \end{equation}
+\jnew{The projection of~$\mathcal D^a$} onto \jnew{$\mathbb R^n$} coincides with~$\mathcal D_2$, while~$\mathcal D_1$ is the set of the states~$x$ for which~$(x,s)$ is terminal at every node~$s\in S$. \jnew{\Cref{Fig:RunningExample_problem} draws both sets for the PCLF of the example of~\cite{gol2014finite}, on the De Bruijn graph, which is complete, and~$\mathcal D_2$ is then forward invariant (\cref{prop:D1D2-invariance}(a)).}
+
+\begin{proposition}[\jnew{Complete and co-complete graphs}] \label{prop:D1D2-invariance}
+    \jnew{Let~$\mathcal L_c=\langle M\rangle^*$,~$S_0=S$, and~$\mathcal D_1$ and~$\mathcal D_2$ be as in~\eqref{Eq:Defn_D1_and_D2}.}
+
+    \begin{enumerate}[label=(\alph*)]
+        \item If~$\mathcal G$ is complete,
+    then~$\mathcal D_2$ is forward invariant \jnew{for~$(\mathcal A,\langle M\rangle^*)$, and the quotient~$\widehat{\mathcal T}^a/_\sim$ of \cref{cor:plant-bisimulation} is bisimilar to~$\widehat{\mathcal T}^c$}.
+
+        \item If~$\mathcal G$ is
+    co-complete, then~$\mathcal D_1$ is forward invariant \jnew{for~$(\mathcal A,\langle M\rangle^*)$}.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    \jnew{Complete and co-complete graphs are path-complete, and~$(\mathcal G,\{V_s\}_{s\in S})$ is then a PCLF.} By Theorem~\ref{th:induced_common}, complete graphs induce the CLF~$\min_{s\in S} V_s$, whose sublevel sets coincide with~$\mathcal D_2$ and are forward invariant. Likewise, co-complete graphs induce the CLF~$\max_{s\in S}V_s$, whose sublevel sets coincide with~$\mathcal D_1$. \jnew{In~(a), every node has an outgoing edge with every label, which is the additional condition of \cref{thm:relations}(c), and $\mathcal L(\mathcal G,S)=\langle M\rangle^*=\mathcal L_c$, so that \cref{cor:plant-bisimulation} gives the bisimulation.}
+\end{proof}
+
+\noindent\jnew{Complete and co-complete graphs with~$S_0=S$ are both lifts of~$\mathcal G_0$, on which \cref{thm:main}(c) gives exact solutions whenever they carry a GLF, but only the former satisfy the additional condition of \cref{thm:relations}(c) in general. In the dual of the De Bruijn graph, each node enables only the mode that it predicts next. The controller commits to its next~$k$ modes, and \cref{cor:plant-bisimulation} gives only the equality of the behaviours from each state. The primal and dual certificates of system~\eqref{Eq:AdditionalNumericalExp} give one quotient of each kind (\cref{sec:apps-arbitrary}).}
+\section{\jnew{Numerical Experiments}}
+\label{sec:applications}
+
+\jnew{The constrained case is the running example, solved in Examples~\ref{ex:running-augmented}, \ref{ex:running-quotient} and~\ref{ex:running-solution} (\cref{fig:running,fig:running-solution}). \Cref{sec:apps-arbitrary} drops its constraint, which recovers the example of~\cite{gol2014finite}, and compares the construction with that of~\cite{gol2014finite} on the iCLF, on this example, on a second system and on the rotation family of \cref{prop:rotation}. \Cref{sec:apps-unstable} perturbs the system of the running example so that only the constraint makes it stable, and only \cref{thm:main}(a) then applies (\cref{rem:unstable}).}
+
+All experiments are run in Julia~1.12 on a laptop with an Intel Core Ultra~5~235U processor and 16\,GB of RAM, the \jnew{certificates} being computed by the LP of \cref{cor:generalized-pclf}\jnew{, except those of the rotation family, given in closed form by \cref{prop:rotation}}.\footnote{\jnew{The code will be released on acceptance}, with a repeatability package that regenerates every number and figure of this section. \jnew{Construction times are medians over three builds, or one build when it takes more than~$10$\,s. The sets of \cref{prop:exact} are computed from the co-safe form of each formula, with~$\pi_D$ marking the terminal cells, which gives the same sets (\cref{rem:gol}).}}
+
+\begin{figure*}[t!]
+    \centering
+    \begin{subfigure}[b]{0.31\textwidth}
+    \centering
+     \resizebox{\linewidth}{!}{\input{Tikz/glb_sets}}
+     \caption{}
+    \label{Fig:RunningExample_problem}
+    \end{subfigure} \hfill
+     \begin{subfigure}[b]{0.31\textwidth}
+     \centering
+     \includegraphics[width=\linewidth]{Figures/glb_iclf_quotient.png}
+     \caption{}
+     \label{Fig:RunningExampleiCLFQuotient}
+
+    \vspace{-0.2cm}
+
+     \end{subfigure} \hfill
+    \begin{subfigure}[b]{0.33\textwidth}
+    \centering
+     \includegraphics[width=\linewidth]{Figures/glb_quotient_3d.png}
+       \caption{}
+     \label{Fig:RunningExamplePCLFQuotient}
+     \end{subfigure}
+          \caption{\jnew{The example of~\cite{gol2014finite}, system~\eqref{Eq:RunningExample}}. (a) \jnew{The sets of the PCLF, drawn as in \cref{fig:running-sets}, with the working sets~$\mathcal X_1\subseteq\mathcal X_2$ of~\eqref{eq:working-sets} and the terminal sets~$\mathcal D_1\subseteq\mathcal D_2$ of~\eqref{Eq:Defn_D1_and_D2}, the intersection and the union of the sublevel sets at~$\Gamma$ (red).} \jnew{(b) Quotient obtained with~\cite{gol2014finite} on the iCLF of the PCLF. (c) Quotient returned by~\cref{alg:pclf-bisimulation} directly on the same PCLF, one layer per node.} Each colour is one cell.}
+     \label{Fig:RunningExample}
+
+    \vspace{-0.1cm}
+
+ \end{figure*}
+
+ \begin{figure}[t]
+     \centering
+     \includegraphics[width=0.99\linewidth]{Figures/glb_facets_hist.pdf}
+
+    \vspace{-0.1cm}
+
+    \caption{Number of facets per cell (log scale) for the \jnew{iCLF-based (red) and PCLF-based (blue)} quotients of the \jnew{example of~\cite{gol2014finite}}. Dashed lines mark the maxima.}
+     \label{Fig:RunningExampleHistogram}
+ \end{figure}
+
+\begin{figure*}[t!]
+    \centering
+    \begin{subfigure}[t]{0.22\textwidth}
+    \centering
+    \includegraphics[width=0.97\textwidth]{Figures/pd_primal_iclf.png}
+    \caption{Primal, iCLF}
+    \end{subfigure} \hfill
+    \begin{subfigure}[t]{0.26\textwidth}
+    \centering
+    \includegraphics[width=0.97\textwidth]{Figures/pd_primal_3d.png}
+    \caption{Primal, PCLF}
+    \end{subfigure} \hfill
+    \begin{subfigure}[t]{0.22\textwidth}
+    \centering
+    \includegraphics[width=0.97\textwidth]{Figures/pd_dual_iclf.png}
+    \caption{Dual, iCLF}
+    \end{subfigure} \hfill
+    \begin{subfigure}[t]{0.26\textwidth}
+    \centering
+    \includegraphics[width=0.97\textwidth]{Figures/pd_dual_3d.png}
+    \caption{Dual, PCLF}
+    \end{subfigure}
+    \caption{Quotients of system~\eqref{Eq:AdditionalNumericalExp} for the primal (a, b) and dual (c, d) certificates\jnew{, built with~\cite{gol2014finite} on the iCLF of the PCLF (a, c), and directly on the same PCLF, one layer per node (b, d)}. Each colour is one cell. The working set of \jnew{(a)} is the union of the sublevel sets of the two pieces, non-convex, whereas that of \jnew{(c)} is their intersection.}
+    \label{fig:AdditionNumericalExperiments}
+\end{figure*}
+
+\subsection{\jnew{Comparison with the iCLF}}\label{sec:apps-arbitrary}
+
+\jnew{Without its constraint, the running example switches arbitrarily,~$\mathcal L_c=\langle M\rangle^*$, and it is the example of~\cite[Example~3.1]{gol2014finite}. We take path-complete graphs with~$S_0=S$, which are lifts of~$\mathcal G_0$ (\cref{def:lift}). The construction of~\cite{gol2014finite} applies only in this setting, since it needs a common Lyapunov function. We compare with it through the iCLF of \cref{th:induced_common}, as illustrated in \cref{fig:construction-overview}.}
+
+\paragraph{\jnew{The example of Gol et al.}}
+Using the graph of~\cref{Fig:CompleteGraph}, a template of seven cones per node, and~\cref{cor:generalized-pclf}, we obtain \jnew{a} polyhedral PCLF with contraction rate~$\gamma=\EGolRate$\jnew{, whose pieces have~$\EGolFacetsA$ and~$\EGolFacetsB$ facets,} against~$0.94$ for the \jnew{polyhedral CLF} used in~\cite{gol2014finite}. \jnew{As in \cref{ex:running-augmented},~$\tau_{\mathcal X}$ is the smallest level whose sublevel sets contain every region,~$\mathcal X:=\mathcal X_1$, and the specification is~\eqref{Eq:SpecRunningExample}. The sets of this PCLF are shown in \cref{Fig:RunningExample_problem}, with the terminal sets~$\mathcal D_1$ and~$\mathcal D_2$ of~\eqref{Eq:Defn_D1_and_D2}.}
+
+
+The output of~\cref{alg:pclf-bisimulation} for \jnew{this} PCLF is shown in~\cref{Fig:RunningExamplePCLFQuotient}. It contains~$\EGolCellsPCLF$ cells, with~$\EGolMeanFacetsPCLF$ facets per cell on average and~$\EGolMaxFacetsPCLF$ at most, and is built in~$\EGolTimePCLF$\,s.
+
+We compare it with the quotient obtained by first deriving the iCLF from the same PCLF and applying the algorithm of~\cite{gol2014finite} \jnew{on the same levels~$\tau_{\mathcal X}$ and~$\Gamma$} (\cref{Fig:RunningExampleiCLFQuotient}). Both encode the same stability information, so this isolates the effect of exploiting the PCLF structure directly. The iCLF\jnew{-based} quotient has fewer cells ($\EGolCellsICLF$) but more complex ones,~$\EGolMeanFacetsICLF$ facets per cell on average and~$\EGolMaxFacetsICLF$ at most, and is built in~$\EGolTimeICLF$\,s. \Cref{Fig:RunningExampleHistogram} shows the two distributions: the PCLF\jnew{-based quotient has} more but simpler cells, and \jnew{the cost of every set operation grows with the number of facets}.
+
+
+\jnew{Both constructions give exact solutions (\cref{thm:main}(c)), hence the same sets~$\mathcal X^\exists(\langle M\rangle^*)$ and~$\mathcal X^\forall(\langle M\rangle^*)$. \Cref{ex:running-solution} compares the sets of arbitrary switching with those of the running example, on the working set of \cref{ex:running-augmented}.}
+
+\paragraph{\jnew{Complete versus co-complete graphs.}}
+We consider the switched linear system
+    \begin{equation} \label{Eq:AdditionalNumericalExp}
+    \setlength{\arraycolsep}{3pt}
+    A_1 = \frac{1}{10} \begin{bmatrix}
+    1.5519 & 0.4474\\
+    7.6412 & 7.4716
+    \end{bmatrix} \text{ and } A_2 = \frac{1}{10} \begin{bmatrix}
+    0.4750 & 9.1755\\
+    1.8955 & 0.1850
+    \end{bmatrix},
+    \end{equation}
+without regions, so that the geometry of the certificate alone drives the partition. Using a template of \jnew{eight cones per} node, we synthesise two PCLFs on the complete graph of~\cref{Fig:CompleteGraph} and on its co-complete dual \jnew{(\cref{Fig:CoCompleteGraph})}, referred to as the \emph{primal} and \emph{dual} certificates, \jnew{with} contraction rates~$\ECompPrimalRate$ and~$\ECompDualRate$. \jnew{For each certificate, the outer level~$\tau_{\mathcal X}$ is the smallest level at which the sublevel set of its iCLF contains the square~$[-2,2]^2$. Without regions,~\eqref{eq:N} gives~$N=1$, so we fix~$N=8$, and both constructions use the same levels.}
+
+For each certificate, we compare the PCLF-based construction with the iCLF\jnew{-based construction}. The quotients are shown in~\cref{fig:AdditionNumericalExperiments}, the facet distributions in~\cref{fig:facets-per-cell-hist-stacked}, and the numbers in~\cref{Tab:exp3_results}. In both cases the PCLF-based construction is faster\jnew{. It} produces more cells \jnew{than the iCLF-based construction for the primal certificate,} but simpler ones, as in the \jnew{example of~\cite{gol2014finite}, and} fewer cells of comparable complexity \jnew{for the dual certificate}. \jnew{The graph thus decides which of the two effects prevails.}
+
+\jnew{By \cref{prop:D1D2-invariance}(a), the quotient of the primal certificate is bisimilar to the switched system, whereas that of the dual certificate only has the same behaviours (\cref{cor:plant-bisimulation}). Both give exact solutions, and the cost of the construction decides between them, here in favour of the primal certificate despite its larger contraction rate.}
+
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{Figures/pd_facets_hist.pdf}
+        \caption{Number of facets per cell (log scale) for the \jnew{iCLF-based (red) and PCLF-based (blue)} quotients of system~\eqref{Eq:AdditionalNumericalExp}, primal certificate above, dual below. \jnew{Dashed lines mark the maxima.}}
+    \label{fig:facets-per-cell-hist-stacked}
+\end{figure}
+
+\renewcommand{\arraystretch}{1.15}
+\begin{table}[t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        & \multicolumn{2}{c|}{\bf Primal} &  \multicolumn{2}{c|}{\bf Dual}  \\
+        \cline{2-5}
+        & \jnew{iCLF} & \jnew{PCLF} & \jnew{iCLF} & \jnew{PCLF} \\
+        \hline
+        \input{numbers/E3_complete_cocomplete_table}
+    \end{tabular}
+    \vspace{0.2cm}
+    \caption{\jnew{iCLF-based and PCLF-based} quotients for the primal and dual certificates of system~\eqref{Eq:AdditionalNumericalExp}. Bold marks the better of each pair, \jnew{and} underline the best of the four.}
+    \label{Tab:exp3_results}
+\end{table}
+\renewcommand{\arraystretch}{1}
+
+\renewcommand{\arraystretch}{1.15}
+\begin{table}[t]
+    \jnewfloat
+    \centering
+    \small
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{|c|c|c|c|c|c|c|c|}
+        \hline
+        & & \multicolumn{2}{c|}{\bf Cells} & \multicolumn{2}{c|}{\bf Facets per cell} & \multicolumn{2}{c|}{\bf Time (s)} \\
+        \cline{3-8}
+        $n$ & $M$ & iCLF & PCLF & iCLF & PCLF & iCLF & PCLF \\
+        \hline
+        \input{numbers/E4_rotation_family_table}
+    \end{tabular}
+    \vspace{0.2cm}
+    \caption{\jnew{iCLF-based and PCLF-based quotients for the rotation family of \cref{prop:rotation}, with~$\alpha=0.8$, without regions and with~$N=4$: number of cells, mean number of facets per cell and construction time. The pieces have~$2n$ facets and the iCLF~$2Mn$.}}
+    \label{Tab:rotation}
+\end{table}
+\renewcommand{\arraystretch}{1}
+
+\paragraph{\jnew{The rotation family.}}
+\jnew{We build both quotients for the family of \cref{prop:rotation} with~$\alpha=0.8$, for~$n\in\{2,4\}$ and~$M\in\{2,3,4\}$. The outer level is~$\tau_{\mathcal X}=1$, at which the sublevel sets of the pieces and of the iCLF contain the Euclidean unit ball. As for system~\eqref{Eq:AdditionalNumericalExp}, there are no regions, and we fix~$N=4$. Since~$V_{s+m-1}(A_mx)=\alpha V_s(x)$, hence~$\max_sV_s(A_mx)=\alpha\max_sV_s(x)$, on both graphs each edge maps every slice above the terminal one at its source onto the slice below it at its target, so that no cell is split and the quotients have exactly~$N+1$ and~$M(N+1)$ cells (\cref{Tab:rotation}). The comparison thus isolates the geometry of the cells. Those of the PCLF-based quotient lie between two cubes and have about~$\ERotFacetsPlane$ facets in the plane and~$\ERotFacetsFour$ in dimension~$4$, whatever~$M$, whereas those of the iCLF-based quotient lie between two unit balls of the iCLF and grow with its~$2Mn$ facets, up to~$\ERotFacetsMax$ for~$n=M=4$. The PCLF-based construction is faster in every case, by a factor that grows with~$M$ and~$n$, from~$\ERotMinSpeedup$ to~$\ERotMaxSpeedup$. With regions, the partition at each of the~$M$ nodes is refined, which may offset this gain.}
+
+
+\subsection{\jnew{An unstable switched system}}\label{sec:apps-unstable}
+
+\jnew{We consider the system of the running example with~$A_1$ scaled by~$1.2$, under arbitrary switching,~$\mathcal L_c=\langle M\rangle^*$, with the same regions and specification~\eqref{Eq:SpecRunningExample}. The scaled mode~$1$ diverges on its own, with spectral radius~$\EUnstSpectral$, and the system is therefore not stable under arbitrary switching. It admits no CLF, the construction of~\cite{gol2014finite} has no input, and no graph whose language contains~$\langle M\rangle^*$ carries a GLF (\cref{rem:unstable}). It remains asymptotically stable over the language of the running example: with a template of~$16$ cones per node, \cref{cor:generalized-pclf} gives a GLF on~$\mathcal G_c$ with rate~$\EUnstRate$. As in \cref{ex:running-augmented}, we take~$S_0=\{b\}$,~$\tau_{\mathcal X}$ the smallest level whose sublevel sets contain every region, and~$\mathcal X:=\mathcal X_1$. Since the language~$\mathcal L(\mathcal G_c,\{b\})$ is contained in~$\langle M\rangle^*$, \cref{thm:main}(a) gives an inner approximation of~$\mathcal X^\exists(\langle M\rangle^*)$, with a controller that never applies mode~$1$ twice in a row. Here,~\eqref{eq:N} gives~$N=\EUnstN$, and \cref{alg:pclf-bisimulation} returns~$\EUnstCells$ cells (\cref{fig:running-unstable}). From~$(-6.3,-3.1)$, the controller plays the word~$\EUnstWord$, which uses the diverging mode twice and never twice in a row. The choice of the sublanguage, which decides how much of~$\mathcal X^\exists(\langle M\rangle^*)$ is recovered, is left to future work (\cref{sec:conclusion}).}
+
+\begin{figure}[t]
+    \jnewfloat
+    \centering
+    \includegraphics[width=0.72\linewidth]{Figures/running_unstable.png}
+    \caption{\jnew{The unstable switched system (\cref{sec:apps-unstable}): inner approximation of~$\mathcal X^\exists(\langle M\rangle^*)$ (green) and the synthesised trajectory from~$(-6.3,-3.1)$ (white dot), with its word, drawn as in \cref{fig:running-solution}.}}
+    \label{fig:running-unstable}
+\end{figure}
 % Keeps the figures of the numerical experiments before the conclusion.
 \FloatBarrier
-\input{sections/09_conclusion}
+\section{Conclusion}
+\label{sec:conclusion}
+
+We extended the finite bisimulation construction of~\cite{gol2014finite} to \jnew{graph-based Lyapunov functions, path-complete ones included,} by exploiting their graph structure\jnew{, without} flattening it into an induced common Lyapunov function. \jnew{As in symbolic control, the augmented system is related to the switched system from each initial state, refined into a finite bisimulation that inherits these relations, and used to solve synthesis and verification for every LTL formula over the regions, beyond the co-safe formulas of~\cite{gol2014finite}. The graph plays two independent roles. Its language decides, through two inclusions with the language of the switched system, whether each computed set is exact, an inner approximation or an outer approximation of the solution. For constrained switching, the constraint graph and its lifts give exact solutions whenever they carry a graph-based Lyapunov function. For a switched system that is not stable, synthesis remains possible through a sublanguage of the constraint over which the system is stable. The memory of the graph carries part of the complexity of the certificate. On a family of systems, it reduces the number of facets per piece from quadratic to linear in the dimension, and in our experiments the PCLF-based construction builds the quotient faster than the iCLF-based one, with simpler cells or fewer cells depending on the graph.}
+
+Future work will investigate how the graph governs the complexity of the quotient, possibly using the memory interpretation of PCLFs~\cite{DRJ_2024} to guide its choice \jnew{among the lifts of a constraint graph}. \jnew{A second direction is the choice of the sublanguage used for synthesis on a switched system that is not stable, since it decides how much of the set of states from which the specification can be enforced is recovered.}
 
 \section*{Acknowledgments}
-RJ is a FNRS honorary Research Associate. This project has received funding from the Horizon Europe programme under grant agreement No101177842 - Unimaas, from the Walloon region (FLEXtest project), and from the ARC (French Community of Belgium)- project name: SIDDARTA.
+RJ is an FNRS honorary Research Associate. This project has received funding from the Horizon Europe programme under grant agreement No.~101177842 (Unimaas), from the Walloon region (FLEXtest project), and from the ARC (French Community of Belgium) project SIDDARTA.
 %
 This work has received funding from the Advanced Research + Invention Agency (ARIA).
 
