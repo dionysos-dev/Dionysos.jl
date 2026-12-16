@@ -146,8 +146,9 @@ E5 diagnostic: archive costs of iterations 0–50 equal a full run (rng seed 1):
   output with `--threads=1`.
 - Times depend on the machine.
 - Julia 1.12.6; the manifest is pinned (solver results depend on package versions).
-- Dionysos.jl: this repository (the manifest points to `../..`), at the commit set in
-  `environment/postInstall`. The capsule uses these additions to Dionysos: the problems
+- Dionysos.jl: https://github.com/dionysos-dev/Dionysos.jl, branch `ADHS2027`, tag
+  `ADHS2027-v1`, commit `df23425` (set in `environment/postInstall`; the manifest points to
+  `../..`). The capsule uses these additions to Dionysos: the problems
   `forward_parking_problem`, `reverse_parking_problem` and
   `parallel_parking_problem_with_clearance` (`problems/ArticulatedVehicle`);
   `AR1GaussianMPPINoise`, `keep_best_sample` and `observer` (with early stop) in the

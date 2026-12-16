@@ -2,8 +2,8 @@
 # CodeOcean build step (with network): Julia, Dionysos.jl at a fixed commit, the packages.
 set -euo pipefail
 
-DIONYSOS_REPO=https://github.com/CanFlo/fc-Timed_Hybrid_Automata.git
-DIONYSOS_COMMIT=TODO # filled in after the first push
+DIONYSOS_REPO=https://github.com/dionysos-dev/Dionysos.jl.git
+DIONYSOS_COMMIT=df234251be037afc0b9b19fb5a2cf1fa934898d6
 JULIA_VERSION=1.12.6
 export JULIA_DEPOT_PATH=/opt/julia_depot
 
