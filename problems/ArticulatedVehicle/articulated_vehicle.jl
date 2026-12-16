@@ -359,6 +359,87 @@ function parking_problem(;
 end
 
 # ----------------------------
+# ADHS 2027 tasks: one initial state x0, the initial set {x0} a degenerate box
+# ----------------------------
+_singleton(x0) = LazySets.Hyperrectangle(; low = x0, high = x0)
+
+# x₂ range of the forward-parking target: inside the bay x₂ ∈ [4.7, 6], off the wall x₂ = 6.
+const FORWARD_TARGET_X2 = (5.05, 5.95)
+
+"""
+    forward_parking_problem(; x0 = 0) -> OptimalControlProblem
+
+Forward parking in the dead-end bay, rig `parking_params()`:
+
+- X   = [-1, 10] × [-1, 9] × [-π, π] × [-50°, 50°] minus the obstacles
+- U   = [-5, 5] × [-45°, 45°]
+- X_I = {x0}
+- X_T = [8, 8.7] × `FORWARD_TARGET_X2` × [-5°, 5°] × [-5°, 5°]
+- O   = [4, 10] × ([-1, 4.7] ∪ [6, 9]) (`parking_obstacles()`), on the rear axle (x₁, x₂)
+"""
+function forward_parking_problem(; x0 = SVector(0.0, 0.0, 0.0, 0.0))
+    base = parking_problem(; params = parking_params(), heading = :nose_in)
+    target = LazySets.Hyperrectangle(;
+        low = SVector(8.0, FORWARD_TARGET_X2[1], -deg2rad(5.0), -deg2rad(5.0)),
+        high = SVector(8.7, FORWARD_TARGET_X2[2], deg2rad(5.0), deg2rad(5.0)),
+    )
+    return PR.remake(base; initial_set = _singleton(x0), target_set = target)
+end
+
+"""
+    reverse_parking_problem(; x0 = 0) -> OptimalControlProblem
+
+Reverse parking in the dead-end bay, trailer first, rig `parking_params()`; θ unwrapped:
+
+- X   = [-1, 10] × [-1, 9] × [-2π, 2π] × [-50°, 50°] minus the obstacles
+- U   = [-5, 5] × [-45°, 45°]
+- X_I = {x0}
+- X_T = [6, 8] × [5, 5.75] × [π - 10°, π + 10°] × [-10°, 10°]
+- O   = [4, 10] × ([-1, 4.7] ∪ [6, 9]) (`parking_obstacles()`), on the rear axle (x₁, x₂)
+"""
+function reverse_parking_problem(; x0 = SVector(0.0, 0.0, 0.0, 0.0))
+    base = parking_problem(; params = parking_params(), theta_lims = (-2π, 2π))
+    target = LazySets.Hyperrectangle(;
+        low = SVector(6.0, 5.0, π - deg2rad(10.0), -deg2rad(10.0)),
+        high = SVector(8.0, 5.75, π + deg2rad(10.0), deg2rad(10.0)),
+    )
+    return PR.remake(base; initial_set = _singleton(x0), target_set = target)
+end
+
+"""
+    parallel_parking_problem_with_clearance(; x0 = (19.3, 4, 0, 0), margin = 0.5)
+        -> (; problem, cars, auxiliary)
+
+Parallel parking between two cars, rig `parallel_parking_params()`, with the obstacles
+inflated for the rig's shape:
+
+- X   = [0, 21] × [0, 5.6] × [-π, π] × [-65°, 65°] minus O'
+- U   = [-5, 5] × [-55°, 55°]
+- X_I = {x0}
+- X_T = [10.6, 12] × [0.5, 1.6] × [-6°, 6°] × [-3°, 3°]
+- O'  = (O ∪ A) ⊕ [-margin, margin]², on the rear axle (x₁, x₂)
+
+Also returns the physical obstacles: `cars`, O = ([0, 6.3] ∪ [15.3, 21]) × [0, 2.1]
+(`parallel_parking_obstacles()`), and `auxiliary`, A = [6.3, 10] × [0, 2.1], which keeps
+the trailer, Lc + L2 = 3.7 m behind the rear axle, off the left car.
+"""
+function parallel_parking_problem_with_clearance(;
+    x0 = SVector(19.3, 4.0, 0.0, 0.0),
+    margin = 0.5,
+)
+    cars = parallel_parking_obstacles()
+    auxiliary =
+        LazySets.Hyperrectangle(; low = SVector(6.3, 0.0), high = SVector(10.0, 2.1))
+    inflated = [parallel_parking_obstacles(; margin); _inflate(auxiliary, margin)]
+    base = parallel_parking_problem(;
+        params = parallel_parking_params(),
+        obstacles2d = inflated,
+    )
+    problem = PR.remake(base; initial_set = _singleton(x0))
+    return (; problem, cars, auxiliary)
+end
+
+# ----------------------------
 # Benchmark "problem" factory
 # (you can tune X/I/T to your benchmark)
 # ----------------------------
