@@ -3,7 +3,7 @@
 set -euo pipefail
 
 DIONYSOS_REPO=https://github.com/dionysos-dev/Dionysos.jl.git
-DIONYSOS_COMMIT=df234251be037afc0b9b19fb5a2cf1fa934898d6
+DIONYSOS_COMMIT=ebb99f6b51c1416d3ee84003873a625ba5a867df
 JULIA_VERSION=1.12.6
 export JULIA_DEPOT_PATH=/opt/julia_depot
 
