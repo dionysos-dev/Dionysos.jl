@@ -82,6 +82,48 @@ function _evaluate_adaptive_box_candidate(ctx, E_next, k, xk, uk, δx, δu; atol
     )
 end
 
+# The step record of a box candidate `sel = (; δx, δu, result, iter)`; index 0 is the
+# base box.
+function _adaptive_step_record(k, sel, index, scale, number_of_candidates, diag_tuple)
+    return StepRecord(
+        k,
+        :ok,
+        Float64(sel.result.cost),
+        sel.result.E_prev,
+        sel.result.kappa,
+        _step_summary(
+            sel.result.approx.lipschitz,
+            sel.δx,
+            sel.δu,
+            sel.result.required_X_radius,
+            sel.result.required_U_radius,
+            sel.iter,
+            index == 0 ? :base_fallback : :max_volume_selected;
+            selected_logvolume = sel.result.logvolume,
+            selected_scale = scale,
+            selected_candidate_index = index,
+            number_of_candidate_boxes = number_of_candidates,
+            provider_summary = sel.result.approx.summary,
+            diag_tuple...,
+        ),
+    )
+end
+
+# The candidate would pass every gate the chain applies to the selected step (the
+# gates read the ellipsoid, the box and the required radii, not the diagnostics).
+# `result` is an evaluation of `_evaluate_adaptive_box_candidate` on the box (δx, δu).
+function _candidate_passes_gates(ctx::ChainContext, k, result, δx, δu)
+    rec = _adaptive_step_record(
+        k,
+        (; δx, δu, result, iter = 0),
+        0,
+        1.0,
+        0,
+        _candidate_diagnostics_empty(),
+    )
+    return apply_gates(rec, ctx).status == :ok
+end
+
 function _adaptive_backward_step!(ctx::ChainContext, k::Int, E_next)
     opts = ctx.options.adaptive_boxes
     @assert opts !== nothing "adaptive_boxes cannot be nothing in adaptive mode."
@@ -187,10 +229,20 @@ function _adaptive_backward_step!(ctx::ChainContext, k::Int, E_next)
             Ubar_radii = Vector{Float64}[],
         )
 
+        # Two selections over the same candidates: the largest volume among those that
+        # pass every soundness gate of the chain (box consistency with the candidate's
+        # own box, collapse, state domain and obstacles), and — kept only to report the
+        # failure as before when no candidate passes — the largest volume overall.
+        # Selecting before gating would discard a certifiable step whenever the
+        # largest candidate alone crosses an obstacle.
         best = base
         best_index = 0
         best_scale = 1.0
         best_logvolume = best.result.logvolume === nothing ? -Inf : best.result.logvolume
+
+        base_passes = _candidate_passes_gates(ctx, k, base.result, base.δx, base.δu)
+        gated = base_passes ? (; selection = base, index = 0, scale = 1.0) : nothing
+        gated_logvolume = base_passes ? best_logvolume : -Inf
 
         for (idx, scale) in enumerate(opts.search_scales)
             δx_candidate = _clamp_box_radii(scale .* base.δx, opts.ΔX_min, opts.ΔX_max)
@@ -228,31 +280,39 @@ function _adaptive_backward_step!(ctx::ChainContext, k::Int, E_next)
                 best_scale = Float64(scale)
                 best_logvolume = candidate.logvolume
             end
+
+            if candidate.status == :ok &&
+               candidate.logvolume !== nothing &&
+               candidate.logvolume > gated_logvolume &&
+               _candidate_passes_gates(ctx, k, candidate, δx_candidate, δu_candidate)
+                gated = (;
+                    selection = (;
+                        δx = copy(δx_candidate),
+                        δu = copy(δu_candidate),
+                        result = candidate,
+                        iter = base.iter,
+                    ),
+                    index = idx,
+                    scale = Float64(scale),
+                )
+                gated_logvolume = candidate.logvolume
+            end
         end
 
         diag_tuple = _candidate_diagnostics_tuple(diag)
 
-        return StepRecord(
+        # No candidate passes the gates: return the largest one, as before, so that
+        # the chain's gates reject it with their reason.
+        gated === nothing ||
+            ((best, best_index, best_scale) = (gated.selection, gated.index, gated.scale))
+
+        return _adaptive_step_record(
             k,
-            :ok,
-            Float64(best.result.cost),
-            best.result.E_prev,
-            best.result.kappa,
-            _step_summary(
-                best.result.approx.lipschitz,
-                best.δx,
-                best.δu,
-                best.result.required_X_radius,
-                best.result.required_U_radius,
-                best.iter,
-                best_index == 0 ? :base_fallback : :max_volume_selected;
-                selected_logvolume = best.result.logvolume,
-                selected_scale = best_scale,
-                selected_candidate_index = best_index,
-                number_of_candidate_boxes = length(opts.search_scales),
-                provider_summary = best.result.approx.summary,
-                diag_tuple...,
-            ),
+            best,
+            best_index,
+            best_scale,
+            length(opts.search_scales),
+            diag_tuple,
         )
     end
 

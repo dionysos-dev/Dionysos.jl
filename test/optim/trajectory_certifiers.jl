@@ -214,4 +214,96 @@ const EB = AB.EllipsoidalTrajectoryCertifier
           MOI.get(tc_optimizer, MOI.RawOptimizerAttribute("success"))
 end
 
+# The adaptive box search picks the largest candidate funnel that passes every gate of
+# the chain, not the largest one: obstacles are not constraints of the SDP, so the
+# largest candidate may cross one while a smaller one is certifiable. One step of a
+# 2-D integrator held at the origin: with `domain_cap`, the candidate at box scale s
+# is the disk of radius 0.05·s (s = 1, 2, 4), all centred at the origin.
+@testset "adaptive boxes: gate-aware candidate selection" begin
+    Δt = 0.3
+    _U_ = LazySets.Hyperrectangle(; low = SVector(-1.0, -1.0), high = SVector(1.0, 1.0))
+    Symbolics.@variables x[1:2]
+    Symbolics.@variables u[1:2]
+    Symbolics.@variables w[1:2]
+    provider = ST.SymbolicAffineApproximationProvider(
+        [x[1] + Δt * (u[1] + w[1]), x[2] + Δt * (u[2] + w[2])],
+        collect(x),
+        collect(u),
+        collect(w),
+        [0.0, 0.0],
+        ST.format_input_set(_U_),
+        ST.format_noise_set(
+            LazySets.Hyperrectangle(; low = SVector(0.0, 0.0), high = SVector(0.0, 0.0)),
+        ),
+    )
+    options = EB.ChainOptions(;
+        maxδx = 30,
+        maxδu = 1.0,
+        λ = 0.05,
+        terminal_shape = Matrix{Float64}(LA.I, 2, 2) * 0.08^2,
+        adaptive_boxes = EB.AdaptiveLinearizationBoxOptions(;
+            ΔX_initial = [0.05, 0.05],
+            ΔX_min = [0.01, 0.01],
+            ΔX_max = [2.0, 2.0],
+            ΔU_initial = [0.5, 0.5],
+            ΔU_min = [0.01, 0.01],
+            ΔU_max = [1.0, 1.0],
+            search_scales = [1.0, 2.0, 4.0],
+            objective = :max_volume,
+        ),
+        objective = :maximin,
+        domain_cap = true,
+        check_state_domain = true,
+    )
+    backend = MOI.OptimizerWithAttributes(Clarabel.Optimizer, MOI.Silent() => true)
+    box = LazySets.Hyperrectangle(; low = SVector(-3.0, -3.0), high = SVector(3.0, 3.0))
+    traj =
+        ST.Trajectory([SVector(0.0, 0.0), SVector(0.0, 0.0)]; inputs = [SVector(0.0, 0.0)])
+    function problem_with(hole)
+        X = UT.set_minus(box, hole)
+        return PR.OptimalControlProblem(
+            Integrator.system(; _X_ = X, _U_ = _U_),
+            LazySets.Hyperrectangle(; low = SVector(0.0, 0.0), high = SVector(0.0, 0.0)),
+            LazySets.Hyperrectangle(; low = SVector(-0.5, -0.5), high = SVector(0.5, 0.5)),
+            nothing,
+            nothing,
+            1,
+        )
+    end
+    function step(problem)
+        cert = EB.BackwardCertifier(provider, backend, options)
+        ctx = EB.build_context(problem, traj, provider, cert.backend, options)
+        E_terminal, _ = EB._terminal_ellipsoid(ctx)
+        rec = EB._adaptive_backward_step!(ctx, 1, E_terminal)
+        return rec, EB.apply_gates(rec, ctx)
+    end
+    radius(E) = sqrt(LA.eigmax(Matrix(LazySets.shape_matrix(E))))
+
+    # (a) The hole crosses the scale-4 disk (radius 0.2) but not the scale-2 one (0.1).
+    hole = LazySets.Hyperrectangle(; low = SVector(0.12, -0.05), high = SVector(0.3, 0.05))
+    rec, gated = step(problem_with(hole))
+    @test rec.summary.candidate_statuses == [:ok, :ok, :ok]
+    @test argmax(rec.summary.candidate_logvolumes) == 3  # the largest crosses the hole
+    @test rec.summary.selected_candidate_index == 2
+    @test rec.summary.selected_scale == 2.0
+    @test isapprox(radius(rec.ellipsoid), 0.1; rtol = 1e-4)
+    @test gated.status == :ok
+    cert = EB.BackwardCertifier(provider, backend, options)
+    AB.set_problem!(cert, problem_with(hole))
+    AB.set_trajectory!(cert, traj)
+    AB.certify!(cert)
+    @test AB.get_success(cert)
+
+    # (b) A hole at the origin meets every candidate: the step returns the largest
+    #     candidate, as before the change, and the chain's gate rejects it.
+    hole =
+        LazySets.Hyperrectangle(; low = SVector(-0.01, -0.01), high = SVector(0.01, 0.01))
+    rec, gated = step(problem_with(hole))
+    @test rec.status == :ok
+    @test rec.summary.selected_candidate_index == 3
+    @test gated.status == :infeasible
+    @test gated.summary.gate == :state_domain
+    @test occursin("obstacle", gated.summary.gate_reason)
+end
+
 end # module TestMain
