@@ -33,3 +33,5 @@ for script in SCRIPTS
     )
 end
 println("\n", join(summary, "\n"))
+# A failed script fails the run (the summary above names it).
+any(line -> occursin("FAILED", line), summary) && exit(1)
