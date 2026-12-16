@@ -49,10 +49,11 @@ function _mppi_new_controls(u_nom, eff, weights, project_input)
 end
 
 # :cem — mean of the elite fraction's applied controls, re-projected.
-function _cem_new_controls(u_nom, eff, costs, elite_frac, project_input)
-    ns = length(costs)
-    nelite = max(2, round(Int, elite_frac * ns))
-    elite = partialsortperm(costs, 1:nelite)
+_elite_indices(costs, elite_frac) =
+    partialsortperm(costs, 1:max(2, round(Int, elite_frac * length(costs))))
+
+function _cem_new_controls(u_nom, eff, elite, project_input)
+    nelite = length(elite)
     horizon = length(u_nom)
     return map(1:horizon) do k
         acc = u_nom[k] + eff[elite[1]][k]

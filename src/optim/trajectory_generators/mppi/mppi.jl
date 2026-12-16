@@ -29,7 +29,7 @@ const DI = Dionysos
 const ST = DI.System
 const PR = DI.Problem
 
-export GaussianMPPINoise
+export GaussianMPPINoise, AR1GaussianMPPINoise
 
 include("noise.jl")
 include("updates.jl")

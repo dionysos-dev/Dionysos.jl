@@ -6,7 +6,7 @@
 
 _identity_wrap_state(problem, x) = x
 
-mutable struct TrajectoryGenerator{RNG, FNOISE, FPROJ, FCOST, FWRAP} <:
+mutable struct TrajectoryGenerator{RNG, FNOISE, FPROJ, FCOST, FWRAP, FOBS} <:
                AbstractTrajectoryGenerator
     # Inputs
     problem::Union{Nothing, PR.ProblemType} # system must be a MS.AbstractDiscreteSystem
@@ -34,6 +34,8 @@ mutable struct TrajectoryGenerator{RNG, FNOISE, FPROJ, FCOST, FWRAP} <:
     stop_on_success::Bool  # false: keep optimizing the cost after reaching the
     # target — what re-planning needs when the seed already "succeeds" but is
     # not certifiable
+    keep_best_sample::Bool # incumbent over seed, means and samples (false: seed and means)
+    observer::FOBS         # nothing or a read-only callback, see below
 
     # Outputs
     trajectory::Union{Nothing, ST.Trajectory}
@@ -42,6 +44,17 @@ mutable struct TrajectoryGenerator{RNG, FNOISE, FPROJ, FCOST, FWRAP} <:
     diagnostics::NamedTuple
 end
 
+# `observer = nothing`: optional read-only callback, called at initialization (`it = 0`) and
+# after each update with `(; it, u_mean, mean_cost, best_traj, best_source, best_it, costs,
+# u_samples, elite)`; `costs`, `u_samples`, `elite` are `nothing` at `it = 0`.
+# `best_source` (:seed, :mean or :sample) and `best_it` say where the incumbent comes from.
+# It must not mutate its argument or use `gen.rng`. The observer may return `true` to stop;
+# any other return value is ignored.
+#
+# `u_samples` holds the exact projected controls with which each sample was evaluated.
+#
+# `keep_best_sample = true` turns the elitist incumbent into an archive over seed, means and
+# individual samples. It needs no extra random draw and no extra cost evaluation.
 function TrajectoryGenerator(;
     rng,
     seed_generator = nothing,
@@ -65,6 +78,8 @@ function TrajectoryGenerator(;
     anneal::Real = 1.0,
     antithetic::Bool = false,
     stop_on_success::Bool = true,
+    keep_best_sample::Bool = false,
+    observer = nothing,
 )
     noise_model = noise === nothing ? noise_sampler : noise
     noise_model === nothing &&
@@ -79,6 +94,7 @@ function TrajectoryGenerator(;
         typeof(project_input),
         typeof(cost_model),
         typeof(wrap_state),
+        typeof(observer),
     }(
         nothing,
         seed_generator,
@@ -101,6 +117,8 @@ function TrajectoryGenerator(;
         Float64(anneal),
         antithetic,
         stop_on_success,
+        keep_best_sample,
+        observer,
         nothing,
         false,
         NaN,
@@ -179,21 +197,24 @@ function _mppi_update(gen::TrajectoryGenerator, f, X, x0, u_nom, wrapf, rng, σ_
     horizon = length(u_nom)
 
     # Sequential noise draw: determinism is independent of the thread schedule.
-    first_seq = [_draw(gen.noise, rng, u_nom[k], k, σ_scale) for k in 1:horizon]
+    first_seq = _draw_sequence(gen.noise, rng, u_nom, σ_scale)
     eps = Vector{typeof(first_seq)}(undef, ns)
     eps[1] = first_seq
     for s in 2:ns
         if gen.antithetic && iseven(s)
             eps[s] = [-e for e in eps[s - 1]]
         else
-            eps[s] = [_draw(gen.noise, rng, u_nom[k], k, σ_scale) for k in 1:horizon]
+            eps[s] = _draw_sequence(gen.noise, rng, u_nom, σ_scale)
         end
     end
 
     costs = Vector{Float64}(undef, ns)
     eff = Vector{typeof(first_seq)}(undef, ns)
+    keep = gen.observer !== nothing || gen.keep_best_sample
+    u_samples = keep ? Vector{typeof(u_nom)}(undef, ns) : nothing
     Threads.@threads for s in 1:ns
         u_roll = [gen.project_input(u_nom[k] + eps[s][k]) for k in 1:horizon]
+        u_samples !== nothing && (u_samples[s] = u_roll)
         eff[s] = [u_roll[k] - u_nom[k] for k in 1:horizon]
         costs[s] = _evaluate_controls(gen, f, X, x0, u_roll, wrapf)
     end
@@ -209,13 +230,21 @@ function _mppi_update(gen::TrajectoryGenerator, f, X, x0, u_nom, wrapf, rng, σ_
     λ_used = gen.ess_target === nothing ? gen.λ : _ess_lambda(costs, gen.ess_target * ns)
     weights, ess, entropy = _softmin_weights(costs, λ_used)
 
+    elite = gen.update_rule === :cem ? _elite_indices(costs, gen.elite_frac) : nothing
     u_new =
-        gen.update_rule === :cem ?
-        _cem_new_controls(u_nom, eff, costs, gen.elite_frac, gen.project_input) :
+        gen.update_rule === :cem ? _cem_new_controls(u_nom, eff, elite, gen.project_input) :
         _mppi_new_controls(u_nom, eff, weights, gen.project_input)
 
     return u_new,
-    (; sample_best_cost = minimum(costs), ess = ess, entropy = entropy, λ_used = λ_used)
+    (;
+        sample_best_cost = minimum(costs),
+        ess = ess,
+        entropy = entropy,
+        λ_used = λ_used,
+        costs,
+        u_samples,
+        elite,
+    )
 end
 
 # ------------------------------------------------------------
@@ -257,11 +286,26 @@ function generate!(gen::TrajectoryGenerator)
     best_traj, _ = rollout_trajectory(f, x0, u_nom, wrapf, X, gen.hard_constraint)
     seed_cost = _evaluate_controls(gen, f, X, x0, u_nom, wrapf)
     best_cost = seed_cost
+    best_source, best_it = :seed, 0
+
+    stop =
+        gen.observer !== nothing &&
+        gen.observer((;
+            it = 0,
+            u_mean = u_nom,
+            mean_cost = seed_cost,
+            best_traj,
+            best_source,
+            best_it,
+            costs = nothing,
+            u_samples = nothing,
+            elite = nothing,
+        )) === true
 
     iterations_done = 0
     last_info = (; sample_best_cost = NaN, ess = NaN, entropy = NaN, λ_used = gen.λ)
 
-    for it in 1:gen.niter
+    for it in 1:(stop ? 0 : gen.niter)
         iterations_done = it
         σ_scale = gen.anneal^(it - 1)
 
@@ -272,10 +316,42 @@ function generate!(gen::TrajectoryGenerator)
 
         u_nom = u_new
 
+        # Archive: the best sample competes first (cost and controls already known).
+        if gen.keep_best_sample
+            s_best = argmin(info.costs)
+            if info.costs[s_best] < best_cost
+                best_cost = info.costs[s_best]
+                best_traj, _ = rollout_trajectory(
+                    f,
+                    x0,
+                    info.u_samples[s_best],
+                    wrapf,
+                    X,
+                    gen.hard_constraint,
+                )
+                best_source, best_it = :sample, it
+            end
+        end
         if cand_cost < best_cost
             best_cost = cand_cost
             best_traj, _ = rollout_trajectory(f, x0, u_new, wrapf, X, gen.hard_constraint)
+            best_source, best_it = :mean, it
         end
+
+        stop =
+            gen.observer !== nothing &&
+            gen.observer((;
+                it,
+                u_mean = u_nom,
+                mean_cost = cand_cost,
+                best_traj,
+                best_source,
+                best_it,
+                costs = info.costs,
+                u_samples = info.u_samples,
+                elite = info.elite,
+            )) === true
+        stop && break
 
         if gen.stop_on_success && PR.trajectory_success(problem, best_traj)
             break
