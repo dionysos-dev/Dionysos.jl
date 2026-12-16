@@ -221,7 +221,8 @@ for (name, success, size, npairs, plan_t, cert_t) in (
         "ellipsoidal chain",
         ell.success,
         "$(length(ellipsoids)) ellipsoids",
-        "$(length(controller.kappas)) feedback labels",
+        # No controller without a certificate: the failure line below gives the step.
+        ell.success ? "$(length(controller.kappas)) feedback labels" : "–",
         planning_time,
         ell_time,
     ),
