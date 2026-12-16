@@ -984,6 +984,20 @@ end
 
 # Animations -------------------------------------------------------------------------------
 
+# Makes the MP4 at `path` play inline in web viewers and writes a GIF preview of the same
+# name next to it, with the ffmpeg that Plots bundles: moves the moov atom before the media
+# data (stream copy, no re-encode), then draws the GIF, 700 px wide at 12 fps, with a palette
+# computed from the video.
+function web_ready(path)
+    ffmpeg(args) = Plots.FFMPEG.exe(`-y -loglevel error $args`)
+    remuxed = tempname(dirname(path))  # ffmpeg cannot write over its input
+    ffmpeg(`-i $path -c copy -movflags +faststart -f mp4 $remuxed`)
+    mv(remuxed, path; force = true)
+    palette = "fps=12,scale=700:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse"
+    ffmpeg(`-i $path -vf $palette $(first(splitext(path))).gif`)
+    return path
+end
+
 # Saves the dashboard of `traj` as results/animations/<name>, each frame drawn by `draw`.
 function animation(draw, traj, name; kwargs...)
     ANIMATIONS || return
@@ -993,7 +1007,7 @@ function animation(draw, traj, name; kwargs...)
         filename = joinpath(mkpath(joinpath(RESULTS, "animations")), name),
         kwargs...,
     )
-    return println("animation: ", path)
+    return println("animation: ", web_ready(path))
 end
 
 # Frame drawer of the vehicle animations: `walls` and their key, x0, the target, the rig.
@@ -1310,7 +1324,7 @@ function e5_animation(d)
     end
     path = joinpath(mkpath(joinpath(RESULTS, "animations")), "e5.mp4")
     Plots.mp4(anim, path; fps)
-    return println("animation: ", path)
+    return println("animation: ", web_ready(path))
 end
 
 # Saves results/animations/e7_<label>.mp4: a composed run in the maze, both targets shown.

@@ -136,7 +136,8 @@ E5 diagnostic: archive costs of iterations 0–50 equal a full run (rng seed 1):
     lib/                      setup.jl (packages, switches), helpers.jl (problems, costs,
                               certification), maze.jl (planner of E5–E7), vehicle.jl (rig
                               of E2–E4), figures.jl
-    results/                  figures; animations/; data/ (for Fig. 5)
+    results/                  figures; animations/ (each as MP4 to download and GIF for
+                              the inline preview); data/ (for Fig. 5)
 
 ## Reproducibility and software
 
