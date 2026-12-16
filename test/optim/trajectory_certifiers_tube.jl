@@ -62,4 +62,33 @@ end
     @test !isnothing(tube_dom)
 end
 
+@testset "uniform-grid certifier: build_tube on a domain with holes" begin
+    # X = box \ wall (a `UT.SetMinus`): the tube is (tube ∩ box) \ wall, the wall kept as a hole.
+    traj = ST.Trajectory([SVector(0.0, 0.0), SVector(1.0, 0.0), SVector(1.0, 1.0)])
+    box = LazySets.Hyperrectangle(; low = SVector(-0.1, -0.1), high = SVector(1.1, 1.1))
+    wall = LazySets.Hyperrectangle(; low = SVector(0.4, -1.0), high = SVector(0.6, 0.05))
+    X = UT.set_minus(box, UT.set_union([wall]))
+    tube = UGC.build_tube(traj, 0.2; enforce_safe_max_step = true, X_domain = X)
+    @test tube isa UT.SetMinus
+    @test UT.minus_hole(tube) === UT.minus_hole(X)
+    @test SVector(0.0, 0.0) ∈ tube            # on the trajectory
+    @test SVector(1.0, 0.15) ∈ tube           # within the radius
+    @test SVector(0.5, 0.0) ∉ tube            # in the wall
+    @test SVector(-0.15, 0.0) ∉ tube          # in the tube box, outside X's box
+    @test SVector(0.5, 0.6) ∉ tube            # in X, outside the tube
+    # The INNER cells of the tube, as the grid abstraction covers them, all miss the wall.
+    grid = MP.GridFree(SVector(0.0, 0.0), SVector(0.1, 0.1))
+    m = MP.cover!(MP.ExplicitGridMapping{2, Float64}(grid), tube, MP.INNER)
+    centers =
+        [MP.get_coord_by_state(m, q) for q in MP.get_states_from_set(m, tube, MP.INNER)]
+    @test !isempty(centers)
+    cell(c) = LazySets.Hyperrectangle(; low = c .- 0.05, high = c .+ 0.05)
+    @test all(
+        c ->
+            isempty(LazySets.intersection(cell(c), wall)) ||
+            LazySets.volume(LazySets.intersection(cell(c), wall)) == 0,
+        centers,
+    )
+end
+
 end # module TestMain

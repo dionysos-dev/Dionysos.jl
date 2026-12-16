@@ -217,8 +217,14 @@ function build_tube(
     # concrete intersection: the lazy `∩` yields an `Intersection` whose
     # support function needs the Optim weak dep (line search) to plot or
     # discretize; the concrete box∩box union stays plain
-    tube = X_domain !== nothing ? LazySets.intersection(tube, X_domain) : tube
+    tube = X_domain !== nothing ? _restrict_to_domain(tube, X_domain) : tube
     return tube
 end
+
+# The tube ∩ X. LazySets cannot intersect a box with a `UT.SetMinus` (A \ B, a domain with
+# holes such as walls): intersect with A and keep B as holes, (tube ∩ A) \ B.
+_restrict_to_domain(tube, X) = LazySets.intersection(tube, X)
+_restrict_to_domain(tube, X::UT.SetMinus) =
+    UT.set_minus(_restrict_to_domain(tube, UT.minus_included(X)), UT.minus_hole(X))
 
 end # module
